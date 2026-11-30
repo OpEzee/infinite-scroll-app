@@ -5,27 +5,28 @@
 ```
 ┌──────────────────────┐        REST (JWT)        ┌──────────────────────────┐
 │ admin/  (React+Vite) │ ───────────────────────▶ │ server/ (Express)        │
-│ Dashboard, Builder,  │                          │  firebase-admin SDK      │
-│ Live Preview         │                          │   ├─ Firestore (data)    │
-└──────────┬───────────┘                          │   └─ Storage (images)    │
+│ Dashboard, Builder,  │                          │  Mongoose → MongoDB      │
+│ Live Preview         │                          │   ├─ collections (data)  │
+└──────────┬───────────┘                          │   └─ GridFS (images)     │
            │ imports                              └────────────▲─────────────┘
 ┌──────────▼───────────┐                                       │ REST (public,
 │ shared/              │  ◀── same engine ──┐                  │ read-only)
 │  engine/ (pure math) │                    │      ┌───────────┴─────────────┐
-│  react/StoryPlayer   │ ───────────────────┴────▶ │ desktop/ (Electron+React)│
+│  react/StoryPlayer   │ ───────────────────┴────▶ │ client/ (React website)  │
 └──────────────────────┘                           │ Story list + Viewer      │
                                                    └─────────────────────────┘
 ```
 
-* **server/** is the only component that holds Firebase service-account credentials
-  and the JWT secret. Neither front end ever talks to Firebase directly
-  (images are fetched from Firebase Storage download URLs, which carry their own token).
+* **server/** is the only component that talks to MongoDB and holds the JWT secret.
+  Front ends only use the REST API; images are served by the server at `/uploads/...`
+  from GridFS.
 * **shared/** holds the animation engine. `shared/engine` is framework-free math
   (camera/focal-point zoom, text reveal, easing, validation, defaults) that the server
   also imports for publish validation. `shared/react` holds `StoryPlayer` and the scene/text
-  renderers used by both the admin preview and the Electron viewer, so both produce the
+  renderers used by both the admin preview and the client website, so both produce the
   same output.
-* The desktop app only uses two endpoints: list published stories and get one story.
+* The client website only uses the public endpoints: list published stories, get one story,
+  the footer settings and the uploaded fonts.
 
 ## 2. Folder structure
 
@@ -38,32 +39,35 @@ Infinite_Scroll_App/
 │  └─ test/        node --test unit tests for the engine
 ├─ server/
 │  ├─ src/
-│  │  ├─ config/       env, firebase
+│  │  ├─ config/       env, db (MongoDB connection)
+│  │  ├─ models/       Mongoose models: Admin, Story, PublishedStory, Image
 │  │  ├─ middleware/   auth, roles, error handler, validation, upload
-│  │  ├─ routes/       auth, stories, uploads, desktop, dashboard
+│  │  ├─ routes/       auth, stories, uploads, public, dashboard
 │  │  ├─ services/     admin, story, image, storage
 │  │  ├─ validation/   zod schemas
 │  │  └─ utils/
 │  └─ scripts/create-admin.js
 ├─ admin/
 │  └─ src/  api/, context/, components/{ui,layout}, pages/, features/builder/
-└─ desktop/
-   ├─ electron/  main.cjs, preload.cjs
-   └─ src/       pages/Home, pages/Viewer, components
+└─ client/
+   └─ src/       pages/StoriesPage, pages/StoryPage
 ```
 
-## 3. Firestore data model
+## 3. MongoDB data model
 
-Firestore is document-based, so a story's scenes, steps and text elements are embedded
-in the story document (one atomic write per save, one read per story view).
-A story with 30 scenes × 6 steps × 3 text elements is roughly 300 KB, well within the 1 MB
-document limit.
+Collections (`server/src/models/index.js`): `admins`, `stories`, `publishedStories`, `images`,
+plus the GridFS bucket `images` (`images.files` / `images.chunks`) for the WebP files.
+Ids are 20-character random strings (not ObjectIds), so story and image URLs stay short and stable.
+
+A story's scenes, steps and text elements are embedded in the story document (one write
+per save, one read per story view). A story with 30 scenes × 6 steps × 3 text elements is
+roughly 300 KB, well within MongoDB's 16 MB document limit.
 
 | Collection | Document | Purpose |
 |---|---|---|
 | `admins/{id}` | `name, email, passwordHash, role ('admin' \| 'editor'), createdAt, updatedAt, lastLoginAt` | Dashboard users (bcrypt hashes) |
 | `stories/{id}` | working copy edited by the Builder | Admin only |
-| `publishedStories/{id}` | immutable snapshot written by **Publish** | What the desktop app reads |
+| `publishedStories/{id}` | immutable snapshot written by **Publish** | What the client website reads |
 | `images/{id}` | metadata for every uploaded image | Cleanup, counts |
 
 ### Story (`stories/{id}`)
@@ -80,7 +84,7 @@ createdAt, updatedAt, createdBy, updatedBy
 Draft vs published: **Save Draft** only changes `stories/{id}`. **Publish / Update Story**
 validates and copies the working copy into `publishedStories/{id}` and sets status `active`.
 So a live story keeps showing its last published version while it is being edited.
-Desktop rule: a story is visible only when it has a published snapshot **and** status is `active`.
+Website rule: a story is visible only when it has a published snapshot **and** status is `active`.
 
 ### ImageRef
 `{ imageId, url, thumbUrl, width, height }`
@@ -138,14 +142,14 @@ fractions of the scene's scroll (scrubbed by scrolling).
 | PATCH | `/api/stories/:id/status` | admin/editor |
 | POST | `/api/stories/:id/publish` | admin only |
 | POST | `/api/uploads/images` (multipart) · DELETE `/api/uploads/:id` | admin/editor |
-| GET | `/api/desktop/stories?search&category` · `/api/desktop/stories/:id` | public, read-only |
+| GET | `/api/public/stories?search&category` · `/api/public/stories/:id` · `/api/public/settings` · `/api/public/fonts` | public, read-only |
 
 Uploads are validated by MIME type, size, and by actually decoding them with `sharp`
 (rejects spoofed files). Each upload is auto-rotated, resized to a 3840 px long edge
 (enough for 3× zoom on 1080p screens), re-encoded as WebP, and gets a 640 px thumbnail.
 
-Story listing: Firestore has no full-text search, so the server reads lightweight summaries
-(`select()` without scenes) and filters, sorts and paginates in memory. This is fine up to
+Story listing: the server reads lightweight summaries (a projection without scenes) and
+filters, sorts and paginates in memory. This is fine up to
 several thousand stories; beyond that, add Algolia/Typesense.
 
 ## 5. Main screens
@@ -162,8 +166,8 @@ several thousand stories; beyond that, add Algolia/Typesense.
    Publish/Update.
    Preview is a full-screen route that runs the shared `StoryPlayer`.
 
-**Desktop**: Home (cinematic grid, search, category filter, refresh, logo, version) →
-Viewer (full-screen `StoryPlayer`, auto-hiding back button, completion screen).
+**Client website**: Stories (cards, category filter, logo, search and menu) →
+Story (full-screen `StoryPlayer`, back / full-screen buttons, About the author and Bibliography after the end).
 
 ## 6. Animation strategy (core feature)
 

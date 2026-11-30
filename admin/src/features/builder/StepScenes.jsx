@@ -3,9 +3,11 @@ import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, us
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { AlertCircle, Copy, Crosshair, GripVertical, Monitor, Plus, Trash2 } from 'lucide-react';
-import { OPENING_LENGTH, stageUnit } from '@shared/engine/constants.js';
-import { hasOpening, sortSteps } from '@shared/engine/camera.js';
-import { cloneScene, collectImageIds, createStep, createTextElement, uid } from '@shared/engine/defaults.js';
+import { stageUnit } from '@shared/engine/constants.js';
+import { sceneLengths } from '@shared/engine/layout.js';
+import { sortSteps } from '@shared/engine/camera.js';
+import { useToast } from '../../context/ToastContext.jsx';
+import { cloneScene, collectImageIds, createStep, createTextElement, sceneImageCredit, uid } from '@shared/engine/defaults.js';
 import { SceneFrame } from '@shared/react/SceneFrame.jsx';
 import { TextElementView } from '@shared/react/TextElementView.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -15,6 +17,7 @@ import { EmptyState } from '../../components/ui/Misc.jsx';
 import { uploadsApi } from '../../lib/api.js';
 import { cx } from '../../lib/utils.js';
 import StageCanvas from './StageCanvas.jsx';
+import CanvasCredit from './CanvasCredit.jsx';
 import FocalCanvas from './FocalCanvas.jsx';
 import StepTimeline from './StepTimeline.jsx';
 import TextInspector from './TextInspector.jsx';
@@ -78,6 +81,7 @@ function MiniPreview({ scene, step, aspect, focalOverride }) {
 }
 
 export default function StepScenes({ story, update, aspect, setAspect, issues }) {
+  const toast = useToast();
   const scenes = story.scenes;
   const [sceneId, setSceneId] = useState(scenes[0]?.sceneId);
   const scene = scenes.find((s) => s.sceneId === sceneId) || scenes[0];
@@ -107,9 +111,10 @@ export default function StepScenes({ story, update, aspect, setAspect, issues })
   // Scene playback (scrubs the preview playhead).
   useEffect(() => {
     if (!playing || !scene) return undefined;
-    const duration = (scene.scrollLength ?? 3) * 1600;
+    const { steps: stepsLength, opening } = sceneLengths(scene);
+    const duration = stepsLength * 1600;
     // Playing from the start includes the opening (whole image → step 1), as -1…0.
-    const lead = hasOpening(scene) ? (OPENING_LENGTH * 1600) / duration : 0;
+    const lead = opening ? (opening * 1600) / duration : 0;
     const from = preview == null || preview >= 1 ? -lead : preview;
     const t0 = performance.now() - from * duration;
     const tick = (now) => {
@@ -139,9 +144,23 @@ export default function StepScenes({ story, update, aspect, setAspect, issues })
     );
   }
 
+  const applySpeedToAll = scenes.length > 1 ? (len) => {
+    update((d) => { d.scenes.forEach((s) => { s.scrollLength = len; }); });
+    toast.success(`Zoom speed applied to all ${scenes.length} scenes.`);
+  } : undefined;
   const updScene = (fn) => update((d) => { const s = d.scenes.find((x) => x.sceneId === scene.sceneId); if (s) fn(s); });
   const updStep = (fn) => updScene((s) => { const st = s.animationSteps.find((x) => x.stepId === step.stepId); if (st) fn(st); });
   const updTexts = (fn) => updStep((st) => fn(st.textElements));
+
+  // The viewer's (i) credit icon on this scene's picture (both views); click it to write the credit.
+  const creditIcon = (
+    <CanvasCredit
+      key={scene.sceneId}
+      value={scene.imageCredit ?? sceneImageCredit(story, scene)}
+      onChange={(t) => updScene((s) => { s.imageCredit = t; })}
+      imageLabel={`Scene ${scenes.findIndex((s) => s.sceneId === scene.sceneId) + 1}`}
+    />
+  );
 
   const selectStep = (id) => {
     stopPreview();
@@ -286,7 +305,7 @@ export default function StepScenes({ story, update, aspect, setAspect, issues })
             options={[{ value: 'focal', label: 'Focal point', icon: Crosshair }, { value: 'stage', label: 'Stage & text', icon: Monitor }]}
           />
           <div className="flex items-center gap-2">
-            {showStage && <Button size="sm" icon={Plus} onClick={addText}>Add text</Button>}
+            <Button size="sm" variant="primary" icon={Plus} onClick={addText} title={`Add text to step ${stepIndex + 1}`}>Add text</Button>
             <StageControls aspect={aspect} onAspect={setAspect} zoom={zoom} onZoom={setZoom} />
           </div>
         </div>
@@ -306,9 +325,9 @@ export default function StepScenes({ story, update, aspect, setAspect, issues })
               renderBackground={({ width, height }) => (
                 <SceneFrame scene={scene} progress={preview ?? step.progress} width={width} height={height} mode={preview != null ? 'play' : 'edit'} />
               )}
-              overlay={preview != null && (
+              overlay={preview != null ? (
                 <span className="pointer-events-none absolute top-2 right-2 rounded bg-amber-300 px-2 py-0.5 text-[11px] font-semibold text-black">Preview {Math.round(preview * 100)}%</span>
-              )}
+              ) : creditIcon}
             />
           ) : (
             <>
@@ -320,6 +339,7 @@ export default function StepScenes({ story, update, aspect, setAspect, issues })
                 onChange={(n) => updStep((st) => { st.focalPoint.x = n.x; st.focalPoint.y = n.y; })}
                 onDragFocal={setDragFocal}
                 onSelectStep={selectStep}
+                overlay={creditIcon}
               />
               <MiniPreview scene={scene} step={step} aspect={aspect} focalOverride={dragFocal} />
             </>
@@ -346,7 +366,7 @@ export default function StepScenes({ story, update, aspect, setAspect, issues })
           onChange={setTab}
           tabs={[
             { value: 'step', label: `Step ${stepIndex + 1}` },
-            { value: 'text', label: 'Text', disabled: !text },
+            { value: 'text', label: 'Text' },
             { value: 'scene', label: 'Scene' },
           ]}
         />
@@ -363,7 +383,21 @@ export default function StepScenes({ story, update, aspect, setAspect, issues })
               onAddText={addText}
               selectedTextId={textId}
               onSelectText={(id) => { setTextId(id); setTab('text'); setView('stage'); stopPreview(); }}
+              scene={scene}
+              onSceneChange={(patch) => updScene((s) => Object.assign(s, patch))}
+              onApplySpeedToAll={applySpeedToAll}
             />
+          )}
+          {tab === 'text' && !text && (
+            <div className="px-6 py-10 text-center">
+              <p className="text-sm text-ink-300">
+                {step.textElements.length
+                  ? 'Select a text box on the canvas to edit it, or add another one.'
+                  : `Step ${stepIndex + 1} has no text yet.`}
+              </p>
+              <p className="mt-1 text-xs text-ink-500">Text belongs to this step of this scene only.</p>
+              <Button className="mt-4" size="sm" variant="primary" icon={Plus} onClick={addText}>Add text</Button>
+            </div>
           )}
           {tab === 'text' && text && (
             <TextInspector
@@ -377,7 +411,13 @@ export default function StepScenes({ story, update, aspect, setAspect, issues })
             />
           )}
           {tab === 'scene' && (
-            <SceneSettings scene={scene} index={sceneIndex} isLast={sceneIndex === scenes.length - 1} onChange={(patch) => updScene((s) => Object.assign(s, patch))} />
+            <SceneSettings
+              scene={scene}
+              index={sceneIndex}
+              isLast={sceneIndex === scenes.length - 1}
+              onChange={(patch) => updScene((s) => Object.assign(s, patch))}
+              onApplyToAll={applySpeedToAll}
+            />
           )}
         </div>
       </aside>

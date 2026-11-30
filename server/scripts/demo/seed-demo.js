@@ -97,7 +97,7 @@ if (!login.token) throw new Error(`Login failed: ${login.error?.message}`);
 token = login.token;
 
 const existing = new Map((await api('GET', '/stories?limit=50')).items.map((s) => [s.title, s.id]));
-// Seed in reverse so the first story is the newest (shown as "featured" on desktop).
+// Seed in reverse so the first story is the newest (shown first on the client site).
 for (const spec of [...STORIES].reverse()) {
   if (existing.has(spec.title)) {
     if (!REPLACE) {

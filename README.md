@@ -1,35 +1,36 @@
 # Storyframe — Interactive Storytelling Platform
 
-Four apps that share one animation engine:
+Three apps that share one animation engine:
 
 | Folder | What it is | Dev URL |
 |---|---|---|
-| `server/` | Express REST API on Firebase (Firestore + Storage via the Admin SDK), JWT + bcrypt auth | http://localhost:4000/api |
+| `server/` | Express REST API on MongoDB (Mongoose models, image files in GridFS), JWT + bcrypt auth | http://localhost:4000/api |
 | `admin/` | React dashboard and Story Builder (Vite, Tailwind, Konva, GSAP) | http://localhost:5173/admin/ |
 | `client/` | Public website: active stories as cards → scroll story experience | http://localhost:5173/client/stories |
-| `desktop/` | Electron viewer (list stories → scroll-driven story) | Electron window |
-| `shared/` | Animation engine (pure math) + `StoryPlayer`, used by admin preview, client site **and** desktop | — |
+| `shared/` | Animation engine (pure math) + `StoryPlayer`, used by the admin preview **and** the client site | — |
 
-The architecture, Firestore data model and animation math are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+The architecture, data model and animation math are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## 1. Firebase setup (once)
+## 1. MongoDB (once)
 
-1. In the [Firebase console](https://console.firebase.google.com), open your project.
-2. **Firestore Database** → create a database (production mode).
-3. **Storage** → get started (requires the Blaze plan for new projects). Note the bucket name, e.g. `my-project.firebasestorage.app`.
-4. **Project settings → Service accounts → Generate new private key.** Save it as `server/serviceAccount.json` (git-ignored).
-5. Deploy the deny-all rules (the API is the only Firebase client):
-   ```bash
-   firebase deploy --only firestore:rules,storage --project <your-project-id>
-   ```
-   No composite indexes are needed.
+Install [MongoDB Community Server](https://www.mongodb.com/try/download/community) and keep it
+running (on Windows it runs as the `MongoDB` service on `127.0.0.1:27017`). The server creates
+the database `infinite_scroll_app`, its collections and indexes on first start:
+
+| Collection | Model (`server/src/models`) | Holds |
+|---|---|---|
+| `admins` | `Admin` | dashboard users (bcrypt password hashes) |
+| `stories` | `Story` | the working copy of each story (intro, scenes, steps, text) |
+| `publishedStories` | `PublishedStory` | the snapshot visitors see, written by Publish |
+| `images` | `Image` | uploaded image records |
+| `images.files` / `images.chunks` | GridFS | the WebP files, served at `/uploads/...` |
 
 ## 2. Server
 
 ```bash
 cd server
 npm install
-cp .env.example .env        # then fill in JWT_SECRET, FIREBASE_STORAGE_BUCKET, service account path
+cp .env.example .env        # then fill in JWT_SECRET (MONGODB_URI defaults to the local MongoDB)
 npm run create-admin -- --email you@example.com --password "a-strong-password" --name "Your Name"
 npm run dev
 ```
@@ -51,7 +52,8 @@ Two pages: `/client/stories` lists every active story as a card; `/client/storie
 Both apps share one port: `npm run dev` starts the API and one web server (`scripts/dev-web.mjs`, port 5173)
 that serves `/admin/` and `/client/` and forwards `/api` + `/uploads` to the API. `/` and old links like
 `/stories` redirect to `/admin/`.
-It uses only the two public endpoints (`GET /api/desktop/stories` and `/api/desktop/stories/:id`).
+It uses only the two public endpoints (`GET /api/public/stories` and `/api/public/stories/:id`),
+plus `/api/public/settings` (footer) and `/api/public/fonts`.
 
 ```bash
 npm run dev                 # from the repo root: API + one web server (admin + client on port 5173)
@@ -63,20 +65,7 @@ In development `/api` and `/uploads` are forwarded to the API, so phones on your
 proxy `/api` + `/uploads` to the server or set `VITE_API_URL` (and add the site to `CORS_ORIGINS`).
 `VITE_SHARE_URL` sets the share link (default: the story's own page on this site).
 
-## 5. Desktop app
-
-```bash
-cd desktop
-npm install
-cp .env.example .env        # VITE_API_URL baked into the build
-npm run dev                 # Electron + hot reload
-npm run dist                # → desktop/release/Storyframe-Setup-1.0.0.exe and Storyframe-Portable-1.0.0.exe
-```
-An installed app can be pointed at another server without rebuilding:
-`%APPDATA%\Storyframe\config.json` → `{ "apiUrl": "https://your-server/api" }`.
-The desktop app only calls the two public read-only endpoints and holds no secrets.
-
-## 6. Deploy on Render
+## 5. Deploy on Render
 
 One Web Service runs the API and also serves the built admin and client sites
 (`server/src/web.js`), so everything lives at one address:
@@ -84,28 +73,18 @@ One Web Service runs the API and also serves the built admin and client sites
 
 1. Render → **New → Blueprint** → choose this GitHub repository. It reads `render.yaml`
    (build: `npm run build`, start: `npm start`, health check: `/api/health`).
-2. Fill in the values it asks for: `CORS_ORIGINS` (your `https://<name>.onrender.com`),
-   `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` (paste with the
-   `\n` line breaks, as in `.env`), `ADMIN_EMAIL`, `ADMIN_PASSWORD`. `JWT_SECRET` is generated.
-   **Most reliable for Firebase:** Render → Environment → **Secret Files** → add a file named
-   `serviceAccount.json` with the service-account JSON (`server/serviceAccount.json` locally, never in Git).
-   It is used automatically, and the FIREBASE_* variables are then not needed.
-   Another alternative: add one variable `FIREBASE_SERVICE_ACCOUNT_JSON` and paste the
-   whole downloaded service-account JSON file into it (then the three FIREBASE_* values aren't needed).
-   The key is accepted with or without quotes, with `\n` or real line breaks.
-3. **Images:** the free plan wipes files on every deploy/restart. Either use a paid plan with
-   the disk in `render.yaml` (+ `UPLOADS_DIR=/var/data/uploads`), or `STORAGE_DRIVER=firebase`
-   with `FIREBASE_STORAGE_BUCKET`. Images in your local `server/uploads` are not in Git —
-   upload them again on the live site.
-4. Desktop app: set `apiUrl` to `https://<name>.onrender.com/api` (see above).
+2. Render can't reach the MongoDB on your PC. Create a free **MongoDB Atlas** cluster
+   (cloud.mongodb.com), allow access from anywhere (`0.0.0.0/0`), and copy its connection
+   string. Copy your local data there once with `mongodump` / `mongorestore` or MongoDB Compass.
+3. Fill in the values Render asks for: `MONGODB_URI` (the Atlas string, ending in
+   `/infinite_scroll_app`), `CORS_ORIGINS` (your `https://<name>.onrender.com`), `ADMIN_EMAIL`,
+   `ADMIN_PASSWORD`. `JWT_SECRET` is generated. Images live in MongoDB (GridFS), so nothing
+   is lost when Render restarts.
 
 ## Tests
 
 ```bash
-npm test                       # engine math (11) + API suite (10)
-node server/test/fake-server.js   # API on an in-memory Firestore/Storage stand-in, for UI testing
-                                   # without credentials (admin@example.com / password123, data not persisted)
-cd desktop && npm run build && npx electron scripts/smoke-test.cjs ./smoke-out   # Electron smoke test (API must be running)
+npm test                       # engine math + API suite (uses a temporary database on the local MongoDB)
 ```
 
 ## Demo stories
@@ -126,4 +105,4 @@ node scripts/demo/preview-framing.js ./framing   # contact sheets of every step'
 * **Step 3** – per scene, add steps along the scroll timeline. In *Focal point* view click the image to
   choose what the camera zooms toward; the dashed frame shows exactly what the viewer will see at that zoom.
   Scene text reveals as the viewer scrolls (timing is a share of the scene's scroll).
-* **Save draft** never changes the live story. **Publish / Update story** validates and pushes a snapshot to the desktop app.
+* **Save draft** never changes the live story. **Publish / Update story** validates and pushes a snapshot to the website.

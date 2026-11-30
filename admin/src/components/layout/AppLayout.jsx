@@ -1,14 +1,25 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { loadCustomFonts } from '../../hooks/useCustomFonts.js';
 import { NavLink, Navigate, Outlet, useLocation } from 'react-router';
 import { BookOpen, LayoutDashboard, LogOut, Menu, Settings, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { Spinner } from '../ui/Misc.jsx';
 import { ConfirmDialog } from '../ui/Modal.jsx';
 import { cx } from '../../lib/utils.js';
+import { useFooterSettings } from '../../hooks/useFooterSettings.js';
 
 export function ProtectedRoute({ children }) {
   const { status } = useAuth();
   const location = useLocation();
+  // Uploaded fonts (Settings → Fonts) are registered once signed in, for the builder and previews.
+  useEffect(() => {
+    if (status !== 'signed-in') return undefined;
+    loadCustomFonts();
+    // A font uploaded in another tab shows up when you come back to this one.
+    const refresh = () => loadCustomFonts({ force: true });
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, [status]);
   if (status === 'checking') return <Spinner className="h-full" label="Checking session…" />;
   if (status !== 'signed-in') return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   return children;
@@ -20,10 +31,19 @@ const NAV = [
 ];
 
 export function Brand({ className, size = 'md' }) {
+  // The logo uploaded in Settings → Story intro footer, so it is the same everywhere; else MAP.
+  const footer = useFooterSettings();
+  const custom = footer?.logo?.url;
+  const name = footer?.brandName || 'MAP — Museum of Art & Photography';
   return (
     <div className={cx('flex items-center', className)}>
       {/* White logo on transparent background — made for the dark UI. */}
-      <img src={`${import.meta.env.BASE_URL}brand-logo.png`} alt="MAP — Museum of Art & Photography" className={cx('w-auto select-none', size === 'sm' ? 'h-10' : 'h-20')} draggable={false} />
+      <img
+        src={custom || `${import.meta.env.BASE_URL}brand-logo.png`}
+        alt={name}
+        className={cx('w-auto select-none object-contain object-left', size === 'sm' ? 'h-10 max-w-[140px]' : 'h-20 max-w-[200px]')}
+        draggable={false}
+      />
     </div>
   );
 }

@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { ImageIcon, Loader2, Trash2, Upload } from 'lucide-react';
-import { collectImageIds, createScene, imageRef } from '@shared/engine/defaults.js';
+import { IMAGE_CREDIT_MAX, collectImageIds, createScene, imageCreditFor, imageRef } from '@shared/engine/defaults.js';
+import { ABOUT_AUTHOR_MAX, BIBLIOGRAPHY_MAX } from '@shared/engine/constants.js';
 import { Field, Input, Select, Textarea } from '../../components/ui/Fields.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { ConfirmDialog } from '../../components/ui/Modal.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { uploadsApi, errorMessage } from '../../lib/api.js';
 import ImageUploader from './ImageUploader.jsx';
+import { ItalicTextarea } from './ItalicWords.jsx';
 import { ACCEPT, checkFile, useUploadQueue } from './useUploadQueue.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 
 /** Delete an uploaded file only when nothing in the local story uses it anymore.
  *  The server additionally refuses if any saved story still references it. */
@@ -28,7 +31,7 @@ function CoverPicker({ story, update }) {
     if (err) return toast.error(err);
     setProgress(0);
     try {
-      const img = await uploadsApi.upload(file, setProgress);
+      const img = await uploadsApi.upload(file, setProgress, undefined, { storyId: story.id });
       const old = story.coverImage?.imageId;
       update((d) => { d.coverImage = imageRef(img); });
       releaseImage(old, { ...story, coverImage: imageRef(img) });
@@ -77,7 +80,7 @@ function CoverPicker({ story, update }) {
               type="button"
               onClick={() => {
                 const old = cover?.imageId;
-                const ref = { imageId: s.imageId, url: s.imageUrl, thumbUrl: s.thumbUrl, width: s.imageWidth, height: s.imageHeight };
+                const ref = { imageId: s.imageId, url: s.imageUrl, thumbUrl: s.thumbUrl, width: s.imageWidth, height: s.imageHeight, ...(s.imageCredit ? { credit: s.imageCredit } : {}) };
                 update((d) => { d.coverImage = ref; });
                 releaseImage(old, { ...story, coverImage: ref });
                 setPicking(false);
@@ -90,6 +93,20 @@ function CoverPicker({ story, update }) {
           ))}
         </div>
       )}
+      {cover ? (
+        <Field label="Cover image credit" htmlFor="cover-credit" className="mt-4" hint="Viewers see it when they hover the (i) icon at the bottom right of the cover. Leave empty for no icon.">
+          <ItalicTextarea
+            id="cover-credit"
+            rows={2}
+            maxLength={IMAGE_CREDIT_MAX}
+            value={cover.credit ?? imageCreditFor(story, cover.imageId)}
+            placeholder="e.g. A ruler presents a document to visiting nobles; Mughal; c. 1700–1720. The Cleveland Museum of Art, Ohio"
+            onChange={(v) => update((d) => { d.coverImage.credit = v; })}
+          />
+        </Field>
+      ) : (
+        story.scenes.length > 0 && <p className="mt-3 text-xs text-ink-400">The cover uses scene 1, so it shows scene 1's image credit (set it in Scroll experience → Scene settings).</p>
+      )}
       <input ref={fileRef} type="file" accept={ACCEPT} className="hidden" onChange={(e) => { if (e.target.files?.[0]) upload(e.target.files[0]); e.target.value = ''; }} />
     </div>
   );
@@ -97,6 +114,9 @@ function CoverPicker({ story, update }) {
 
 export default function StepInfo({ story, update, errors: rawErrors, onBusyChange }) {
   const toast = useToast();
+  const { admin } = useAuth();
+  // A new story starts with the creator's name (the server uses it too if left untouched).
+  const authorValue = story.author ?? (story.id ? '' : admin?.name || '');
   // Errors from the last Continue attempt, hidden as soon as the field becomes valid.
   const errors = {
     title: story.title.trim() ? undefined : rawErrors.title,
@@ -116,7 +136,7 @@ export default function StepInfo({ story, update, errors: rawErrors, onBusyChang
       d.scenes.splice(at < 0 ? d.scenes.length : at, 0, { ...scene });
       d.scenes.forEach((s, i) => { s.order = i; });
     });
-  });
+  }, { storyId: story.id });
   const busy = queue.busy || Object.keys(replacing).length > 0;
   useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
 
@@ -147,7 +167,7 @@ export default function StepInfo({ story, update, errors: rawErrors, onBusyChang
     if (err) return toast.error(err);
     setReplacing((r) => ({ ...r, [scene.sceneId]: { progress: 0 } }));
     try {
-      const img = await uploadsApi.upload(file, (p) => setReplacing((r) => ({ ...r, [scene.sceneId]: { progress: p } })));
+      const img = await uploadsApi.upload(file, (p) => setReplacing((r) => ({ ...r, [scene.sceneId]: { progress: p } })), undefined, { storyId: story.id });
       update((d) => {
         const s = d.scenes.find((x) => x.sceneId === scene.sceneId);
         if (!s) return;
@@ -189,6 +209,16 @@ export default function StepInfo({ story, update, errors: rawErrors, onBusyChang
             <Field label="Description" htmlFor="desc" hint={`${story.description?.length || 0}/2000`}>
               <Textarea id="desc" value={story.description} maxLength={2000} rows={2} placeholder="A short summary shown under the title." onChange={(e) => update((d) => { d.description = e.target.value; })} />
             </Field>
+            <Field
+              label="Author"
+              htmlFor="author"
+              hint="Shown on the cover as “By …”. Leave empty for no byline."
+              right={admin?.name && authorValue !== admin.name ? (
+                <button type="button" className="text-xs text-accent-300 hover:underline" onClick={() => update((d) => { d.author = admin.name; })}>Use my name</button>
+              ) : null}
+            >
+              <Input id="author" value={authorValue} maxLength={120} placeholder="e.g. Aniruddha Sen Gupta" onChange={(e) => update((d) => { d.author = e.target.value; })} />
+            </Field>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Category" htmlFor="cat" hint="Optional. Used for filters.">
                 <Input id="cat" value={story.category || ''} maxLength={60} placeholder="e.g. Travel" onChange={(e) => update((d) => { d.category = e.target.value; })} />
@@ -210,6 +240,39 @@ export default function StepInfo({ story, update, errors: rawErrors, onBusyChang
                 />
               </Field>
             </div>
+
+            <div className="mt-2 flex items-baseline justify-between gap-3 border-t border-ink-700/70 pt-5">
+              <h2 className="text-[15px] font-semibold text-white">After the story</h2>
+              <p className="text-xs text-ink-400">Sections that open on click, below the story</p>
+            </div>
+            <Field
+              label="About the author"
+              htmlFor="about-author"
+              hint={`Leave empty to hide. A blank line starts a new paragraph. ${story.aboutAuthor?.length || 0}/${ABOUT_AUTHOR_MAX}`}
+            >
+              <ItalicTextarea
+                id="about-author"
+                value={story.aboutAuthor || ''}
+                maxLength={ABOUT_AUTHOR_MAX}
+                rows={5}
+                placeholder="e.g. Rachel Parikh is a specialist in Indian and Islamic painting…"
+                onChange={(v) => update((d) => { d.aboutAuthor = v; })}
+              />
+            </Field>
+            <Field
+              label="Bibliography"
+              htmlFor="bibliography"
+              hint={`Leave empty to hide. One source per line; select a title and press Italic. ${story.bibliography?.length || 0}/${BIBLIOGRAPHY_MAX}`}
+            >
+              <ItalicTextarea
+                id="bibliography"
+                value={story.bibliography || ''}
+                maxLength={BIBLIOGRAPHY_MAX}
+                rows={6}
+                placeholder={'e.g. Abu’l Fazl. *The Akbarnama*. 3 vols. Translated by Henry Beveridge. Royal Asiatic Society, 2010.'}
+                onChange={(v) => update((d) => { d.bibliography = v; })}
+              />
+            </Field>
 
         </section>
 

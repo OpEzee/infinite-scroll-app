@@ -1,4 +1,4 @@
-/* Shared story renderer styles — used by the admin preview/editors and the desktop viewer. */
+/* Shared story renderer styles — used by the admin preview/editors and the client website. */
 
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
@@ -78,11 +78,25 @@ html.sp-playing::-webkit-scrollbar { display: none; }
 
 .sp-texts { position: absolute; inset: 0; pointer-events: none; }
 .sp-text { transform-origin: 50% 50%; will-change: transform, opacity; }
+/* Links inside story text and credits: underlined in the text colour. The text layer ignores
+   the mouse (so scrolling works everywhere); links take clicks back. */
+.sp-link { color: inherit; text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.18em; }
+a.sp-link { pointer-events: auto; cursor: pointer; transition: opacity 0.15s ease; }
+a.sp-link:hover { opacity: 0.75; }
+a.sp-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 2px; }
 .sp-text-box { display: block; }
 
 .sp-intro { z-index: 5; will-change: opacity, transform; }
+.sp-intro-media { position: absolute; inset: 0; overflow: hidden; background: #000; }
+/* Cropped cover: exactly the chosen box, and a soft blurred copy of the picture around it. */
+.sp-intro-fill { filter: blur(28px) brightness(0.55); transform: scale(1.12); }
+.sp-intro-crop { position: absolute; overflow: hidden; }
+/* Layer on the (cropped) intro picture for the image credit; above the overlay and the text. */
+.sp-intro-frame { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.sp-intro-crop-img { position: absolute; max-width: none; max-height: none; }
 .sp-intro-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .sp-intro-overlay { position: absolute; inset: 0; }
+.sp-scene-overlay { position: absolute; inset: 0; pointer-events: none; }
 
 .sp-empty {
   position: absolute; inset: auto 0 12% 0; text-align: center;
@@ -157,6 +171,7 @@ html.sp-playing::-webkit-scrollbar { display: none; }
 .sp-footer {
   position: absolute; left: 50%; bottom: calc(var(--u, 1px) * 150); z-index: 2;
   transform: translateX(-50%);
+  width: max-content; max-width: calc(100% - 32px); /* left:50% alone would cap it at half the screen */
   display: flex; flex-direction: column; align-items: center;
   color: #fff; font-family: 'Inter Variable', system-ui, sans-serif; text-align: center;
 }
@@ -173,6 +188,31 @@ html.sp-playing::-webkit-scrollbar { display: none; }
 .sp-social-btn:active { transform: scale(.94); }
 .sp-social-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .sp-social-btn.is-on { color: #ff5a6e; }
+/* Like imp-art.org: 'By author', story actions as plain icons, social networks in circles. */
+.sp-byline {
+  margin-bottom: max(6px, calc(var(--u, 1px) * 12));
+  font: 400 max(13px, calc(var(--u, 1px) * 20))/1.3 'Lato', 'Inter Variable', system-ui, sans-serif;
+  color: rgba(255,255,255,.9); text-shadow: 0 1px 8px rgba(0,0,0,.5);
+}
+.sp-social { justify-content: center; flex-wrap: wrap; }
+/* Story actions (Cite, Copy, Share): as large as the circle icons, never shrunk to specks on small screens. */
+.sp-social-btn:not(.is-circle) { width: max(34px, calc(var(--u, 1px) * 46)); height: max(34px, calc(var(--u, 1px) * 46)); }
+.sp-social-btn:not(.is-circle) svg { width: max(20px, calc(var(--u, 1px) * 26)); height: max(20px, calc(var(--u, 1px) * 26)); }
+.sp-social-circles { gap: max(8px, calc(var(--u, 1px) * 14)); margin-top: max(4px, calc(var(--u, 1px) * 6)); }
+.sp-social-btn.is-circle {
+  width: max(34px, calc(var(--u, 1px) * 46)); height: max(34px, calc(var(--u, 1px) * 46));
+  border: max(1.5px, calc(var(--u, 1px) * 2)) solid currentColor; color: #fff;
+}
+.sp-social-btn.is-circle svg { width: max(16px, calc(var(--u, 1px) * 21)); height: max(16px, calc(var(--u, 1px) * 21)); }
+.sp-social-btn.is-circle:hover { background: #fff; color: #111; }
+/* Phones: keep all the social circles on one row. */
+@media (max-width: 480px) {
+  .sp-social-circles { gap: 8px; }
+  .sp-social-btn.is-circle { width: 38px; height: 38px; border-width: 1.5px; }
+  .sp-social-btn.is-circle svg { width: 17px; height: 17px; }
+  .sp-social-btn:not(.is-circle) { width: 38px; height: 38px; }
+  .sp-social-btn:not(.is-circle) svg { width: 21px; height: 21px; }
+}
 .sp-footer-note {
   min-height: calc(var(--u, 1px) * 26); padding-top: calc(var(--u, 1px) * 6);
   font-size: calc(var(--u, 1px) * 15); color: rgba(255,255,255,.8);
@@ -187,3 +227,153 @@ html.sp-playing::-webkit-scrollbar { display: none; }
 .sp-intro .sp-footer:not(.is-static) { animation: sp-footer-in 0.9s 1.3s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes sp-footer-in { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @media (prefers-reduced-motion: reduce) { .sp-intro .sp-footer { animation: none; } }
+
+/* Image credit: (i) at the bottom right of each image; the credit shows on hover / focus / tap. */
+.sp-credit {
+  position: absolute; right: 18px; bottom: 18px; z-index: 6;
+  display: flex; align-items: flex-end; gap: 16px;
+  font-family: 'Lato', 'Inter Variable', system-ui, sans-serif;
+  pointer-events: auto;
+}
+.sp-credit-btn {
+  flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 999px;
+  display: block; background: transparent; cursor: pointer;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+  transition: transform 0.15s ease;
+}
+.sp-credit-btn svg { display: block; width: 100%; height: 100%; }
+.sp-credit-btn:hover, .sp-credit-btn:focus-visible { transform: scale(1.08); }
+.sp-credit-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.sp-credit-box {
+  max-width: min(560px, calc(100vw - 90px));
+  padding: 8px 12px; border-radius: 4px;
+  background: rgba(45, 45, 45, 0.8); color: #fff;
+  font-size: 14px; line-height: 1.5; text-align: left;
+  /* Like the reference: slides in from the right (~20px) while fading in, and slides back
+     out to the right while fading out (quicker). */
+  opacity: 0; visibility: hidden;
+  transform: translateX(20px);
+  transition: opacity 0.25s ease-in, transform 0.25s ease-in, visibility 0s linear 0.25s;
+  pointer-events: none;
+}
+.sp-credit:hover .sp-credit-box,
+.sp-credit:focus-within .sp-credit-box,
+.sp-credit.is-open .sp-credit-box {
+  opacity: 1; visibility: visible; transform: none;
+  pointer-events: auto; /* links in the credit can be clicked */
+  transition:
+    opacity 0.45s cubic-bezier(0.22, 0.8, 0.3, 1),
+    transform 0.45s cubic-bezier(0.22, 0.8, 0.3, 1),
+    visibility 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-credit-box { transform: none; }
+}
+@media (max-width: 640px) {
+  .sp-credit { right: 12px; bottom: 12px; }
+  .sp-credit-box { font-size: 13px; max-width: calc(100vw - 70px); }
+}
+
+/* Impart header on the opening cover (logo left; search + menu right), sized like imp-art.org
+   at 1920px wide and scaled with the screen; never smaller than readable on phones.
+   The player fades it out as soon as scrolling starts. */
+.sp-header {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 7;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: max(14px, calc(var(--u, 1px) * 48)) max(18px, calc(var(--u, 1px) * 172)) 0;
+  color: #fff;
+  pointer-events: none;
+}
+.sp-header a, .sp-header-logo, .sp-header-icon { pointer-events: auto; color: inherit; }
+.sp-header.is-static a, .sp-header.is-static span { pointer-events: none; }
+.sp-header-logo { display: block; line-height: 0; }
+.sp-header-logo img {
+  display: block; width: auto;
+  height: max(40px, calc(var(--u, 1px) * 76));
+  /* Any uploaded logo shape fits: wide logos are capped, never stretched. */
+  max-width: max(140px, calc(var(--u, 1px) * 300)); object-fit: contain;
+  filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.35));
+}
+.sp-header-actions { display: flex; align-items: center; gap: max(18px, calc(var(--u, 1px) * 46)); }
+.sp-header-icon {
+  display: grid; place-items: center;
+  width: max(22px, calc(var(--u, 1px) * 28)); height: max(22px, calc(var(--u, 1px) * 28));
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.45));
+  transition: opacity 0.15s ease;
+}
+.sp-header-menu { width: max(26px, calc(var(--u, 1px) * 34)); height: max(26px, calc(var(--u, 1px) * 34)); }
+.sp-header-icon svg { width: 100%; height: 100%; display: block; }
+a.sp-header-icon:hover, a.sp-header-logo:hover { opacity: 0.75; }
+.sp-header a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 2px; }
+
+/* After the story: "About the author" / "Bibliography", opened with + / − (imp-art.org style). */
+/* It overlaps the story's last screen (margin -100vh) while the story is still pinned, so it
+   slides up over the last picture like one scene over the next (see afterLength). */
+.sp-after {
+  position: relative; z-index: 40; margin-top: -100vh;
+  background: #000; color: #fff; min-height: 100vh; box-sizing: border-box;
+  box-shadow: 0 -28px 56px rgba(0, 0, 0, 0.5);
+  display: flex; flex-direction: column;
+  padding: clamp(56px, 9vh, 110px) clamp(20px, 7vw, 96px) clamp(80px, 14vh, 160px);
+  font-family: 'Lato', 'Inter Variable', system-ui, sans-serif;
+}
+.sp-after-item { max-width: 960px; margin: 0 auto; }
+.sp-after-item + .sp-after-item { margin-top: clamp(48px, 7vw, 100px); }
+.sp-after-heading { margin: 0; display: flex; justify-content: center; }
+.sp-after-toggle {
+  appearance: none; border: 0; background: none; color: inherit; cursor: pointer;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px;
+  width: min(100%, 320px); padding: 6px 0; text-align: left;
+  font: 700 clamp(19px, 1.45vw, 26px)/1.2 'Lato', 'Inter Variable', system-ui, sans-serif;
+  text-transform: uppercase; letter-spacing: -0.005em;
+}
+.sp-after-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 6px; border-radius: 2px; }
+.sp-after-icon { width: clamp(20px, 1.5vw, 26px); height: clamp(20px, 1.5vw, 26px); }
+.sp-after-icon path { transition: opacity .25s ease, transform .3s ease; transform-origin: 12px 12px; }
+.sp-after-icon .is-hidden { opacity: 0; transform: rotate(90deg); }
+/* Opens by animating the row height 0 → content (no fixed max-height). */
+.sp-after-panel {
+  display: grid; grid-template-rows: 0fr;
+  transition: grid-template-rows .5s cubic-bezier(.22,.8,.3,1);
+}
+.sp-after-item.is-open .sp-after-panel { grid-template-rows: 1fr; }
+.sp-after-body {
+  min-height: 0; overflow: hidden;
+  color: #b4b4b4; font-size: clamp(16px, 1.25vw, 22px); line-height: 1.82; font-weight: 400;
+  opacity: 0; transition: opacity .35s ease;
+}
+.sp-after-item.is-open .sp-after-body { opacity: 1; transition-delay: .1s; }
+.sp-after-body > :first-child { margin-top: clamp(28px, 2.6vw, 44px); }
+.sp-after-body p { margin: 0 0 1.1em; }
+.sp-after-body p:last-child { margin-bottom: 0; }
+.sp-after-body em { font-style: italic; }
+@media (prefers-reduced-motion: reduce) {
+  .sp-after-panel, .sp-after-body, .sp-after-icon path { transition: none; }
+}
+
+.sp-after-empty { font-style: italic; color: #7d7d7d; }
+/* On the end card: a cue that the About the author / Bibliography section follows. */
+.sp-end-more {
+  appearance: none; border: 0; background: none; color: rgba(255,255,255,.75); cursor: pointer;
+  display: inline-flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 36px;
+  font: 500 12px/1 'Inter Variable', system-ui, sans-serif; letter-spacing: .22em; text-transform: uppercase;
+  transition: color .2s ease;
+}
+.sp-end-more:hover { color: #fff; }
+.sp-end-more svg { width: 22px; height: 22px; animation: sp-more-bob 1.8s ease-in-out infinite; }
+@keyframes sp-more-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+@media (prefers-reduced-motion: reduce) { .sp-end-more svg { animation: none; } }
+
+/* The sections take the free space, so the footer sits at the bottom of the screen. */
+.sp-after-sections { flex: 1 0 auto; }
+.sp-after-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+  margin-top: clamp(64px, 10vh, 120px); padding-top: clamp(20px, 2.4vw, 32px);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  margin-bottom: calc(-1 * clamp(80px, 14vh, 160px) + clamp(24px, 3vw, 40px)); /* sits near the bottom edge */
+}
+.sp-after-logo { display: block; line-height: 0; opacity: .9; transition: opacity .2s ease; }
+.sp-after-logo:hover { opacity: 1; }
+.sp-after-logo img { height: clamp(52px, 4.4vw, 76px); width: auto; max-width: 220px; object-fit: contain; }
+.sp-after-copy { margin: 0; font-size: clamp(13px, .9vw, 15px); color: rgba(255, 255, 255, 0.6); letter-spacing: .01em; }
+@media (max-width: 560px) { .sp-after-footer { flex-direction: column; align-items: flex-start; } }

@@ -2,11 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import {
   AlignCenter, AlignJustify, AlignLeft, AlignRight, ArrowDownToLine, ArrowUpToLine, ChevronDown, Copy, Italic, Trash2, Underline,
 } from 'lucide-react';
-import { ANIMATION_TYPES, FONT_FAMILIES, FONT_WEIGHTS } from '@shared/engine/constants.js';
+import { Link } from 'react-router';
+import { ANIMATION_TYPES, FONT_WEIGHTS } from '@shared/engine/constants.js';
+import { fontFamilyOptions } from '@shared/engine/fonts.js';
+import { useCustomFonts } from '../../hooks/useCustomFonts.js';
 import { EASINGS } from '@shared/engine/easing.js';
 import { ColorField, NumberInput, RangeField, Segmented, Select, Textarea, Toggle } from '../../components/ui/Fields.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { cx } from '../../lib/utils.js';
+import { FormatBar, italicShortcut } from './ItalicWords.jsx';
 
 function Section({ title, children, defaultOpen = true }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -49,6 +53,19 @@ export default function TextInspector({ text, onChange, onDuplicate, onDelete, o
   const bgType = text.backgroundType || 'none';
   const scroll = timing === 'scroll';
 
+  // Built-in fonts plus the ones uploaded in Settings → Fonts.
+  const customFonts = useCustomFonts();
+  const baseOptions = fontFamilyOptions(customFonts).map((o) => ({ ...o, style: { fontFamily: `'${o.value}', 'Inter Variable'` } }));
+  const fontMissing = Boolean(text.fontFamily) && !baseOptions.some((o) => o.value === text.fontFamily);
+  const fontOptions = fontMissing ? [...baseOptions, { value: text.fontFamily, label: `${text.fontFamily} (missing)` }] : baseOptions;
+  // For an uploaded font, mark the weights it really has; others are imitated by the browser.
+  const custom = customFonts.find((f) => f.family === text.fontFamily);
+  const weights = custom ? [...new Set([...FONT_WEIGHTS, ...custom.files.map((f) => f.weight)])].sort((a, b) => a - b) : FONT_WEIGHTS;
+  const weightOptions = weights.map((w) => ({
+    value: w,
+    label: custom && !custom.files.some((f) => f.weight === w) ? `${w} (not uploaded)` : String(w),
+  }));
+
   return (
     <div>
       <div className="flex items-center justify-between gap-2 border-b border-ink-700/70 px-5 py-3">
@@ -62,16 +79,26 @@ export default function TextInspector({ text, onChange, onDuplicate, onDelete, o
       </div>
 
       <Section title="Content">
-        <Textarea ref={contentRef} rows={3} value={text.content} maxLength={2000} onChange={(e) => set({ content: e.target.value })} placeholder="Type your text…" aria-label="Text content" />
+        <Textarea ref={contentRef} rows={3} value={text.content} maxLength={2000} onChange={(e) => set({ content: e.target.value })} onKeyDown={italicShortcut(text.content, (v) => set({ content: v }))} placeholder="Type your text…" aria-label="Text content" />
+        <FormatBar fieldRef={contentRef} value={text.content} onChange={(v) => set({ content: v })} className="-mt-2" />
       </Section>
 
       <Section title="Typography">
-        <Select value={text.fontFamily} onChange={(v) => set({ fontFamily: v })} options={FONT_FAMILIES} aria-label="Font family" style={{ fontFamily: `'${text.fontFamily}'` }} />
+        <div>
+          <Select value={text.fontFamily} onChange={(v) => set({ fontFamily: v })} options={fontOptions} aria-label="Font family" style={{ fontFamily: `'${text.fontFamily}', 'Inter Variable'` }} />
+          {fontMissing ? (
+            <p className="mt-1.5 text-xs text-amber-300">This font was deleted, so the text shows in Inter. Choose another font or upload it again.</p>
+          ) : (
+            <p className="mt-1.5 text-xs text-ink-500">
+              Need another font? <Link to="/settings#fonts" target="_blank" rel="noopener" className="text-ink-300 underline-offset-2 hover:underline">Upload it in Settings → Fonts</Link>
+            </p>
+          )}
+        </div>
         <Pair>
           <Num label="Size" value={text.fontSize} min={4} max={400} step={1} onChange={(v) => set({ fontSize: Math.round(v) })} suffix="px" />
           <div>
             <span className="label">Weight</span>
-            <Select value={text.fontWeight} onChange={(v) => set({ fontWeight: Number(v) })} options={FONT_WEIGHTS.map((w) => ({ value: w, label: String(w) }))} aria-label="Font weight" />
+            <Select value={text.fontWeight} onChange={(v) => set({ fontWeight: Number(v) })} options={weightOptions} aria-label="Font weight" />
           </div>
         </Pair>
         <div className="flex gap-2">
@@ -85,7 +112,7 @@ export default function TextInspector({ text, onChange, onDuplicate, onDelete, o
               { value: 'justify', label: '', icon: AlignJustify, title: 'Justify' },
             ]}
           />
-          <button type="button" aria-pressed={text.fontStyle === 'italic'} title="Italic" onClick={() => set({ fontStyle: text.fontStyle === 'italic' ? 'normal' : 'italic' })} className={cx('grid size-9 place-items-center rounded-lg border border-ink-700', text.fontStyle === 'italic' ? 'bg-ink-700 text-white' : 'text-ink-300 hover:text-white')}>
+          <button type="button" aria-pressed={text.fontStyle === 'italic'} title="Italic (whole text box)" aria-label="Italic (whole text box)" onClick={() => set({ fontStyle: text.fontStyle === 'italic' ? 'normal' : 'italic' })} className={cx('grid size-9 place-items-center rounded-lg border border-ink-700', text.fontStyle === 'italic' ? 'bg-ink-700 text-white' : 'text-ink-300 hover:text-white')}>
             <Italic className="size-4" />
           </button>
           <button type="button" aria-pressed={text.textDecoration === 'underline'} title="Underline" onClick={() => set({ textDecoration: text.textDecoration === 'underline' ? 'none' : 'underline' })} className={cx('grid size-9 place-items-center rounded-lg border border-ink-700', text.textDecoration === 'underline' ? 'bg-ink-700 text-white' : 'text-ink-300 hover:text-white')}>

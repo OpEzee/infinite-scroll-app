@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { STORY_STATUSES, ZOOM_MAX, ZOOM_MIN } from '../../../shared/engine/constants.js';
+import { ABOUT_AUTHOR_MAX, BIBLIOGRAPHY_MAX, STORY_STATUSES, ZOOM_MAX, ZOOM_MIN } from '../../../shared/engine/constants.js';
+import { FOOTER_MAX_BUTTONS, FOOTER_TYPE_IDS } from '../../../shared/engine/footer.js';
 
 const id = z.string().min(1).max(80);
 const color = z.string().max(64);
@@ -83,9 +84,13 @@ export const sceneSchema = z.object({
   imageHeight: z.number().int().positive(),
   order: z.number().int().min(0),
   title: z.string().max(200).optional().default(''),
-  scrollLength: num(1, 8).optional(),
+  // Shown to viewers behind the (i) icon on the image.
+  imageCredit: z.string().max(1000).optional(),
+  scrollLength: num(1, 12).optional(),
   fit: z.enum(['cover', 'contain']).optional(),
   openWithFullImage: z.boolean().optional(),
+  overlayColor: color.optional(),
+  overlayOpacity: unit.optional(),
   transition: z
     .object({ type: z.enum(['slideOver', 'crossfade', 'fadeBlack', 'slideUp', 'zoomThrough']), duration: num(0.2, 2) })
     .optional(),
@@ -93,8 +98,20 @@ export const sceneSchema = z.object({
 });
 
 export const imageRefSchema = z
-  .object({ imageId: id, url: urlish, thumbUrl: urlish.optional(), width: z.number().int().positive(), height: z.number().int().positive() })
+  .object({ imageId: id, url: urlish, thumbUrl: urlish.optional(), width: z.number().int().positive(), height: z.number().int().positive(), credit: z.string().max(1000).optional() })
   .nullable();
+
+// Part of the intro (cover) image the admin chose: a box in fractions of the image
+// (x, y = top-left, w, h = size); see introCropBox() in shared/engine/defaults.js.
+// `zoom` is the first crop format ({ x, y, zoom }), still read for drafts saved with it.
+const introCropSchema = z.object({
+  x: z.number().min(0).max(1),
+  y: z.number().min(0).max(1),
+  w: z.number().gt(0).max(1).optional(),
+  h: z.number().gt(0).max(1).optional(),
+  zoom: z.number().min(1).max(4).optional(),
+  aspect: z.number().positive().max(10).optional(),
+});
 
 export const introSchema = z.object({
   imageId: id.nullable().optional(),
@@ -106,11 +123,31 @@ export const introSchema = z.object({
   overlayOpacity: unit.optional(),
   exitType: z.enum(['fade', 'slideOver']).optional(),
   textElements: z.array(textElementSchema).max(30).default([]),
+  showFooter: z.boolean().optional(),
+  crop: introCropSchema.optional(),
+  // Text + overlay kept for the other background choices (key = image id or 'auto').
+  layouts: z
+    .record(
+      z.string().max(64),
+      z.object({
+        textElements: z.array(textElementSchema).max(30).default([]),
+        overlayColor: color.optional(),
+        overlayOpacity: unit.optional(),
+        showFooter: z.boolean().optional(),
+        crop: introCropSchema.optional(),
+      }),
+    )
+    .refine((r) => Object.keys(r).length <= 60, 'Too many saved intro layouts.')
+    .optional(),
 });
 
 const storyFields = {
   title: z.string().trim().min(1, 'Story title is required.').max(160),
   description: z.string().max(2000).default(''),
+  // Who wrote the story; shown on the cover as 'By …'. Empty = no byline.
+  author: z.string().trim().max(120).optional(),
+  aboutAuthor: z.string().max(ABOUT_AUTHOR_MAX).optional(),
+  bibliography: z.string().max(BIBLIOGRAPHY_MAX).optional(),
   category: z.string().trim().max(60).default(''),
   coverImage: imageRefSchema.default(null),
   status: z.enum(STORY_STATUSES).default('draft'),
@@ -124,6 +161,9 @@ export const updateStorySchema = z
   .object({
     title: storyFields.title,
     description: z.string().max(2000),
+    author: z.string().trim().max(120),
+    aboutAuthor: z.string().max(ABOUT_AUTHOR_MAX),
+    bibliography: z.string().max(BIBLIOGRAPHY_MAX),
     category: z.string().trim().max(60),
     coverImage: imageRefSchema,
     status: z.enum(STORY_STATUSES),
@@ -142,9 +182,23 @@ export const listQuerySchema = z.object({
   sort: z.enum(['newest', 'oldest', 'updated', 'title']).optional().default('newest'),
 });
 
-export const desktopQuerySchema = z.object({
+export const publicQuerySchema = z.object({
   search: z.string().trim().max(100).optional().default(''),
   category: z.string().trim().max(60).optional().default(''),
 });
 
 export const idParamSchema = z.object({ id: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/, 'Invalid id.') });
+
+// ---- site settings: intro footer ----------------------------------------------------
+export const footerSchema = z.object({
+  brandName: z.string().trim().max(80),
+  showBrandName: z.boolean(),
+  showLogo: z.boolean(),
+  logo: z.object({ imageId: z.string().max(64).nullable().optional(), url: z.string().min(1).max(2048) }).nullable(),
+  buttons: z.array(z.object({
+    type: z.enum(FOOTER_TYPE_IDS),
+    enabled: z.boolean(),
+    mode: z.enum(['action', 'share', 'link']),
+    url: z.string().trim().max(500).optional().default(''),
+  })).max(FOOTER_MAX_BUTTONS),
+});

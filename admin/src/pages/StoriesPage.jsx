@@ -160,7 +160,7 @@ export default function StoriesPage() {
       } else {
         const next = action === 'activate' ? 'active' : 'inactive';
         await storiesApi.setStatus(story.id, next);
-        toast.success(next === 'active' ? 'Story is now live on desktop.' : 'Story hidden from desktop.');
+        toast.success(next === 'active' ? 'Story is now live on the website.' : 'Story hidden from the website.');
       }
       load();
     } catch (e) {
@@ -262,7 +262,7 @@ export default function StoriesPage() {
       <ConfirmDialog
         open={!!toDelete}
         title="Delete this story?"
-        description={`“${toDelete?.title}” will be permanently deleted, removed from the desktop app, and its unused images deleted. This cannot be undone.`}
+        description={`“${toDelete?.title}” will be permanently deleted, removed from the website, and its unused images deleted. This cannot be undone.`}
         confirmLabel="Delete story"
         loading={busy}
         onConfirm={confirmDelete}

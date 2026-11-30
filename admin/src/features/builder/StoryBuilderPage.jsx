@@ -116,7 +116,7 @@ export default function StoryBuilderPage() {
     try {
       const published = await storiesApi.publish(saved.id);
       replaceFromServer({ status: published.status, isPublished: true, publishedAt: published.publishedAt, hasUnpublishedChanges: false });
-      toast.success(story.isPublished ? 'Story updated in the desktop app.' : 'Published! The story is now live in the desktop app.');
+      toast.success(story.isPublished ? 'Story updated on the website.' : 'Published! The story is now live on the website.');
     } catch (e) {
       const details = errorDetails(e);
       if (details.length) setPublishErrors(details);
