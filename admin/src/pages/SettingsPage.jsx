@@ -91,7 +91,7 @@ export default function SettingsPage() {
           id="fonts"
           className="lg:col-span-2"
           title="Fonts"
-          description="Upload your own fonts (e.g. Geometria). They appear in the story builder's Typography list and load on the client site and desktop app."
+          description="Upload your own fonts (e.g. Geometria). They appear in the story builder's Typography list and load on the client website."
         >
           <FontSettings canEdit={admin?.role === 'admin'} />
         </Section>
@@ -123,7 +123,7 @@ export default function SettingsPage() {
         <Section title="Story Builder" description="Stored in this browser.">
           <Toggle id="autosave" label="Autosave drafts" description="Save changes automatically while you edit." checked={prefs.autosave} onChange={(v) => setPref('autosave', v)} />
           <RangeField label="Autosave delay" value={prefs.autosaveDelay} onChange={(v) => setPref('autosaveDelay', v)} min={1} max={15} step={1} suffix="s" hint="Seconds of inactivity before saving." />
-          <Field label="Default preview screen shape" hint="Aspect ratio of the editor stage. The desktop viewer adapts to any screen.">
+          <Field label="Default preview screen shape" hint="Aspect ratio of the editor stage. The website adapts to any screen.">
             <Select value={prefs.stageAspect} onChange={(v) => setPref('stageAspect', Number(v))} options={STAGE_ASPECTS} />
           </Field>
         </Section>

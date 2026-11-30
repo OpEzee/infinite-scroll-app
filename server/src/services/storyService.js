@@ -3,7 +3,8 @@ import { ApiError } from '../utils/errors.js';
 import { newId, now, plain } from '../utils/serialize.js';
 import { collectImageIds, createIntro } from '../../../shared/engine/defaults.js';
 import { validateForPublish } from '../../../shared/engine/validate.js';
-import { cleanupImages, fileStoryImages, storyFolderName } from './imageService.js';
+import { DEFAULT_ABOUT_AUTHOR, DEFAULT_BIBLIOGRAPHY } from '../../../shared/engine/constants.js';
+import { cleanupImages, fileStoryImages, imageSizesFor, storyFolderName } from './imageService.js';
 
 const SUMMARY_FIELDS = [
   'title', 'description', 'category', 'coverImage', 'thumbnail', 'status', 'sceneCount',
@@ -36,7 +37,8 @@ async function findStory(id) {
 }
 
 export async function getStory(id) {
-  return plain(await findStory(id));
+  const story = await findStory(id);
+  return plain({ ...story, imageSizes: await imageSizesFor(story.imageIds) });
 }
 
 export async function listStories({ page, limit, search, status, sort }) {
@@ -73,6 +75,8 @@ export async function createStory(input, admin) {
     description: input.description || '',
     // Defaults to the name of the admin creating the story; editable in the editor.
     author: input.author ?? admin?.name ?? '',
+    aboutAuthor: input.aboutAuthor ?? DEFAULT_ABOUT_AUTHOR,
+    bibliography: input.bibliography ?? DEFAULT_BIBLIOGRAPHY,
     category: input.category || '',
     coverImage: input.coverImage || null,
     status: input.status || 'draft',
@@ -167,6 +171,8 @@ export async function publishStory(id, admin) {
     title: story.title,
     description: story.description || '',
     author: story.author || '',
+    aboutAuthor: story.aboutAuthor || '',
+    bibliography: story.bibliography || '',
     category: story.category || '',
     coverImage: d.thumbnail,
     intro: story.intro || createIntro(),
@@ -208,6 +214,8 @@ export async function duplicateStory(id, admin) {
     title: `${source.title} (Copy)`.slice(0, 160),
     description: source.description,
     author: source.author || '',
+    aboutAuthor: source.aboutAuthor || '',
+    bibliography: source.bibliography || '',
     category: source.category,
     coverImage: source.coverImage,
     status: 'draft',
@@ -231,7 +239,7 @@ export async function dashboardStats() {
   };
 }
 
-// ---- desktop / client (public, read-only) ------------------------------------------
+// ---- client website (public, read-only) ------------------------------------------
 export async function listPublishedStories({ search, category }) {
   const all = (await PublishedStory.find({ status: 'active' }, 'title description category coverImage sceneCount publishedAt').lean()).map(plain);
   const categories = [...new Set(all.map((s) => s.category).filter(Boolean))].sort();
@@ -247,5 +255,5 @@ export async function getPublishedStory(id) {
   const doc = await PublishedStory.findById(String(id)).lean();
   if (!doc || doc.status !== 'active') throw ApiError.notFound('Story not found or not published.');
   const { imageIds, titleLower, ...rest } = doc;
-  return plain(rest);
+  return plain({ ...rest, imageSizes: await imageSizesFor(imageIds) });
 }

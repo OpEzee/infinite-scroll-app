@@ -8,3 +8,4 @@ export * from './validate.js';
 export * from './fonts.js';
 export * from './footer.js';
 export * from './richText.js';
+export * from './imageSizes.js';

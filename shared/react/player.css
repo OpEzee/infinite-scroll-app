@@ -1,4 +1,4 @@
-/* Shared story renderer styles — used by the admin preview/editors and the desktop viewer. */
+/* Shared story renderer styles — used by the admin preview/editors and the client website. */
 
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
@@ -305,3 +305,75 @@ a.sp-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; 
 .sp-header-icon svg { width: 100%; height: 100%; display: block; }
 a.sp-header-icon:hover, a.sp-header-logo:hover { opacity: 0.75; }
 .sp-header a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 2px; }
+
+/* After the story: "About the author" / "Bibliography", opened with + / − (imp-art.org style). */
+/* It overlaps the story's last screen (margin -100vh) while the story is still pinned, so it
+   slides up over the last picture like one scene over the next (see afterLength). */
+.sp-after {
+  position: relative; z-index: 40; margin-top: -100vh;
+  background: #000; color: #fff; min-height: 100vh; box-sizing: border-box;
+  box-shadow: 0 -28px 56px rgba(0, 0, 0, 0.5);
+  display: flex; flex-direction: column;
+  padding: clamp(56px, 9vh, 110px) clamp(20px, 7vw, 96px) clamp(80px, 14vh, 160px);
+  font-family: 'Lato', 'Inter Variable', system-ui, sans-serif;
+}
+.sp-after-item { max-width: 960px; margin: 0 auto; }
+.sp-after-item + .sp-after-item { margin-top: clamp(48px, 7vw, 100px); }
+.sp-after-heading { margin: 0; display: flex; justify-content: center; }
+.sp-after-toggle {
+  appearance: none; border: 0; background: none; color: inherit; cursor: pointer;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px;
+  width: min(100%, 320px); padding: 6px 0; text-align: left;
+  font: 700 clamp(19px, 1.45vw, 26px)/1.2 'Lato', 'Inter Variable', system-ui, sans-serif;
+  text-transform: uppercase; letter-spacing: -0.005em;
+}
+.sp-after-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 6px; border-radius: 2px; }
+.sp-after-icon { width: clamp(20px, 1.5vw, 26px); height: clamp(20px, 1.5vw, 26px); }
+.sp-after-icon path { transition: opacity .25s ease, transform .3s ease; transform-origin: 12px 12px; }
+.sp-after-icon .is-hidden { opacity: 0; transform: rotate(90deg); }
+/* Opens by animating the row height 0 → content (no fixed max-height). */
+.sp-after-panel {
+  display: grid; grid-template-rows: 0fr;
+  transition: grid-template-rows .5s cubic-bezier(.22,.8,.3,1);
+}
+.sp-after-item.is-open .sp-after-panel { grid-template-rows: 1fr; }
+.sp-after-body {
+  min-height: 0; overflow: hidden;
+  color: #b4b4b4; font-size: clamp(16px, 1.25vw, 22px); line-height: 1.82; font-weight: 400;
+  opacity: 0; transition: opacity .35s ease;
+}
+.sp-after-item.is-open .sp-after-body { opacity: 1; transition-delay: .1s; }
+.sp-after-body > :first-child { margin-top: clamp(28px, 2.6vw, 44px); }
+.sp-after-body p { margin: 0 0 1.1em; }
+.sp-after-body p:last-child { margin-bottom: 0; }
+.sp-after-body em { font-style: italic; }
+@media (prefers-reduced-motion: reduce) {
+  .sp-after-panel, .sp-after-body, .sp-after-icon path { transition: none; }
+}
+
+.sp-after-empty { font-style: italic; color: #7d7d7d; }
+/* On the end card: a cue that the About the author / Bibliography section follows. */
+.sp-end-more {
+  appearance: none; border: 0; background: none; color: rgba(255,255,255,.75); cursor: pointer;
+  display: inline-flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 36px;
+  font: 500 12px/1 'Inter Variable', system-ui, sans-serif; letter-spacing: .22em; text-transform: uppercase;
+  transition: color .2s ease;
+}
+.sp-end-more:hover { color: #fff; }
+.sp-end-more svg { width: 22px; height: 22px; animation: sp-more-bob 1.8s ease-in-out infinite; }
+@keyframes sp-more-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+@media (prefers-reduced-motion: reduce) { .sp-end-more svg { animation: none; } }
+
+/* The sections take the free space, so the footer sits at the bottom of the screen. */
+.sp-after-sections { flex: 1 0 auto; }
+.sp-after-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+  margin-top: clamp(64px, 10vh, 120px); padding-top: clamp(20px, 2.4vw, 32px);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  margin-bottom: calc(-1 * clamp(80px, 14vh, 160px) + clamp(24px, 3vw, 40px)); /* sits near the bottom edge */
+}
+.sp-after-logo { display: block; line-height: 0; opacity: .9; transition: opacity .2s ease; }
+.sp-after-logo:hover { opacity: 1; }
+.sp-after-logo img { height: clamp(52px, 4.4vw, 76px); width: auto; max-width: 220px; object-fit: contain; }
+.sp-after-copy { margin: 0; font-size: clamp(13px, .9vw, 15px); color: rgba(255, 255, 255, 0.6); letter-spacing: .01em; }
+@media (max-width: 560px) { .sp-after-footer { flex-direction: column; align-items: flex-start; } }

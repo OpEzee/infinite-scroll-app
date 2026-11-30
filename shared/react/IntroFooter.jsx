@@ -105,12 +105,6 @@ function readLikes() {
 }
 
 async function copyText(text) {
-  // Desktop app: use Electron's clipboard (works regardless of page focus or origin).
-  if (window.storyframe?.copyText) {
-    try {
-      return await window.storyframe.copyText(text);
-    } catch { /* fall through to the web clipboard */ }
-  }
   try {
     await navigator.clipboard.writeText(text);
     return true;

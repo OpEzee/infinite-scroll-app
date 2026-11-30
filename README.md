@@ -1,14 +1,13 @@
 # Storyframe — Interactive Storytelling Platform
 
-Four apps that share one animation engine:
+Three apps that share one animation engine:
 
 | Folder | What it is | Dev URL |
 |---|---|---|
 | `server/` | Express REST API on MongoDB (Mongoose models, image files in GridFS), JWT + bcrypt auth | http://localhost:4000/api |
 | `admin/` | React dashboard and Story Builder (Vite, Tailwind, Konva, GSAP) | http://localhost:5173/admin/ |
 | `client/` | Public website: active stories as cards → scroll story experience | http://localhost:5173/client/stories |
-| `desktop/` | Electron viewer (list stories → scroll-driven story) | Electron window |
-| `shared/` | Animation engine (pure math) + `StoryPlayer`, used by admin preview, client site **and** desktop | — |
+| `shared/` | Animation engine (pure math) + `StoryPlayer`, used by the admin preview **and** the client site | — |
 
 The architecture, data model and animation math are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -53,7 +52,8 @@ Two pages: `/client/stories` lists every active story as a card; `/client/storie
 Both apps share one port: `npm run dev` starts the API and one web server (`scripts/dev-web.mjs`, port 5173)
 that serves `/admin/` and `/client/` and forwards `/api` + `/uploads` to the API. `/` and old links like
 `/stories` redirect to `/admin/`.
-It uses only the two public endpoints (`GET /api/desktop/stories` and `/api/desktop/stories/:id`).
+It uses only the two public endpoints (`GET /api/public/stories` and `/api/public/stories/:id`),
+plus `/api/public/settings` (footer) and `/api/public/fonts`.
 
 ```bash
 npm run dev                 # from the repo root: API + one web server (admin + client on port 5173)
@@ -65,20 +65,7 @@ In development `/api` and `/uploads` are forwarded to the API, so phones on your
 proxy `/api` + `/uploads` to the server or set `VITE_API_URL` (and add the site to `CORS_ORIGINS`).
 `VITE_SHARE_URL` sets the share link (default: the story's own page on this site).
 
-## 5. Desktop app
-
-```bash
-cd desktop
-npm install
-cp .env.example .env        # VITE_API_URL baked into the build
-npm run dev                 # Electron + hot reload
-npm run dist                # → desktop/release/Storyframe-Setup-1.0.0.exe and Storyframe-Portable-1.0.0.exe
-```
-An installed app can be pointed at another server without rebuilding:
-`%APPDATA%\Storyframe\config.json` → `{ "apiUrl": "https://your-server/api" }`.
-The desktop app only calls the two public read-only endpoints and holds no secrets.
-
-## 6. Deploy on Render
+## 5. Deploy on Render
 
 One Web Service runs the API and also serves the built admin and client sites
 (`server/src/web.js`), so everything lives at one address:
@@ -93,13 +80,11 @@ One Web Service runs the API and also serves the built admin and client sites
    `/infinite_scroll_app`), `CORS_ORIGINS` (your `https://<name>.onrender.com`), `ADMIN_EMAIL`,
    `ADMIN_PASSWORD`. `JWT_SECRET` is generated. Images live in MongoDB (GridFS), so nothing
    is lost when Render restarts.
-4. Desktop app: set `apiUrl` to `https://<name>.onrender.com/api` (see above).
 
 ## Tests
 
 ```bash
 npm test                       # engine math + API suite (uses a temporary database on the local MongoDB)
-cd desktop && npm run build && npx electron scripts/smoke-test.cjs ./smoke-out   # Electron smoke test (API must be running)
 ```
 
 ## Demo stories
@@ -120,4 +105,4 @@ node scripts/demo/preview-framing.js ./framing   # contact sheets of every step'
 * **Step 3** – per scene, add steps along the scroll timeline. In *Focal point* view click the image to
   choose what the camera zooms toward; the dashed frame shows exactly what the viewer will see at that zoom.
   Scene text reveals as the viewer scrolls (timing is a share of the scene's scroll).
-* **Save draft** never changes the live story. **Publish / Update story** validates and pushes a snapshot to the desktop app.
+* **Save draft** never changes the live story. **Publish / Update story** validates and pushes a snapshot to the website.

@@ -152,7 +152,8 @@ test('scene opening: whole image first, then zooms into step 1', () => {
   const region = visibleRegion(start, iw, ih, W, H);
   near(region.width, 1); near(region.height, 1);
   // Still resting during the hold.
-  near(cameraAt(steps, -0.8).contain, 1);
+  // No resting hold: the zoom starts with the very first scroll.
+  assert.ok(cameraAt(steps, -0.99).contain < 1, 'moving from the first notch');
   // End of the opening is exactly step 1.
   const end = cameraTransform(cameraAt(steps, -1e-9), iw, ih, W, H);
   const step1 = cameraTransform(cameraAt(steps, 0), iw, ih, W, H);
@@ -382,4 +383,90 @@ test('Cite button: citation text and button type', async () => {
   assert.equal(storyCitation({ title: 'Why?', date }), 'Why? Accessed 26 November 2026.', 'no double full stop, no link');
   assert.deepEqual(footerType('cite').modes, ['action']);
   assert.ok(DEFAULT_FOOTER.buttons.some((b) => b.type === 'cite'), 'on by default for new sites');
+});
+
+test('image sizes: the smallest file that stays sharp on this screen at the deepest zoom', async () => {
+  const { pickImageUrl, sceneNeededWidth, sceneImageUrl, introImageUrl } = await import('../engine/imageSizes.js');
+  const sizes = [{ w: 960, url: 's' }, { w: 1920, url: 'm' }, { w: 3840, url: 'l' }, { w: 5120, url: 'xl' }];
+  const laptop = { W: 1920, H: 1080, dpr: 1 };
+  assert.equal(pickImageUrl(null, 'full', 1000, laptop), 'full', 'no sizes listed: the full file');
+  assert.equal(pickImageUrl(sizes, 'full', 1800, laptop), 'm', '10% short still counts');
+  assert.equal(pickImageUrl(sizes, 'full', 9000, laptop), 'xl', 'nothing big enough: the largest');
+  assert.equal(pickImageUrl(sizes, 'full', 9000, { W: 390, H: 844, dpr: 2 }), 'l', 'phones never get 5120');
+
+  const scene = { imageId: 'a', imageUrl: 'full', imageWidth: 3840, imageHeight: 2160, animationSteps: [{ zoomLevel: 1 }] };
+  assert.equal(sceneNeededWidth(scene, laptop), 1920, 'drawn at screen width');
+  const story = { imageSizes: { a: sizes } };
+  assert.equal(sceneImageUrl(story, scene, laptop), 'm', 'un-zoomed scene on a laptop: 1920');
+  assert.equal(sceneImageUrl(story, { ...scene, animationSteps: [{ zoomLevel: 3 }] }, laptop), 'xl', '3× zoom: 5760 → 5120');
+  assert.equal(sceneImageUrl(story, { ...scene, animationSteps: [{ zoomLevel: 3 }] }, { ...laptop, dpr: 2 }), 'xl');
+
+  const cover = { coverImage: { imageId: 'a', url: 'full', width: 3840, height: 2160 }, scenes: [], imageSizes: { a: sizes } };
+  assert.equal(introImageUrl(cover, laptop), 'm', 'cover on a laptop: 1920, not 3840');
+  assert.equal(introImageUrl({ ...cover, imageSizes: {} }, laptop), 'full', 'older image: the full file');
+  assert.equal(introImageUrl({ ...cover, intro: { crop: { x: 0.25, y: 0.25, w: 0.25, h: 0.25 } } }, laptop), 'xl', 'a small crop is enlarged, so needs the biggest file');
+});
+
+test('every wheel notch moves the camera, in proportion to the admin zoom speed', async () => {
+  const { sceneLengths } = await import('../engine/layout.js');
+  const { SCROLL_LENGTH_MAX } = await import('../engine/constants.js');
+  // The builder's slider: speed % → scroll length (screens).
+  const R = Math.log(SCROLL_LENGTH_MAX / 1);
+  const lengthFor = (pct) => SCROLL_LENGTH_MAX * Math.exp(-R * (pct / 100));
+  const H = 900;
+  const notch = 70 / H; // one wheel notch (100 px × 0.7) in screen heights
+  const steps = [
+    createStep({ progress: 0, zoomLevel: 1 }),
+    createStep({ progress: 0.35, zoomLevel: 2.3, transitionSettings: { easing: 'power2.inOut', duration: 1, blur: 0 } }),
+    createStep({ progress: 1, zoomLevel: 1.3 }),
+  ];
+  const zoomAfter = (pct, n) => {
+    const { steps: len, opening } = sceneLengths({ scrollLength: lengthFor(pct), animationSteps: steps });
+    // Start of the move into the zoom point (step 2), then n notches further.
+    return cameraAt(steps, (n * notch) / len).zoom;
+  };
+  const openAfter = (pct, n) => {
+    const { opening } = sceneLengths({ scrollLength: lengthFor(pct), animationSteps: steps });
+    return 1 - cameraAt(steps, -1 + (n * notch) / opening).contain;
+  };
+  for (const pct of [5, 10, 20]) {
+    assert.ok(zoomAfter(pct, 1) > 1.002, pct + '%: the first notch already zooms');
+    assert.ok(openAfter(pct, 1) > 0.005, pct + '%: the first notch already leaves the whole-image view');
+    // Each further notch keeps moving (no dead zone, no stop-start).
+    for (let n = 1; n < 8; n++) assert.ok(zoomAfter(pct, n + 1) > zoomAfter(pct, n), pct + '%: notch ' + (n + 1) + ' moves');
+  }
+  // Faster setting = more zoom per notch.
+  assert.ok(zoomAfter(20, 3) > zoomAfter(10, 3) && zoomAfter(10, 3) > zoomAfter(5, 3), 'proportional to the speed');
+  // The camera still lands exactly on each step (text timed to steps stays in sync).
+  near(cameraAt(steps, 0.35).zoom, 2.3);
+});
+
+test('copied zoom points without text do not hold the camera still', () => {
+  const at = (progress, x, y, extra = {}) => createStep({ progress, zoomLevel: 1, focalPoint: { x, y, targetPositionX: 0.5, targetPositionY: 0.5 }, ...extra });
+  // As in the "test" story: three identical points, then the second place.
+  const steps = [at(0, 0.1, 0.25), at(0.25, 0.1, 0.25), at(0.5, 0.1, 0.25), at(1, 0.71, 0.81)];
+  const fx = (p) => cameraAt(steps, p).fx;
+  assert.ok(fx(0.05) > 0.1 && fx(0.25) > fx(0.05) && fx(0.5) > fx(0.25), 'moving from the start, not after half the scene');
+  near(fx(0), 0.1); near(fx(1), 0.71);
+  // A copy in the middle: one stop at the midpoint of the run.
+  const mid = [at(0, 0.2, 0.5), at(0.4, 0.8, 0.5), at(0.6, 0.8, 0.5), at(1, 0.2, 0.5)];
+  near(cameraAt(mid, 0.5).fx, 0.8);
+  assert.ok(cameraAt(mid, 0.45).fx < 0.8 && cameraAt(mid, 0.55).fx < 0.8, 'no flat stretch around the stop');
+  // A copy that carries text keeps its pause, so the text can be read.
+  const withText = [at(0, 0.1, 0.25), at(0.5, 0.1, 0.25, { textElements: [{ id: 't', content: 'Read me' }] }), at(1, 0.71, 0.81)];
+  near(cameraAt(withText, 0.3).fx, 0.1);
+});
+
+test('points near the image edge: the picture moves from the first scroll, not after an invisible stretch', () => {
+  // The "test" story's scene 1: a nearly square image on a landscape screen, zoom 1.
+  const frame = { iw: 3840, ih: 3671, W: 1024, H: 768, fit: 'cover' };
+  const at = (progress, x, y) => createStep({ progress, zoomLevel: 1, focalPoint: { x, y, targetPositionX: 0.5, targetPositionY: 0.5 } });
+  const steps = [at(0, 0.1, 0.25), at(0.25, 0.1, 0.25), at(0.5, 0.1, 0.25), at(1, 0.71, 0.81)];
+  const y = (p) => cameraTransform(cameraAt(steps, p, false, frame), frame.iw, frame.ih, frame.W, frame.H).y;
+  // Each small bit of scroll moves the picture.
+  for (let p = 0.02; p < 0.98; p += 0.04) assert.ok(y(p + 0.04) < y(p) - 0.01, `moves between ${p.toFixed(2)} and ${(p + 0.04).toFixed(2)}`);
+  // The start and end look exactly as the admin set them.
+  const plain = (s, p) => cameraTransform(cameraAt(s, p), frame.iw, frame.ih, frame.W, frame.H);
+  near(y(0), plain(steps, 0).y, 1e-6);
+  near(y(1), plain(steps, 1).y, 1e-6);
 });

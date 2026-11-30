@@ -34,7 +34,7 @@ function checkFontFile(file) {
 
 /**
  * Settings → Fonts: upload font files (one per weight / italic) that then appear in the
- * builder's Typography list and load on the client site and desktop app.
+ * builder's Typography list and load on the client website.
  */
 export default function FontSettings({ canEdit }) {
   const toast = useToast();

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { STORY_STATUSES, ZOOM_MAX, ZOOM_MIN } from '../../../shared/engine/constants.js';
+import { ABOUT_AUTHOR_MAX, BIBLIOGRAPHY_MAX, STORY_STATUSES, ZOOM_MAX, ZOOM_MIN } from '../../../shared/engine/constants.js';
 import { FOOTER_MAX_BUTTONS, FOOTER_TYPE_IDS } from '../../../shared/engine/footer.js';
 
 const id = z.string().min(1).max(80);
@@ -146,6 +146,8 @@ const storyFields = {
   description: z.string().max(2000).default(''),
   // Who wrote the story; shown on the cover as 'By …'. Empty = no byline.
   author: z.string().trim().max(120).optional(),
+  aboutAuthor: z.string().max(ABOUT_AUTHOR_MAX).optional(),
+  bibliography: z.string().max(BIBLIOGRAPHY_MAX).optional(),
   category: z.string().trim().max(60).default(''),
   coverImage: imageRefSchema.default(null),
   status: z.enum(STORY_STATUSES).default('draft'),
@@ -160,6 +162,8 @@ export const updateStorySchema = z
     title: storyFields.title,
     description: z.string().max(2000),
     author: z.string().trim().max(120),
+    aboutAuthor: z.string().max(ABOUT_AUTHOR_MAX),
+    bibliography: z.string().max(BIBLIOGRAPHY_MAX),
     category: z.string().trim().max(60),
     coverImage: imageRefSchema,
     status: z.enum(STORY_STATUSES),
@@ -178,7 +182,7 @@ export const listQuerySchema = z.object({
   sort: z.enum(['newest', 'oldest', 'updated', 'title']).optional().default('newest'),
 });
 
-export const desktopQuerySchema = z.object({
+export const publicQuerySchema = z.object({
   search: z.string().trim().max(100).optional().default(''),
   category: z.string().trim().max(60).optional().default(''),
 });

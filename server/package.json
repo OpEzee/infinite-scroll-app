@@ -10,7 +10,8 @@
     "create-admin": "node --env-file-if-exists=.env scripts/create-admin.js",
     "test": "node --test test/*.test.js",
     "images:check": "node --env-file-if-exists=.env scripts/images-to-s3.js --check",
-    "images:to-s3": "node --env-file-if-exists=.env scripts/images-to-s3.js"
+    "images:to-s3": "node --env-file-if-exists=.env scripts/images-to-s3.js",
+    "images:sizes": "node --env-file-if-exists=.env scripts/image-sizes.js"
   },
   "engines": {
     "node": ">=20.12"

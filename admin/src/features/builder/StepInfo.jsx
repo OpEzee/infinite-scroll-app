@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ImageIcon, Loader2, Trash2, Upload } from 'lucide-react';
 import { IMAGE_CREDIT_MAX, collectImageIds, createScene, imageCreditFor, imageRef } from '@shared/engine/defaults.js';
+import { ABOUT_AUTHOR_MAX, BIBLIOGRAPHY_MAX } from '@shared/engine/constants.js';
 import { Field, Input, Select, Textarea } from '../../components/ui/Fields.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { ConfirmDialog } from '../../components/ui/Modal.jsx';
@@ -239,6 +240,39 @@ export default function StepInfo({ story, update, errors: rawErrors, onBusyChang
                 />
               </Field>
             </div>
+
+            <div className="mt-2 flex items-baseline justify-between gap-3 border-t border-ink-700/70 pt-5">
+              <h2 className="text-[15px] font-semibold text-white">After the story</h2>
+              <p className="text-xs text-ink-400">Sections that open on click, below the story</p>
+            </div>
+            <Field
+              label="About the author"
+              htmlFor="about-author"
+              hint={`Leave empty to hide. A blank line starts a new paragraph. ${story.aboutAuthor?.length || 0}/${ABOUT_AUTHOR_MAX}`}
+            >
+              <ItalicTextarea
+                id="about-author"
+                value={story.aboutAuthor || ''}
+                maxLength={ABOUT_AUTHOR_MAX}
+                rows={5}
+                placeholder="e.g. Rachel Parikh is a specialist in Indian and Islamic painting…"
+                onChange={(v) => update((d) => { d.aboutAuthor = v; })}
+              />
+            </Field>
+            <Field
+              label="Bibliography"
+              htmlFor="bibliography"
+              hint={`Leave empty to hide. One source per line; select a title and press Italic. ${story.bibliography?.length || 0}/${BIBLIOGRAPHY_MAX}`}
+            >
+              <ItalicTextarea
+                id="bibliography"
+                value={story.bibliography || ''}
+                maxLength={BIBLIOGRAPHY_MAX}
+                rows={6}
+                placeholder={'e.g. Abu’l Fazl. *The Akbarnama*. 3 vols. Translated by Henry Beveridge. Royal Asiatic Society, 2010.'}
+                onChange={(v) => update((d) => { d.bibliography = v; })}
+              />
+            </Field>
 
         </section>
 

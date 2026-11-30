@@ -7,7 +7,7 @@ import { api, SHARE_URL } from '../api.js';
 const IDLE_MS = 2200;
 const canFullscreen = typeof document !== 'undefined' && !!document.documentElement.requestFullscreen;
 
-/** Page 2: the scroll story experience (same player as the admin preview and desktop app). */
+/** Page 2: the scroll story experience (same player as the admin preview). */
 export default function StoryPage() {
   const { id } = useParams();
   const navigate = useNavigate();

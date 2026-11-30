@@ -32,7 +32,7 @@ function StatusOverview({ totals }) {
   return (
     <div className="card p-6">
       <h2 className="text-[15px] font-semibold text-white">Story status</h2>
-      <p className="mt-1 text-sm text-ink-400">{totals.live} live in the desktop app</p>
+      <p className="mt-1 text-sm text-ink-400">{totals.live} live on the website</p>
       <div className="mt-6 flex h-2.5 overflow-hidden rounded-full bg-ink-750">
         {total > 0 && parts.map((p) => (
           <div key={p.key} className={`${p.color} transition-all`} style={{ width: `${(totals[p.key] / total) * 100}%` }} />
@@ -84,7 +84,7 @@ export default function DashboardPage() {
             {t ? (
               <>
                 <StatCard label="Total stories" value={t.total} icon={BookOpen} tone="bg-accent-500/15 text-accent-300" />
-                <StatCard label="Active" value={t.active} icon={Radio} tone="bg-emerald-500/15 text-emerald-300" sub="Visible on desktop" />
+                <StatCard label="Active" value={t.active} icon={Radio} tone="bg-emerald-500/15 text-emerald-300" sub="Visible on the website" />
                 <StatCard label="Inactive" value={t.inactive} icon={PauseCircle} tone="bg-ink-600/40 text-ink-200" />
                 <StatCard label="Drafts" value={t.draft} icon={FileEdit} tone="bg-amber-500/15 text-amber-300" />
                 <StatCard label="Total images" value={t.images} icon={ImageIcon} tone="bg-violet-500/15 text-violet-300" />

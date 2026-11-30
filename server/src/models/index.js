@@ -5,7 +5,7 @@ const { Schema, model } = mongoose;
 const Mixed = Schema.Types.Mixed;
 
 // Ids are 20-character strings (not ObjectIds); existing ids are already in URLs,
-// story image references and the desktop app's cache, so they must stay strings.
+// story image references and the client's cache, so they must stay strings.
 const idField = { type: String, default: newId };
 const options = (collection) => ({ collection, versionKey: false, minimize: false });
 
@@ -27,6 +27,9 @@ const storySchema = new Schema({
   title: { type: String, default: '' },
   description: { type: String, default: '' },
   author: { type: String, default: '' }, // shown on the cover as 'By …'
+  // Shown after the story, as 'About the author' / 'Bibliography' sections that open on click.
+  aboutAuthor: { type: String, default: '' },
+  bibliography: { type: String, default: '' },
   category: { type: String, default: '' },
   status: { type: String, enum: ['draft', 'active', 'inactive'], default: 'draft', index: true },
   coverImage: { type: Mixed, default: null },
@@ -58,6 +61,9 @@ const publishedStorySchema = new Schema({
   title: { type: String, default: '' },
   description: { type: String, default: '' },
   author: { type: String, default: '' }, // shown on the cover as 'By …'
+  // Shown after the story, as 'About the author' / 'Bibliography' sections that open on click.
+  aboutAuthor: { type: String, default: '' },
+  bibliography: { type: String, default: '' },
   category: { type: String, default: '' },
   coverImage: { type: Mixed, default: null },
   intro: { type: Mixed, default: null },
@@ -84,6 +90,16 @@ const imageSchema = new Schema({
   originalName: String,
   originalSize: Number,
   mimeType: { type: String, default: 'image/webp' },
+  // Extra sizes besides full (≤3840) and thumb (≤640), e.g. 960 / 1920 / 5120 px wide WebP files;
+  // the player picks the one that fits the screen and the scene's deepest zoom.
+  variants: {
+    // box = the size it was made for (long side ≤ box); w × h = its real pixel size.
+    type: [{ _id: false, box: Number, w: Number, h: Number, path: String, url: String, size: Number }],
+    default: undefined,
+  },
+  // The uploaded file exactly as received (never shown to visitors), so images can be re-processed.
+  originalPath: { type: String, default: null },
+  originalType: { type: String, default: null },
   // Where the files are: 's3' (bucket) or 'gridfs' (MongoDB; images from before S3).
   storage: { type: String, enum: ['s3', 'gridfs'], default: 'gridfs' },
   // The story whose folder holds the files; 'settings' for the footer logo; null = not filed yet.

@@ -12,6 +12,8 @@ import { applyBackdrop, applyLens, backdropStyle } from './lens.js';
 import { IntroFooter } from './IntroFooter.jsx';
 import { introImageCredit, introShowsFooter, sceneImageCredit } from '../engine/defaults.js';
 import { ImageCredit } from './ImageCredit.jsx';
+import { StoryAfterword, hasAfterword } from './StoryAfterword.jsx';
+import { introImageUrl, sceneImageUrl } from '../engine/imageSizes.js';
 import { IntroHeader } from './IntroHeader.jsx';
 import { loadStoryFonts } from './customFonts.js';
 
@@ -33,7 +35,7 @@ function loadImage(url) {
 
 /**
  * The scroll-driven story experience. Shared, unchanged, by the admin preview and the
- * Electron viewer. Uses the window as the scroller (Lenis smooth scrolling) and one
+ * client website. Uses the window as the scroller (Lenis smooth scrolling) and one
  * GSAP timeline scrubbed by a ScrollTrigger that pins the stage.
  *
  * props:
@@ -44,7 +46,9 @@ function loadImage(url) {
  *  footer     intro footer settings (buttons, logo, name) from admin Settings; defaults if omitted
  *  children   overlay UI rendered above the stage (e.g. a back button)
  */
-export default function StoryPlayer({ story, onExit, exitLabel = 'Back to stories', shareUrl, footer, children }) {
+export default function StoryPlayer({ story, onExit, exitLabel = 'Back to stories', shareUrl, footer, showEmptyAfterword = false, children }) {
+  const afterword = showEmptyAfterword || hasAfterword(story);
+  const afterLength = afterword ? 1 : 0; // screens of scrolling for the section to slide in
   const scenes = useMemo(
     () => [...(story?.scenes || [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
     [story],
@@ -85,6 +89,8 @@ export default function StoryPlayer({ story, onExit, exitLabel = 'Back to storie
   const [completed, setCompleted] = useState(false);
 
   const introImage = story?.intro?.imageUrl || story?.coverImage?.url || scenes[0]?.imageUrl;
+  // The cover file sized for this screen (e.g. 1920 px on a laptop instead of 3840).
+  const introSrc = useMemo(() => introImageUrl(story) || introImage, [story, introImage]);
 
   // ---- 1. Preload the first screen (intro + first scene + fonts) -----------------
   useEffect(() => {
@@ -92,9 +98,9 @@ export default function StoryPlayer({ story, onExit, exitLabel = 'Back to storie
     setReady(false);
     setLoadPct(0);
     const jobs = [
-      loadImage(introImage),
+      loadImage(introSrc),
       loadImage(scenes[0]?.thumbUrl),
-      loadImage(scenes[0]?.imageUrl),
+      loadImage(scenes[0] && sceneImageUrl(story, scenes[0])),
       loadStoryFonts(story), // built-in and uploaded fonts the text uses
     ];
     let done = 0;
@@ -104,7 +110,7 @@ export default function StoryPlayer({ story, onExit, exitLabel = 'Back to storie
     return () => {
       cancelled = true;
     };
-  }, [introImage, scenes, story]);
+  }, [introSrc, scenes, story]);
 
   // ---- 2. Build the scroll timeline once everything is in the DOM --------------
   useLayoutEffect(() => {
@@ -132,7 +138,7 @@ export default function StoryPlayer({ story, onExit, exitLabel = 'Back to storie
       const cam = camEls.current[i];
       if (!prep || !cam) return;
       const { scene } = prep;
-      const camera = cameraAt(prep.steps, p, true);
+      const camera = cameraAt(prep.steps, p, true, { iw: scene.imageWidth, ih: scene.imageHeight, W: view.w, H: view.h, fit: scene.fit });
       const tr = cameraTransform(camera, scene.imageWidth, scene.imageHeight, view.w, view.h, scene.fit);
       cam.style.transform = transformToCss(tr);
       applyLens(lensEls.current[i], camera.blur, view.unit);
@@ -166,9 +172,11 @@ export default function StoryPlayer({ story, onExit, exitLabel = 'Back to storie
         const far = j < idx - 2 || j > idx + 3;
         if (near && !loaded.has(j)) {
           loaded.add(j);
-          loadImage(scene.imageUrl).then(() => {
+          // The size that stays sharp at this scene's deepest zoom on this screen.
+          const url = sceneImageUrl(story, scene, { W: view.w, H: view.h, dpr: Math.min(window.devicePixelRatio || 1, 2) });
+          loadImage(url).then(() => {
             if (!loaded.has(j)) return;
-            el.src = scene.imageUrl;
+            el.src = url;
             el.classList.add('is-loaded');
           });
         } else if (far && loaded.has(j)) {
@@ -207,19 +215,22 @@ export default function StoryPlayer({ story, onExit, exitLabel = 'Back to storie
           trigger: root,
           pin: stage,
           start: 'top top',
-          end: () => `+=${layout.total * window.innerHeight}`,
-          // The camera catches up with the scroll over ~0.6 s, smoothing out uneven
-          // wheels and trackpads instead of following every tick exactly.
-          scrub: 0.6,
+          // One more screen when the About the author / Bibliography section follows: the story
+          // stays put while that section slides up over it, like one scene over the next.
+          end: () => `+=${(layout.total + afterLength) * window.innerHeight}`,
+          // The camera follows the (already smoothed, Lenis) scroll position directly. A
+          // scrub delay on top of Lenis made the first wheel notches look like they did nothing.
+          scrub: true,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
-            if (barRef.current) barRef.current.style.transform = `scaleX(${self.progress})`;
-            const idx = sceneIndexAt(layout, self.progress * layout.total);
+            const pos = self.progress * (layout.total + afterLength); // screens into the story
+            if (barRef.current) barRef.current.style.transform = `scaleX(${Math.min(1, pos / layout.total)})`;
+            const idx = sceneIndexAt(layout, pos);
             if (idx !== active) {
               active = idx;
               syncImages(idx);
             }
-            const isDone = self.progress > 0.985;
+            const isDone = pos / layout.total > 0.985;
             if (isDone !== doneFired) {
               doneFired = isDone;
               setCompleted(isDone);
@@ -273,6 +284,8 @@ export default function StoryPlayer({ story, onExit, exitLabel = 'Back to storie
           tl.fromTo(endRef.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: seg.length, ...nofrom }, seg.start);
         }
       });
+      // Keeps the timeline's length in step with the extra screen (nothing moves on the stage).
+      if (afterLength) tl.to({}, { duration: afterLength }, layout.total);
 
       // Intro text plays on open (time based), like a title sequence.
       (story?.intro?.textElements || []).forEach((t, k) => {
@@ -348,7 +361,15 @@ export default function StoryPlayer({ story, onExit, exitLabel = 'Back to storie
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, [ready, layout, prepared, scenes, story]);
+  }, [ready, layout, prepared, scenes, story, afterLength]);
+
+  // Scrolls on to the About the author / Bibliography section below the story.
+  const showAfterword = () => {
+    const el = rootRef.current?.querySelector('.sp-after');
+    if (!el) return;
+    if (lenisRef.current) lenisRef.current.scrollTo(el, { duration: 1.4 });
+    else el.scrollIntoView({ behavior: 'smooth' });
+  };
 
   const replay = () => {
     if (lenisRef.current) lenisRef.current.scrollTo(0, { duration: 2.2 });
@@ -392,7 +413,7 @@ export default function StoryPlayer({ story, onExit, exitLabel = 'Back to storie
         ))}
 
         <div ref={introRef} className="sp-intro">
-          <IntroBackdrop intro={story?.intro} fallbackImage={{ url: introImage }}>
+          <IntroBackdrop intro={story?.intro} fallbackImage={{ url: introImage }} src={introSrc}>
             <ImageCredit text={introImageCredit(story)} />
           </IntroBackdrop>
           <div className="sp-texts">
@@ -432,6 +453,13 @@ export default function StoryPlayer({ story, onExit, exitLabel = 'Back to storie
                 </button>
               )}
             </div>
+            {/* There is more below the end card: About the author / Bibliography. */}
+            {afterword && (
+              <button type="button" className="sp-end-more" onClick={showAfterword} tabIndex={completed ? 0 : -1}>
+                <span>About the author · Bibliography</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              </button>
+            )}
           </div>
         </div>
 
@@ -445,6 +473,8 @@ export default function StoryPlayer({ story, onExit, exitLabel = 'Back to storie
           </div>
         )}
       </div>
+      {/* Below the story (scroll on past the end): About the author / Bibliography. */}
+      {ready && <StoryAfterword aboutAuthor={story?.aboutAuthor} bibliography={story?.bibliography} showEmpty={showEmptyAfterword} logoUrl={footer?.logo?.url} />}
     </div>
   );
 }

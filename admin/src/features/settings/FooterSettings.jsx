@@ -241,7 +241,7 @@ export default function FooterSettings({ canEdit }) {
           <div className="absolute inset-x-0 top-[22%] text-center font-['Playfair_Display_Variable',serif] text-3xl text-white/90">Story title</div>
           <IntroFooter interactive={false} title="Story title" author="Author name" footer={footer} />
         </div>
-        <p className="hint">Shown at the bottom of every story's first screen, in the client site, desktop app and previews. Buttons set to “Open my link” without a link are hidden.</p>
+        <p className="hint">Shown at the bottom of every story's first screen, on the client website and in previews. Buttons set to “Open my link” without a link are hidden.</p>
       </div>
 
       <ConfirmDialog

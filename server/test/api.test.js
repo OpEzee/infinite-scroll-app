@@ -84,7 +84,11 @@ test('image upload: resized, re-encoded, stored with thumbnail', async () => {
   assert.equal(img.width, 3840);
   assert.equal(img.height, 1920);
   assert.match(img.url, /^\/uploads\/test-app\/pending-uploads\/photo-[A-Za-z0-9]{20}-full\.webp$/, 'not filed into a story yet');
-  assert.equal(await storedFiles(), 2);
+  // full + thumb + 960 / 1920 / 5120 sizes + the original as uploaded
+  assert.equal(await storedFiles(), 6);
+  const stored = await mongoose.connection.db.collection('images').findOne({ _id: img.id });
+  assert.deepEqual(stored.variants.map((v) => [v.box, v.w, v.h]), [[960, 960, 480], [1920, 1920, 960], [5120, 5000, 2500]]);
+  assert.match(stored.originalPath, /^test-app-originals\/pending-uploads\/photo-.+-original\.png$/, 'original kept, outside the public folders');
   const file = await fetch(base + img.url);
   assert.equal(file.status, 200);
   assert.equal(file.headers.get('content-type'), 'image/webp');
@@ -109,6 +113,8 @@ test('story create, list, search and status rules', async () => {
   assert.equal(r.status, 201, JSON.stringify(r.body));
   storyId = r.body.story.id;
   assert.equal(r.body.story.author, 'Ada', 'a new story is by the admin who created it');
+  assert.match(r.body.story.aboutAuthor, /^Rachel Parikh is a specialist/, 'new stories start with the default About the author');
+  assert.equal(r.body.story.bibliography.split('\n').length, 6, 'and the default bibliography');
   assert.equal(r.body.story.sceneCount, 1);
   assert.deepEqual(r.body.story.imageIds, [img.id]);
   // Saving files the upload into the story's own folder (same image id, new link).
@@ -120,7 +126,7 @@ test('story create, list, search and status rules', async () => {
   assert.equal(r.body.story.scenes[0].imageUrl, moved.url);
   assert.equal((await fetch(base + moved.url)).status, 200);
   assert.equal((await fetch(base + img.url)).status, 404, 'old file removed');
-  assert.equal(await storedFiles(), 2);
+  assert.equal(await storedFiles(), 6, "all six files moved, none left behind");
   img = { ...img, url: moved.url, thumbUrl: moved.thumbUrl };
 
   // A stale link sent back by the editor is corrected on save.
@@ -146,35 +152,40 @@ test('story create, list, search and status rules', async () => {
   assert.equal(activate.status, 409);
 });
 
-test('publish validates, snapshots, and desktop only sees published+active', async () => {
+test('publish validates, snapshots, and the public site only sees published+active', async () => {
   const empty = (await api('GET', '/api/stories?search=empty')).body.items[0];
   const bad = await api('POST', `/api/stories/${empty.id}/publish`);
   assert.equal(bad.status, 422);
   assert.ok(bad.body.error.details.length > 0);
 
-  assert.equal((await api('GET', '/api/desktop/stories', { auth: null })).body.items.length, 0);
+  assert.equal((await api('GET', '/api/public/stories', { auth: null })).body.items.length, 0);
   assert.equal((await api('POST', `/api/stories/${storyId}/publish`, { auth: editorToken })).status, 403);
+  const after = await api('PUT', `/api/stories/${storyId}`, { body: { aboutAuthor: 'Writes about *maps*.', bibliography: 'One. *Book*. 2010.\nTwo. 2011.' } });
+  assert.equal(after.status, 200, JSON.stringify(after.body));
+  assert.equal((await api('PUT', `/api/stories/${storyId}`, { body: { bibliography: 'x'.repeat(20001) } })).status, 400, 'bibliography length is capped');
   const pub = await api('POST', `/api/stories/${storyId}/publish`);
   assert.equal(pub.status, 200, JSON.stringify(pub.body));
   assert.equal(pub.body.story.status, 'active');
 
-  const list = await api('GET', '/api/desktop/stories', { auth: null });
+  const list = await api('GET', '/api/public/stories', { auth: null });
   assert.equal(list.body.items.length, 1);
-  const detail = await api('GET', `/api/desktop/stories/${storyId}`, { auth: null });
+  const detail = await api('GET', `/api/public/stories/${storyId}`, { auth: null });
   assert.equal(detail.body.story.scenes[0].animationSteps[1].zoomLevel, 2.5);
   assert.equal(detail.body.story.imageIds, undefined);
   assert.equal(detail.body.story.author, 'Ada', 'the byline is published');
+  assert.equal(detail.body.story.aboutAuthor, 'Writes about *maps*.', 'about the author is published');
+  assert.equal(detail.body.story.bibliography, 'One. *Book*. 2010.\nTwo. 2011.', 'the bibliography is published');
 
   // Editing the working copy does not change the live story until re-published.
   const upd = await api('PUT', `/api/stories/${storyId}`, { body: { title: 'The Lighthouse (edited)' } });
   assert.equal(upd.body.story.hasUnpublishedChanges, true);
-  assert.equal((await api('GET', `/api/desktop/stories/${storyId}`, { auth: null })).body.story.title, 'The Lighthouse');
+  assert.equal((await api('GET', `/api/public/stories/${storyId}`, { auth: null })).body.story.title, 'The Lighthouse');
 
   await api('PATCH', `/api/stories/${storyId}/status`, { body: { status: 'inactive' } });
-  assert.equal((await api('GET', '/api/desktop/stories', { auth: null })).body.items.length, 0);
-  assert.equal((await api('GET', `/api/desktop/stories/${storyId}`, { auth: null })).status, 404);
+  assert.equal((await api('GET', '/api/public/stories', { auth: null })).body.items.length, 0);
+  assert.equal((await api('GET', `/api/public/stories/${storyId}`, { auth: null })).status, 404);
   await api('PATCH', `/api/stories/${storyId}/status`, { body: { status: 'active' } });
-  assert.equal((await api('GET', '/api/desktop/stories', { auth: null })).body.items.length, 1);
+  assert.equal((await api('GET', '/api/public/stories', { auth: null })).body.items.length, 1);
 });
 
 test('dashboard stats', async () => {
@@ -193,12 +204,12 @@ test('image refcounting across duplicate and delete', async () => {
   const copy = dup.body.story.scenes[0];
   assert.notEqual(copy.imageId, img.id);
   assert.ok(copy.imageUrl.startsWith(`/uploads/test-app/stories/${dup.body.story.folder}/`));
-  assert.equal(await storedFiles(), 4);
+  assert.equal(await storedFiles(), 12, 'all six files copied');
 
   assert.equal((await api('DELETE', `/api/stories/${storyId}`, { auth: editorToken })).status, 403);
   assert.equal((await api('DELETE', `/api/stories/${storyId}`)).status, 204);
-  assert.equal(await storedFiles(), 2, "the original's files are removed; the copy keeps its own");
-  assert.equal((await api('GET', `/api/desktop/stories/${storyId}`, { auth: null })).status, 404);
+  assert.equal(await storedFiles(), 6, "the original's files are removed; the copy keeps its own");
+  assert.equal((await api('GET', `/api/public/stories/${storyId}`, { auth: null })).status, 404);
 
   assert.equal((await api('DELETE', `/api/stories/${dup.body.story.id}`)).status, 204);
   assert.equal(await storedFiles(), 0, 'orphaned image removed from storage');
@@ -235,7 +246,7 @@ test('intro footer settings: defaults, admin-only save, link validation, public 
   assert.equal(ok.status, 200, JSON.stringify(ok.body));
   assert.equal(ok.body.footer.brandName, 'My Museum');
 
-  const pub = await api('GET', '/api/desktop/settings', { auth: null });
+  const pub = await api('GET', '/api/public/settings', { auth: null });
   assert.equal(pub.status, 200);
   assert.equal(pub.body.footer.buttons[0].url, 'https://www.instagram.com/my.museum');
   assert.match(pub.body.footer.logo.url, /^http:\/\/127\.0\.0\.1:\d+\/uploads\//, 'logo link made absolute for other apps');
@@ -286,7 +297,7 @@ test('uploaded fonts: admin-only upload, file checks, replace a weight, usage co
   assert.equal(list.status, 200);
   assert.equal(list.body.fonts[0].usedBy, 1);
 
-  const pub = await api('GET', '/api/desktop/fonts', { auth: null });
+  const pub = await api('GET', '/api/public/fonts', { auth: null });
   assert.match(pub.body.fonts[0].files[0].url, /^http:\/\/127\.0\.0\.1:\d+\/uploads\/fonts\//);
 
   assert.equal((await api('DELETE', `/api/fonts/${font.id}/files/700-italic`)).body.font.files.length, 1);

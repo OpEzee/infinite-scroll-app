@@ -9,7 +9,7 @@ import { errorHandler, notFound } from './middleware/error.js';
 import authRoutes from './routes/auth.routes.js';
 import storyRoutes from './routes/story.routes.js';
 import uploadRoutes from './routes/upload.routes.js';
-import desktopRoutes from './routes/desktop.routes.js';
+import publicRoutes from './routes/public.routes.js';
 import settingsRoutes from './routes/settings.routes.js';
 import fontRoutes from './routes/fonts.routes.js';
 import { dashboardStats } from './services/storyService.js';
@@ -43,7 +43,7 @@ export function createApp() {
     origin: (origin, cb) => cb(null, !origin || env.corsOrigins.includes(origin)),
     credentials: false,
   });
-  // Desktop API is public and read-only; Electron pages have a "null"/file origin.
+  // Public API (the client website) is read-only and open to any origin.
   const publicCors = cors({ origin: true });
 
   app.get('/api/health', (_req, res) => res.status(dbReady() ? 200 : 503).json({ ok: dbReady(), db: dbReady() ? 'connected' : 'disconnected', time: new Date().toISOString() }));
@@ -51,7 +51,7 @@ export function createApp() {
   // Uploaded images, read from MongoDB GridFS. File names are unique per image, so cached forever.
   app.get('/uploads/*path', cors({ origin: true }), serveFile);
 
-  app.use('/api/desktop', publicCors, desktopRoutes);
+  app.use('/api/public', publicCors, publicRoutes);
   app.use('/api', adminCors, express.json({ limit: '2mb' }));
   app.use('/api/auth', authRoutes);
   app.use('/api/stories', storyRoutes);

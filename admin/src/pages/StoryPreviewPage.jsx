@@ -8,7 +8,7 @@ import { useFooterSettings } from '../hooks/useFooterSettings.js';
 
 /**
  * Full-screen preview of the working copy, rendered by the same StoryPlayer the
- * desktop app uses.
+ * client website uses.
  */
 export default function StoryPreviewPage() {
   const { id } = useParams();
@@ -38,7 +38,7 @@ export default function StoryPreviewPage() {
   if (!story) return <Spinner className="h-full bg-black" label="Loading preview…" />;
 
   return (
-    <StoryPlayer story={story} onExit={back} exitLabel={backLabel} shareUrl={resolveShareUrl(import.meta.env.VITE_SHARE_URL, story.id)} footer={footer}>
+    <StoryPlayer story={story} onExit={back} exitLabel={backLabel} shareUrl={resolveShareUrl(import.meta.env.VITE_SHARE_URL, story.id)} footer={footer} showEmptyAfterword>
       {/* Bottom left, so the Impart header at the top looks as viewers see it. */}
       <div className="absolute bottom-5 left-5 z-30 flex items-center gap-3">
         <button

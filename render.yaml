@@ -1,7 +1,7 @@
 # Render Blueprint: one Web Service runs the API and serves both websites.
 #   https://<name>.onrender.com/admin/   admin dashboard
 #   https://<name>.onrender.com/client/  public client site
-#   https://<name>.onrender.com/api/     API (also used by the desktop app)
+#   https://<name>.onrender.com/api/     API (also used by the client website)
 # Render → New → Blueprint → pick this repository. Values marked sync: false are
 # asked for once in the Render dashboard (never commit them).
 services:

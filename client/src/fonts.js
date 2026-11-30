@@ -1,5 +1,5 @@
 // Fonts available to story text. Bundled locally so the editor and the
-// desktop viewer render identical typography (and work offline).
+// client website render identical typography (and work offline).
 import '@fontsource-variable/inter/wght.css';
 import '@fontsource-variable/inter/wght-italic.css';
 import '@fontsource-variable/playfair-display/wght.css';

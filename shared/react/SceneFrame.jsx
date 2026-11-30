@@ -19,7 +19,7 @@ export function SceneFrame({ scene, progress = 0, width, height, mode = 'play', 
   const windows = useMemo(() => textWindows(steps), [steps]);
 
   if (!scene || !width || !height) return null;
-  const cam = cameraAt(steps, progress, true);
+  const cam = cameraAt(steps, progress, true, { iw: scene.imageWidth, ih: scene.imageHeight, W: width, H: height, fit: scene.fit });
   const tr = cameraTransform(cam, scene.imageWidth, scene.imageHeight, width, height, scene.fit);
 
   return (
@@ -81,9 +81,10 @@ function useElementSize(ref) {
  * the rest. Without a crop the image simply covers the screen, as before.
  * `children` sit on the picture itself (their corners follow the crop), above the overlay.
  */
-export function IntroBackdrop({ intro, fallbackImage, crop, children }) {
+export function IntroBackdrop({ intro, fallbackImage, crop, src: srcOverride, children }) {
   const own = Boolean(intro?.imageUrl);
-  const src = own ? intro.imageUrl : fallbackImage?.url || null;
+  // `src`: the same picture in a size picked for the screen (the player); else the full file.
+  const src = srcOverride || (own ? intro.imageUrl : fallbackImage?.url || null);
   const box = crop ?? intro?.crop;
   const frameRef = useRef(null);
   const frame = useElementSize(frameRef);

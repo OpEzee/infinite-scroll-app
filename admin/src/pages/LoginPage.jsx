@@ -66,7 +66,7 @@ export default function LoginPage() {
             </h1>
             <p className="mt-6 text-[15px] leading-relaxed text-ink-300">
               Build cinematic stories with focal-point zoom, animated typography and seamless scene transitions,
-              then publish them straight to the desktop viewer.
+              then publish them straight to the website.
             </p>
           </div>
           <p className="text-xs text-ink-500">© {new Date().getFullYear()} Storyframe</p>
