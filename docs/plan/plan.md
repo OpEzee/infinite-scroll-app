@@ -1,0 +1,103 @@
+# Plan
+
+The main plan for the Infinite Scroll storytelling app. Development follows this file and the
+change requests linked from it, and every item's status is kept true as work happens.
+
+Changes and corrections the owner asks for after review are change requests: each is listed in
+[Change requests](#change-requests) below, with its own file in this folder when it needs one.
+
+**Last updated:** 2026-12-15
+**Now:** Phase 0 approved by the owner on 2026-12-15; starting 0.1.1.
+
+## How to read this
+
+Numbering: `1` is a phase, `1.1` a sub-plan, `1.1.1` a task. Change requests are numbered
+`CR1`, `CR2`…, and their tasks `CR1.1`, `CR1.2`….
+
+| Status | Meaning |
+|---|---|
+| `not-started` | Nothing done yet. |
+| `started` | A task that is being worked on now. |
+| `ongoing` | A phase or sub-plan with some tasks done or started and some left. |
+| `paused` | Begun, then put on hold. The reason is in the Notes column. |
+| `completed` | Finished and checked. |
+
+Rules for keeping it true:
+
+- A task moves to `started` when work begins and to `completed` only after it is checked.
+- A parent is `completed` only when all its children are.
+- The status change is committed together with the work it describes.
+- New work is first proposed to the owner. Only after the owner agrees is it added here, and
+  only then is it done.
+
+Where work goes:
+
+| Kind of work | Where it goes |
+|---|---|
+| A fault found while doing a planned item | That item's notes here. |
+| A change or correction the owner asks for | A row in [Change requests](#change-requests); its own file `crNN-<what-it-does>.md` if it has more than one task or needs a decision. |
+
+## Overview
+
+| No. | Phase | Status |
+|---|---|---|
+| 0 | Project documentation and standards | `not-started` |
+
+## Change requests
+
+| No. | Change request | File | Asked | Status |
+|---|---|---|---|---|
+| | None yet | | | |
+
+## Decisions
+
+| No. | Question | Answer | Status |
+|---|---|---|---|
+| D1 | Approve each commit message first, or commit each finished task directly? | Commit each finished, checked task directly during Phase 0. The owner reviews the whole phase before anything is pushed. | `decided` |
+| D2 | Copy the commit and planning standards into the repo, or only link to the owner's folder? | Copy them into `docs/`, so the repo works on any machine. | `decided` |
+| D3 | Put other known work in the plan now? | Only Phase 0 for now. Other work (client feedback gaps, own S3 bucket, folder restructure, Mongoose upgrade) is proposed later as change requests. | `decided` |
+| D4 | What happens to the uncommitted lockfile changes and the QA test script? | Kept out of Phase 0 commits and dealt with separately. | `decided` |
+| D5 | Should `README.md` point to the new docs? | Yes, one short line. | `decided` |
+| D6 | Which planning standard? | Version 2 (`planning-v2-lean-session-start.md`): a session starts by reading the top of this plan and only open change requests. | `decided` |
+| D7 | Add small `CLAUDE.md` files in subfolders as a second reminder? | No. The routing table in the root `CLAUDE.md` is enough, and fewer files stay current more easily. | `decided` |
+
+## Waiting on the owner or others
+
+| Item | Affects |
+|---|---|
+| Nothing yet | |
+
+## 0. Project documentation and standards — `not-started`
+
+Give every new session the knowledge it needs without searching the code: a small `CLAUDE.md`
+that is always loaded, and focused docs in `docs/` that are read only when a task needs them.
+Every doc is written from the code as it is, not from older notes.
+
+| No. | Item | Status | Notes |
+|---|---|---|---|
+| 0.1 | Standards | `not-started` | |
+| 0.1.1 | `docs/commit.md`: exact copy of the owner's commit rules | `not-started` | |
+| 0.1.2 | `docs/planning.md`: exact copy of the owner's planning rules, version 2 | `not-started` | |
+| 0.2 | Reference docs | `not-started` | |
+| 0.2.1 | `docs/architecture.md`: apps, request flow, dev vs production, storage, login and roles | `not-started` | |
+| 0.2.2 | `docs/folder-structure.md`: every folder and key file | `not-started` | |
+| 0.2.3 | `docs/data-model.md`: collections and fields, draft vs published copy | `not-started` | |
+| 0.2.4 | `docs/api.md`: every endpoint, who may call it, inputs and outputs | `not-started` | |
+| 0.2.5 | `docs/animation-engine.md`: scroll layout, zoom math, text timing, image sizes, the player | `not-started` | |
+| 0.2.6 | `docs/admin-editor.md`: builder, editing tools, settings, saving and publishing | `not-started` | |
+| 0.2.7 | `docs/public-site.md`: stories list, story page, header, footer, sharing, credits, afterword | `not-started` | |
+| 0.2.8 | `docs/images-and-storage.md`: uploads, sizes, folders, S3 vs GridFS, cleanup, relinking, migrations | `not-started` | |
+| 0.2.9 | `docs/development.md`: setup, environment variables, running, ports, local MongoDB | `not-started` | |
+| 0.2.10 | `docs/deployment.md`: Render, build, Atlas, S3, security headers, embedding | `not-started` | |
+| 0.2.11 | `docs/conventions.md`: coding style from the code, and which doc to update for which change | `not-started` | |
+| 0.2.12 | `docs/testing.md`: automated tests and visual checks | `not-started` | |
+| 0.2.13 | `docs/client-feedback-2026-11-23.md`: the client's 12 points and their verified status | `not-started` | |
+| 0.2.14 | `docs/known-issues.md`: technical debt and project history | `not-started` | |
+| 0.3 | Entry points | `not-started` | |
+| 0.3.1 | `CLAUDE.md`: overview, main rules, commands, docs index, routing and doc-update rules | `not-started` | |
+| 0.3.2 | `README.md`: one line pointing to `CLAUDE.md` and `docs/` | `not-started` | |
+| 0.3.3 | Check every correct part of the old `docs/ARCHITECTURE.md` is covered by the new docs | `not-started` | Windows treats `ARCHITECTURE.md` and `architecture.md` as one file, so 0.2.1 renames the old file and replaces its text. |
+| 0.4 | Check | `not-started` | |
+| 0.4.1 | Code against docs: routes, environment variables, paths, model fields | `not-started` | |
+| 0.4.2 | Every link in `CLAUDE.md` and `docs/` opens an existing file | `not-started` | |
+| 0.4.3 | Fresh-chat test: an agent with only `CLAUDE.md` answers typical questions from the right doc | `not-started` | |
