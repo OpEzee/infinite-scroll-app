@@ -7,7 +7,7 @@ Changes and corrections the owner asks for after review are change requests: eac
 [Change requests](#change-requests) below, with its own file in this folder when it needs one.
 
 **Last updated:** 2026-12-15
-**Now:** Phase 0 is complete and pushed on `develop` (D8). CR1 (thumbnail crop, now a pop-up) is done. Working on CR2, required fields.
+**Now:** Phase 0 is complete and pushed on `develop` (D8). CR1 (thumbnail crop, now a pop-up) is done. CR2 (required fields) is done. Waiting for the owner to choose the next work.
 
 ## How to read this
 
@@ -48,7 +48,7 @@ Where work goes:
 | No. | Change request | File | Asked | Status |
 |---|---|---|---|---|
 | CR1 | Thumbnail crop: choose the part of the cover image shown on story cards (client feedback point 1) | [cr01-thumbnail-crop.md](cr01-thumbnail-crop.md) | 2026-12-15 | `completed` |
-| CR2 | Required fields: red stars, cover required, step 1 and Update story locked until done | [cr02-required-fields.md](cr02-required-fields.md) | 2026-12-15 | `ongoing` |
+| CR2 | Required fields: red stars, cover required, step 1 and Update story locked until done | [cr02-required-fields.md](cr02-required-fields.md) | 2026-12-15 | `completed` |
 
 ## Decisions
 

@@ -3,7 +3,7 @@
 Back to the [plan](plan.md#change-requests).
 
 **Asked:** 2026-12-15, by the owner.
-**Status:** `ongoing`
+**Status:** `completed`
 
 ## Why
 
@@ -48,4 +48,4 @@ If a required field can be skipped, the star means nothing.
 | CR2.2 | Cover image required in the publish check (admin and server), with tests | `completed` | One line in `shared/engine/validate.js` ("Add a cover image.", path `coverImage`), so the builder and the server agree. Engine test and API test (422 listing only `coverImage`) added; `npm test` 36 + 12 pass. All 11 stories had a cover when this was made, so no live story is blocked. |
 | CR2.3 | Step 1 lock: Continue and the step 2 and 3 buttons disabled until title, cover and images are there; "Still needed" line | `completed` | In `StoryBuilderPage.jsx`. A link to step 2 or 3 of an incomplete story now opens step 1. Removed two texts that the required cover made untrue ("No cover — first scene is used" and the note about scene 1's credit). Checked in the browser: a new story lists all three and updates as the title is typed; a copy of "testing" without a cover went from `?step=3` to step 1 with "Still needed: cover image"; "The Weaver's Afternoon" opens step 3 normally. |
 | CR2.4 | Update / Publish story button: muted with count badge, hover list, pop on change, rocket at zero | `completed` | New `PublishButton.jsx`; `anim-badge` in `admin/src/index.css` (off with reduced motion). The old click pop-up is removed; a server refusal now shows its problems in a toast. Checked on the copy of "testing": 1 to fix (cover) with the hover list; picking a cover brought the rocket back, purple, with steps 2 and 3 open; removing the cover and clearing the title gave 2 with a pop and both lines; a click while muted sent no request; a fresh load does not animate. |
-| CR2.5 | Browser check on a test copy, docs, commit | `not-started` | |
+| CR2.5 | Browser check on a test copy, docs, commit | `completed` | Each task was checked in the browser and committed with its docs (CR2.1 to CR2.4). Final run: `npm test` 36 engine and 12 API tests pass; admin build passes. The test copy "testing (Copy)" was deleted (11 stories again); "testing" itself was not changed (last update 2026-12-14). Not checked: the login page (would mean signing out) and the hover list by keyboard (Tab), which uses the same CSS as hover. |
