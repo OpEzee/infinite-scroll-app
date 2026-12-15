@@ -47,10 +47,11 @@ same way, and the server must check a story with the same rules the editor shows
 of that code keeps the three in step.
 
 Each of `server/`, `admin/` and `client/` has its own `package.json` and `node_modules`.
-`shared/` has none of its own: admin and client resolve its imports from their own
-`node_modules` through the `@shared` alias and Vite's `dedupe` list; the server imports
-`shared/engine` by relative path. The root `package.json` only holds scripts and
-`concurrently`.
+`shared/` has a `package.json` only to mark it as ES modules and run its tests; it has no
+dependencies and no `node_modules`. Admin and client resolve its imports (React, GSAP,
+Lenis) from their own `node_modules` through the `@shared` alias and Vite's `dedupe` list;
+the server imports `shared/engine` by relative path. The root `package.json` only holds
+scripts and `concurrently`.
 
 ## Request flow
 
