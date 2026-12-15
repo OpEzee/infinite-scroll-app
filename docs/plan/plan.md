@@ -7,7 +7,7 @@ Changes and corrections the owner asks for after review are change requests: eac
 [Change requests](#change-requests) below, with its own file in this folder when it needs one.
 
 **Last updated:** 2026-12-15
-**Now:** 0.2.5, writing `docs/animation-engine.md`.
+**Now:** 0.2.6, writing `docs/admin-editor.md`.
 
 ## How to read this
 
@@ -83,8 +83,8 @@ Every doc is written from the code as it is, not from older notes.
 | 0.2.2 | `docs/folder-structure.md`: every folder and key file | `completed` | Checked against `git ls-files`: every tracked file is listed, except the 20 demo pictures (listed as a folder). Export names checked by searching each file. Found `shared/package.json`, so `architecture.md` was corrected in its own commit. |
 | 0.2.3 | `docs/data-model.md`: collections and fields, draft vs published copy | `completed` | Checked field by field against `models/index.js` and `validation/schemas.js`; defaults against `shared/engine/defaults.js`, `constants.js` and `footer.js`; status and publish rules against `storyService.js`; publish checks against `validate.js`. Found model comments that are out of date (image and font storage), to record in 0.2.14. |
 | 0.2.4 | `docs/api.md`: every endpoint, who may call it, inputs and outputs | `completed` | Checked against every file in `server/src/routes/`, `app.js`, the middleware (`auth`, `validate`, `upload`, `error`), `utils/errors.js`, the services each route calls, and the calls in admin `lib/api.js` and client `api.js`. |
-| 0.2.5 | `docs/animation-engine.md`: scroll layout, zoom math, text timing, image sizes, the player | `started` | |
-| 0.2.6 | `docs/admin-editor.md`: builder, editing tools, settings, saving and publishing | `not-started` | |
+| 0.2.5 | `docs/animation-engine.md`: scroll layout, zoom math, text timing, image sizes, the player | `completed` | Checked against `shared/engine/` (`camera.js`, `layout.js`, `text.js`, `constants.js`, `easing.js`, `imageSizes.js`, `richText.js`), `shared/react/` (`StoryPlayer.jsx`, `SceneFrame.jsx`, `lens.js`, `customFonts.js`, `TextElementView.jsx`, `RichText.jsx`, `player.css`) and the test names in `engine.test.js`. |
+| 0.2.6 | `docs/admin-editor.md`: builder, editing tools, settings, saving and publishing | `started` | |
 | 0.2.7 | `docs/public-site.md`: stories list, story page, header, footer, sharing, credits, afterword | `not-started` | |
 | 0.2.8 | `docs/images-and-storage.md`: uploads, sizes, folders, S3 vs GridFS, cleanup, relinking, migrations | `not-started` | |
 | 0.2.9 | `docs/development.md`: setup, environment variables, running, ports, local MongoDB | `not-started` | |
