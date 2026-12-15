@@ -7,7 +7,7 @@ Changes and corrections the owner asks for after review are change requests: eac
 [Change requests](#change-requests) below, with its own file in this folder when it needs one.
 
 **Last updated:** 2026-12-15
-**Now:** 0.4.2, checking every link in `CLAUDE.md` and `docs/`.
+**Now:** 0.4.3, fresh-chat test of `CLAUDE.md`.
 
 ## How to read this
 
@@ -99,5 +99,5 @@ Every doc is written from the code as it is, not from older notes.
 | 0.3.3 | Check every correct part of the old `docs/ARCHITECTURE.md` is covered by the new docs | `completed` | Windows treats `ARCHITECTURE.md` and `architecture.md` as one file, so 0.2.1 renames the old file and replaces its text. Went through the old file (kept from before the rename) section by section and searched the new docs for each point: overview, ids, embedded story document, draft and publish, story, scene, step and text fields, design units, timing, every endpoint, upload checks, in-memory listing, screens, camera maths, log-space zoom, scroll timeline, text reveal, Lenis, image loading and clean-up. Only the listing scale note was missing; added to `api.md`. Its out-of-date parts (GridFS only, old folder names, `SceneView`, `IntroView`, `styles.css`) were not carried over. |
 | 0.4 | Check | `ongoing` | |
 | 0.4.1 | Code against docs: routes, environment variables, paths, model fields | `completed` | By script: all 26 routes (route files and `app.js`) appear in `api.md`; every key in `models/index.js` appears in `data-model.md`; every file path written in the docs exists in git (except the documented missing `fake-server.js`, built `dist/index.html` and plan-file examples); every `process.env` / `import.meta.env` name is in `development.md` once `CLIENT_PROXY_TARGET` and `MONGODB_TEST_URI` were added (`BASE_URL` is Vite's own). Headers checked on the real app with `NODE_ENV=production`: `X-Frame-Options: SAMEORIGIN`, `frame-ancestors 'self'`, CORP `cross-origin`, public CORS open, public `no-cache`, health 503 without a database; all as documented. |
-| 0.4.2 | Every link in `CLAUDE.md` and `docs/` opens an existing file | `started` | |
-| 0.4.3 | Fresh-chat test: an agent with only `CLAUDE.md` answers typical questions from the right doc | `not-started` | |
+| 0.4.2 | Every link in `CLAUDE.md` and `docs/` opens an existing file | `completed` | By script over `CLAUDE.md`, `README.md` and every file in `docs/`: 77 relative links, each file exists and each `#anchor` matches a heading in its target. The script's three other hits are `[words](url)` syntax examples inside inline code, not links. |
+| 0.4.3 | Fresh-chat test: an agent with only `CLAUDE.md` answers typical questions from the right doc | `started` | |
