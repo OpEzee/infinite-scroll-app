@@ -10,7 +10,7 @@ public site.
 | `server/` | Express 5 API on MongoDB (Mongoose). Images in S3 or GridFS. In production it also serves both built front-ends. |
 | `admin/` | React dashboard and three-step story builder, at `/admin/`. |
 | `client/` | Public site: story list and story player, at `/client/`. |
-| `shared/` | `engine/`: plain-JS maths and data rules used by all three. `react/`: the story player used by admin preview and client. |
+| `shared/` | `rules/`: limits, defaults, publish checks, footer and font rules, used by all three. `engine/`: animation maths, used by admin and client. `react/`: the story player used by admin preview and client. |
 
 This file is always loaded; the details live in `docs/`. Read a doc only when the task needs
 it, using the tables below. Do not search the whole codebase for something a doc answers.
@@ -100,7 +100,8 @@ describes it, so the docs stay true.
 | `server/src/services/image*`, `fileStorage.js`, `fontService.js`, `server/scripts/` | images-and-storage.md | images-and-storage.md |
 | `server/src/app.js`, `web.js`, `render.yaml` | deployment.md | deployment.md |
 | `server/src/config/`, `.env.example`, `package.json` scripts, `scripts/dev-web.mjs`, Vite configs | development.md | development.md |
-| `shared/engine/` | animation-engine.md, data-model.md | animation-engine.md or data-model.md |
+| `shared/rules/` | data-model.md, conventions.md | data-model.md |
+| `shared/engine/` | animation-engine.md | animation-engine.md |
 | `shared/react/` | animation-engine.md, public-site.md | animation-engine.md or public-site.md |
 | `admin/src/` | admin-editor.md, conventions.md | admin-editor.md |
 | `client/src/` | public-site.md | public-site.md |
