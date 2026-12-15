@@ -7,7 +7,7 @@ Changes and corrections the owner asks for after review are change requests: eac
 [Change requests](#change-requests) below, with its own file in this folder when it needs one.
 
 **Last updated:** 2026-12-15
-**Now:** Phase 0 approved by the owner on 2026-12-15; starting 0.1.1.
+**Now:** 0.1.2, copying the planning rules.
 
 ## How to read this
 
@@ -41,7 +41,7 @@ Where work goes:
 
 | No. | Phase | Status |
 |---|---|---|
-| 0 | Project documentation and standards | `not-started` |
+| 0 | Project documentation and standards | `ongoing` |
 
 ## Change requests
 
@@ -67,7 +67,7 @@ Where work goes:
 |---|---|
 | Nothing yet | |
 
-## 0. Project documentation and standards — `not-started`
+## 0. Project documentation and standards — `ongoing`
 
 Give every new session the knowledge it needs without searching the code: a small `CLAUDE.md`
 that is always loaded, and focused docs in `docs/` that are read only when a task needs them.
@@ -75,8 +75,8 @@ Every doc is written from the code as it is, not from older notes.
 
 | No. | Item | Status | Notes |
 |---|---|---|---|
-| 0.1 | Standards | `not-started` | |
-| 0.1.1 | `docs/commit.md`: exact copy of the owner's commit rules | `not-started` | |
+| 0.1 | Standards | `ongoing` | |
+| 0.1.1 | `docs/commit.md`: exact copy of the owner's commit rules | `completed` | Checked: file hash matches the owner's `COMMIT.md`. |
 | 0.1.2 | `docs/planning.md`: exact copy of the owner's planning rules, version 2 | `not-started` | |
 | 0.2 | Reference docs | `not-started` | |
 | 0.2.1 | `docs/architecture.md`: apps, request flow, dev vs production, storage, login and roles | `not-started` | |
