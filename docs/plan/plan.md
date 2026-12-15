@@ -7,7 +7,7 @@ Changes and corrections the owner asks for after review are change requests: eac
 [Change requests](#change-requests) below, with its own file in this folder when it needs one.
 
 **Last updated:** 2026-12-15
-**Now:** 0.2.14, writing `docs/known-issues.md`.
+**Now:** 0.3.1, writing `CLAUDE.md`.
 
 ## How to read this
 
@@ -78,7 +78,7 @@ Every doc is written from the code as it is, not from older notes.
 | 0.1 | Standards | `completed` | |
 | 0.1.1 | `docs/commit.md`: exact copy of the owner's commit rules | `completed` | Checked: file hash matches the owner's `COMMIT.md`. |
 | 0.1.2 | `docs/planning.md`: exact copy of the owner's planning rules, version 2 | `completed` | Checked: file hash matches the owner's `planning-v2-lean-session-start.md`. |
-| 0.2 | Reference docs | `ongoing` | |
+| 0.2 | Reference docs | `completed` | |
 | 0.2.1 | `docs/architecture.md`: apps, request flow, dev vs production, storage, login and roles | `completed` | Old `ARCHITECTURE.md` renamed with `git mv` and its text replaced. Checked against `server/src/index.js`, `app.js`, `web.js`, `middleware/auth.js`, the route files' `requireRole` calls, `storyService.js` (status and publish), `imageStore.js`, `scripts/dev-web.mjs`, both Vite configs, root `package.json`, admin `lib/api.js` and client `api.js`. |
 | 0.2.2 | `docs/folder-structure.md`: every folder and key file | `completed` | Checked against `git ls-files`: every tracked file is listed, except the 20 demo pictures (listed as a folder). Export names checked by searching each file. Found `shared/package.json`, so `architecture.md` was corrected in its own commit. |
 | 0.2.3 | `docs/data-model.md`: collections and fields, draft vs published copy | `completed` | Checked field by field against `models/index.js` and `validation/schemas.js`; defaults against `shared/engine/defaults.js`, `constants.js` and `footer.js`; status and publish rules against `storyService.js`; publish checks against `validate.js`. Found model comments that are out of date (image and font storage), to record in 0.2.14. |
@@ -92,9 +92,9 @@ Every doc is written from the code as it is, not from older notes.
 | 0.2.11 | `docs/conventions.md`: coding style from the code, and which doc to update for which change | `completed` | Style checked across all tracked source files (no TypeScript, no tab indents, no double-quoted imports, file name patterns). Server rules checked against routes, `validate.js`, `errors.js`, `serialize.js`; shared purity by searching `shared/engine` for DOM use; storage keys by search. While checking, found and fixed the upload path in `images-and-storage.md` and added the demo scripts to `development.md`. |
 | 0.2.12 | `docs/testing.md`: automated tests and visual checks | `completed` | Checked against both test files, every `package.json` test script, and a run on 15 Dec 2026: shared 31/31 passed; the server suite could not connect because no MongoDB was running at `127.0.0.1:27017` (no `MongoDB` service on this machine). It passed 12/12 in an earlier session. |
 | 0.2.13 | `docs/client-feedback-2026-11-23.md`: the client's 12 points and their verified status | `completed` | Points re-read from the PDF (summarised, not copied). Statuses from the earlier browser check, re-checked in code: crop, credits, Lato, italics, links, header, footer, afterword, `StepTimeline.jsx` (the "+ Step" button is inside the scrolling chip row), helmet defaults, image sizes, git history for point 10. |
-| 0.2.14 | `docs/known-issues.md`: technical debt and project history | `started` | |
-| 0.3 | Entry points | `not-started` | |
-| 0.3.1 | `CLAUDE.md`: overview, main rules, commands, docs index, routing and doc-update rules | `not-started` | |
+| 0.2.14 | `docs/known-issues.md`: technical debt and project history | `completed` | Each item re-checked in the file it names (story defaults, `web.js`, `auth.js`, easing defaults, auth routes, model comments, `launch.json`, `render.yaml`, README, `.gitignore`, package names); history from `git log`. Left out the MongoDB driver warning seen earlier, because it could not be re-checked without a running MongoDB. While checking, linked the repo's S3 guide from `deployment.md`. |
+| 0.3 | Entry points | `ongoing` | |
+| 0.3.1 | `CLAUDE.md`: overview, main rules, commands, docs index, routing and doc-update rules | `started` | |
 | 0.3.2 | `README.md`: one line pointing to `CLAUDE.md` and `docs/` | `not-started` | |
 | 0.3.3 | Check every correct part of the old `docs/ARCHITECTURE.md` is covered by the new docs | `not-started` | Windows treats `ARCHITECTURE.md` and `architecture.md` as one file, so 0.2.1 renames the old file and replaces its text. |
 | 0.4 | Check | `not-started` | |
