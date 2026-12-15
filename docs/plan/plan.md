@@ -77,7 +77,7 @@ Every doc is written from the code as it is, not from older notes.
 |---|---|---|---|
 | 0.1 | Standards | `completed` | |
 | 0.1.1 | `docs/commit.md`: exact copy of the owner's commit rules | `completed` | Checked: file hash matches the owner's `COMMIT.md`. |
-| 0.1.2 | `docs/planning.md`: exact copy of the owner's planning rules, version 2 | `completed` | Checked: file hash matches the owner's `planning-v2-lean-session-start.md`. |
+| 0.1.2 | `docs/planning.md`: exact copy of the owner's planning rules, version 2 | `completed` | Checked: file hash matches the owner's `planning-v2-lean-session-start.md`. Re-copied on 2026-12-15 after the owner added one sentence to section 10 (do not read lower phase sections or completed change requests unless needed); hash matches again, and the same sentence was added to the planning block in `CLAUDE.md`. |
 | 0.2 | Reference docs | `completed` | |
 | 0.2.1 | `docs/architecture.md`: apps, request flow, dev vs production, storage, login and roles | `completed` | Old `ARCHITECTURE.md` renamed with `git mv` and its text replaced. Checked against `server/src/index.js`, `app.js`, `web.js`, `middleware/auth.js`, the route files' `requireRole` calls, `storyService.js` (status and publish), `imageStore.js`, `scripts/dev-web.mjs`, both Vite configs, root `package.json`, admin `lib/api.js` and client `api.js`. |
 | 0.2.2 | `docs/folder-structure.md`: every folder and key file | `completed` | Checked against `git ls-files`: every tracked file is listed, except the 20 demo pictures (listed as a folder). Export names checked by searching each file. Found `shared/package.json`, so `architecture.md` was corrected in its own commit. |

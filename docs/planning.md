@@ -245,7 +245,8 @@ Add this to the project's `CLAUDE.md` (or the assistant's instructions):
 
 At the start of every session read `docs/plan/plan.md` down to the first phase section (Now,
 Overview, Change requests, Decisions, Waiting on), and the files of change requests that are not
-completed. Before working in the area of a completed change request, read its file too. If the
+completed. Do not read the phase sections below that, or the files of completed change requests,
+unless the task needs them. Before working in the area of a completed change request, read its file too. If the
 owner says "full context", read the whole plan and every change request.
 
 1. Work only on items that exist in `docs/plan/plan.md` or in a change request linked from it.
