@@ -7,7 +7,7 @@ Changes and corrections the owner asks for after review are change requests: eac
 [Change requests](#change-requests) below, with its own file in this folder when it needs one.
 
 **Last updated:** 2026-12-15
-**Now:** Phase 0 is complete and pushed on `develop` (D8). CR1 (thumbnail crop) is done. Waiting for the owner to choose the next work.
+**Now:** Phase 0 is complete and pushed on `develop` (D8). CR1 (thumbnail crop, now a pop-up) is done. Waiting for the owner to choose the next work.
 
 ## How to read this
 

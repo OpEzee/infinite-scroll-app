@@ -135,7 +135,7 @@ React 19 dashboard, served at `/admin/`. Alias `@shared` points to `../shared`.
 | `useStoryEditor.js` | Story state (immer), dirty tracking, save queue, autosave, relinking images after save. |
 | `useUploadQueue.js` | Uploads up to 3 images at a time; file checks. |
 | `StepInfo.jsx` | Step 1, Information: cover, details, afterword, images. |
-| `ThumbCrop.jsx` | Step 1's thumbnail crop panel: the cover with a 4:3 box, and a live card preview. |
+| `ThumbCrop.jsx` | Step 1's Crop thumbnail pop-up: the cover with a frame the shape of the story card. |
 | `ImageUploader.jsx` | Story image list: upload, reorder, replace, remove. |
 | `StepIntro.jsx` | Step 2, Introduction: background, crop, intro text, overlay, footer toggle. |
 | `StepScenes.jsx` | Step 3, Scroll experience: scene list, focal view or stage, timeline, inspectors. |

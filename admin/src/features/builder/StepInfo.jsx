@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Crop, ImageIcon, Loader2, Trash2, Upload } from 'lucide-react';
 import { CoverImage } from '@shared/react/CoverImage.jsx';
 import { IMAGE_CREDIT_MAX, collectImageIds, createScene, imageCreditFor, imageRef } from '@shared/engine/defaults.js';
@@ -26,10 +26,11 @@ function CoverPicker({ story, update }) {
   const fileRef = useRef(null);
   const [progress, setProgress] = useState(null);
   const [picking, setPicking] = useState(false);
-  // Thumbnail crop panel: opens by itself after a new cover is chosen, starting at the centre.
+  // Crop thumbnail pop-up: opens by itself after a new cover is chosen, starting at the centre.
   const [cropping, setCropping] = useState(false);
   const cover = story.coverImage;
   const canCrop = cover?.width > 0 && cover?.height > 0;
+  const closeCrop = useCallback(() => setCropping(false), []); // stable, so the pop-up keeps focus
 
   const upload = async (file) => {
     const err = checkFile(file);
@@ -77,15 +78,25 @@ function CoverPicker({ story, update }) {
           <Button size="sm" icon={Upload} onClick={() => fileRef.current?.click()} disabled={progress !== null}>Upload cover</Button>
           <Button size="sm" icon={ImageIcon} onClick={() => setPicking((p) => !p)} disabled={!story.scenes.length}>Pick from images</Button>
           {cover && canCrop && (
-            <Button size="sm" icon={Crop} onClick={() => setCropping((c) => !c)} title="Choose the part of the cover shown on story cards">
-              {cropping ? 'Hide crop' : 'Crop thumbnail'}
-            </Button>
+            <Button size="sm" icon={Crop} onClick={() => setCropping(true)}>Crop thumbnail</Button>
           )}
           {cover && <Button size="sm" variant="danger-ghost" icon={Trash2} onClick={clear}>Remove</Button>}
-          {!cover && story.scenes.length > 0 && <p className="text-xs text-ink-400">Add a cover to choose the part shown on story cards.</p>}
+          {!cover && story.scenes.length > 0 && <p className="text-xs text-ink-400">Add a cover image to crop the thumbnail.</p>}
         </div>
       </div>
-      {cropping && cover && <ThumbCrop story={story} update={update} onDone={() => setCropping(false)} />}
+      <ThumbCrop
+        open={cropping && canCrop}
+        cover={cover}
+        onClose={closeCrop}
+        onSave={(crop) => {
+          update((d) => {
+            if (!d.coverImage) return;
+            if (crop) d.coverImage.crop = crop;
+            else delete d.coverImage.crop;
+          });
+          setCropping(false);
+        }}
+      />
       {picking && (
         <div className="anim-pop mt-3 grid grid-cols-4 gap-2 rounded-xl border border-ink-700 bg-ink-900 p-3 sm:grid-cols-6">
           {story.scenes.map((s, i) => (

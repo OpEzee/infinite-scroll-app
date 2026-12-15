@@ -33,8 +33,8 @@ room is filled with a blurred copy. See [admin-editor.md](admin-editor.md#step-2
 
 Story cards (public list, admin list, dashboard) first kept showing the centre of the image;
 the Dec 2026 check missed this. Since [CR1](plan/cr01-thumbnail-crop.md): builder step 1 →
-Crop thumbnail (also opens by itself after a new cover is chosen), a 4:3 box on the cover with
-a live card preview, saved as `coverImage.crop`. See
+Crop thumbnail, a pop-up (also opens by itself after a new cover is chosen) with a frame the
+shape of the story card on the cover, saved as `coverImage.crop`. See
 [admin-editor.md](admin-editor.md#step-1-information-stepinfojsx).
 
 ## 2. Scroll speed and sync

@@ -66,14 +66,16 @@ and at least one image, saves, and moves to step 2. Buttons are disabled while u
 ## Step 1: Information (`StepInfo.jsx`)
 
 - **Cover image:** upload one, or pick a scene's image. Without a cover, scene 1 is used
-  (centred; "Add a cover to choose the part shown on story cards"). The cover has its own
-  credit field. The step 1 preview is 4:3, like the public card.
-- **Thumbnail crop** (`ThumbCrop.jsx`): opens by itself after a cover is uploaded or picked,
-  and with **Crop thumbnail**. The whole cover with a box locked to 4:3: drag to move, drag a
-  corner to resize, wheel to zoom, arrow keys to nudge; Reset goes back to the centre. Beside it
-  a live preview of the public card with title and description. Saved as `coverImage.crop` when
-  a drag ends (see [data-model.md](data-model.md#image-reference-coverimage)); a new cover
-  starts without one.
+  (centred; "Add a cover image to crop the thumbnail."). The cover has its own credit field.
+  The step 1 cover picture is 4:3, like the public card, and shows the saved crop.
+- **Crop thumbnail** (`ThumbCrop.jsx`): a pop-up (the shared `Modal`) that opens with the
+  **Crop thumbnail** button and by itself after a cover is uploaded or picked. Title "Crop
+  thumbnail", one line "The frame is the same shape as the story card.", the whole cover with
+  a frame locked to the card's 4:3 shape (drag to move, a corner to resize, wheel to zoom,
+  arrow keys to nudge), and Reset, Cancel, Save. Nothing changes while dragging: **Save**
+  stores `coverImage.crop` (see [data-model.md](data-model.md#image-reference-coverimage)),
+  **Cancel**, ✕ and Esc leave the story as it was, **Reset** puts the frame back in the
+  centre (saved as no crop). A new cover starts without a crop.
 - **Story details:** title (required), description, author (a new story starts with the
   creator's name; "Use my name"), category, status (Active is disabled until published).
 - **After the story:** "About the author" and "Bibliography" with italic and link buttons.

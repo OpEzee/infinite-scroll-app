@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, RotateCcw } from 'lucide-react';
 import { coverCropBox, moveCoverCrop, normaliseCoverCrop, resizeCoverCrop, zoomCoverCrop } from '@shared/engine/coverCrop.js';
-import { CoverImage } from '@shared/react/CoverImage.jsx';
 import { Button } from '../../components/ui/Button.jsx';
+import { Modal } from '../../components/ui/Modal.jsx';
 
 const CORNERS = [
   { id: 'nw', cls: 'left-0 top-0 cursor-nwse-resize' },
@@ -10,7 +10,8 @@ const CORNERS = [
   { id: 'se', cls: 'left-full top-full cursor-nwse-resize' },
   { id: 'sw', cls: 'left-0 top-full cursor-nesw-resize' },
 ];
-const STAGE_MAX_H = 380; // px: tall images are fitted to this height
+// Tall images are fitted to this height: most of the window, so the pop-up never scrolls.
+const stageMaxH = () => Math.min(560, Math.round(window.innerHeight * 0.6));
 
 /** The whole cover image with the 4:3 box on top: drag to move, corners to resize, wheel to zoom. */
 function CropStage({ image, box, onLive, onCommit }) {
@@ -49,7 +50,7 @@ function CropStage({ image, box, onLive, onCommit }) {
     return () => { el.removeEventListener('wheel', onWheel); clearTimeout(timer.current); };
   }, [iw, ih, width]);
 
-  const scale = width ? Math.min(width / iw, STAGE_MAX_H / ih) : 0;
+  const scale = width ? Math.min(width / iw, stageMaxH() / ih) : 0;
   const dispW = iw * scale;
   const dispH = ih * scale;
 
@@ -128,70 +129,45 @@ function CropStage({ image, box, onLive, onCommit }) {
   );
 }
 
-/** The public story card, as readers will see it with this crop. */
-function CardPreview({ image, story }) {
-  return (
-    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-ink-800 ring-1 ring-white/5">
-      <CoverImage image={image} loading="eager" />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
-      {story.category && (
-        <span className="absolute top-3 left-3 rounded-full bg-black/45 px-2.5 py-0.5 text-[10px] font-medium tracking-wider text-white/90 uppercase">{story.category}</span>
-      )}
-      <div className="absolute inset-x-0 bottom-0 p-4">
-        <p className="text-lg leading-tight font-medium text-white">{story.title || 'Story title'}</p>
-        {story.description && <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-white/70">{story.description}</p>}
-        <p className="mt-2 text-[11px] font-medium text-white/60">{story.scenes.length} scene{story.scenes.length === 1 ? '' : 's'}</p>
-      </div>
-    </div>
-  );
-}
-
 /**
- * Thumbnail crop panel for the cover (builder step 1). The box is locked to the public card's
- * 4:3 shape. Changes are saved on the story as coverImage.crop when a drag ends.
+ * Crop thumbnail pop-up (builder step 1): the whole cover with a frame locked to the story
+ * card's shape (4:3). Nothing is saved while dragging; Save stores coverImage.crop, Cancel and
+ * Close leave the story as it was. Reset puts the frame back in the centre.
  */
-export default function ThumbCrop({ story, update, onDone }) {
-  const cover = story.coverImage;
+export default function ThumbCrop({ open, cover, onSave, onClose }) {
   const iw = cover?.width;
   const ih = cover?.height;
-  const saved = coverCropBox(cover?.crop || null, iw, ih);
+  // The frame being edited: null = centred (no saved crop). Starts from the saved crop.
+  const [draft, setDraft] = useState(null);
   const [live, setLive] = useState(null);
-  const box = live || saved;
+  // Re-read the saved crop each time the pop-up opens or the cover changes, not on every save.
+  useEffect(() => {
+    if (open) { setDraft(cover?.crop || null); setLive(null); }
+  }, [open, cover?.imageId]);
 
   if (!cover || !(iw > 0 && ih > 0)) return null;
+  const box = live || coverCropBox(draft, iw, ih);
 
-  const commit = (b) => {
-    setLive(null);
-    const crop = normaliseCoverCrop(b, iw, ih);
-    update((d) => { if (d.coverImage) d.coverImage.crop = crop; });
-  };
-  const reset = () => {
-    setLive(null);
-    update((d) => { if (d.coverImage) delete d.coverImage.crop; });
-  };
+  const commit = (b) => { setLive(null); setDraft(b); };
+  const reset = () => { setLive(null); setDraft(null); };
+  const save = () => onSave(draft ? normaliseCoverCrop(draft, iw, ih) : null);
 
   return (
-    <div className="anim-pop mt-4 rounded-xl border border-ink-700 bg-ink-900 p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p className="text-sm font-medium text-ink-100">Thumbnail crop</p>
-          <p className="text-xs text-ink-400">The part of the cover shown on story cards. The box keeps the card's 4:3 shape.</p>
-        </div>
-        <div className="flex gap-2">
-          <Button size="sm" icon={RotateCcw} onClick={reset} disabled={!cover.crop}>Reset</Button>
-          <Button size="sm" variant="primary" icon={Check} onClick={onDone}>Done</Button>
-        </div>
-      </div>
-      <div className="grid gap-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:items-start">
-        <div>
-          <CropStage image={cover} box={box} onLive={setLive} onCommit={commit} />
-          <p className="mt-2 text-xs text-ink-400">Drag the box to move it, drag a corner to resize it, scroll to zoom, arrow keys to nudge.</p>
-        </div>
-        <div>
-          <CardPreview image={{ ...cover, crop: box }} story={story} />
-          <p className="mt-2 text-xs text-ink-400">Card preview. The title and description sit over the bottom of the card, so keep the main subject higher up.</p>
-        </div>
-      </div>
-    </div>
+    <Modal
+      open={open}
+      onClose={onClose}
+      size="lg"
+      title="Crop thumbnail"
+      description="The frame is the same shape as the story card."
+      footer={(
+        <>
+          <Button variant="ghost" icon={RotateCcw} onClick={reset} disabled={!draft} className="mr-auto">Reset</Button>
+          <Button variant="ghost" onClick={onClose}>Cancel</Button>
+          <Button variant="primary" icon={Check} onClick={save}>Save</Button>
+        </>
+      )}
+    >
+      <CropStage image={cover} box={box} onLive={setLive} onCommit={commit} />
+    </Modal>
   );
 }
