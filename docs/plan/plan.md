@@ -7,7 +7,7 @@ Changes and corrections the owner asks for after review are change requests: eac
 [Change requests](#change-requests) below, with its own file in this folder when it needs one.
 
 **Last updated:** 2026-12-15
-**Now:** 0.2.10, writing `docs/deployment.md`.
+**Now:** 0.2.11, writing `docs/conventions.md`.
 
 ## How to read this
 
@@ -88,8 +88,8 @@ Every doc is written from the code as it is, not from older notes.
 | 0.2.7 | `docs/public-site.md`: stories list, story page, header, footer, sharing, credits, afterword | `completed` | Checked against every file in `client/src/`, `client/index.html`, and `IntroFooter.jsx`, `IntroHeader.jsx`, `StoryAfterword.jsx`, `ImageCredit.jsx`, `StoryPlayer.jsx`, `shared/engine/footer.js` and the credit helpers in `defaults.js`. Embedding headers will be checked against a running server in 0.4.1. |
 | 0.2.8 | `docs/images-and-storage.md`: uploads, sizes, folders, S3 vs GridFS, cleanup, relinking, migrations | `completed` | Checked against `imageService.js`, `imageStore.js`, `fileStorage.js`, `fontService.js`, `middleware/upload.js`, `public.routes.js`, the story service's save, delete and publish code, the clean-up timer in `index.js`, both image scripts, and `collectImageIds` / `relinkImages`. |
 | 0.2.9 | `docs/development.md`: setup, environment variables, running, ports, local MongoDB | `completed` | Checked against `server/.env.example`, `config/env.js`, `config/db.js`, `index.js`, `web.js`, `middleware/error.js`, `adminService.js` (start-up admin), `scripts/create-admin.js`, `scripts/dev-web.mjs`, every `package.json`, both Vite configs, both front-end `.env.example` files and `.claude/launch.json`. Found that `web.js` serves the builds whenever `dist` exists, not only in production. |
-| 0.2.10 | `docs/deployment.md`: Render, build, Atlas, S3, security headers, embedding | `started` | |
-| 0.2.11 | `docs/conventions.md`: coding style from the code, and which doc to update for which change | `not-started` | |
+| 0.2.10 | `docs/deployment.md`: Render, build, Atlas, S3, security headers, embedding | `completed` | Checked against `render.yaml`, `app.js`, `web.js`, `auth.routes.js` (rate limit), `middleware/error.js`, `imageStore.js`, `images-to-s3.js`, `server/.env.example`, the README's deploy section and the Lenis set-up in `StoryPlayer.jsx`. Headers will be checked against a running server in 0.4.1. |
+| 0.2.11 | `docs/conventions.md`: coding style from the code, and which doc to update for which change | `started` | |
 | 0.2.12 | `docs/testing.md`: automated tests and visual checks | `not-started` | |
 | 0.2.13 | `docs/client-feedback-2026-11-23.md`: the client's 12 points and their verified status | `not-started` | |
 | 0.2.14 | `docs/known-issues.md`: technical debt and project history | `not-started` | |
