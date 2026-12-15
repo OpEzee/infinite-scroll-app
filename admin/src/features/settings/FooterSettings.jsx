@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Eye, EyeOff, ImageUp, Loader2, Plus, RotateCcw, Trash2 } from 'lucide-react';
-import { FOOTER_BUTTON_TYPES, FOOTER_MAX_BUTTONS, footerIssues, footerType, normalizeFooter } from '@shared/engine/footer.js';
+import { FOOTER_BUTTON_TYPES, FOOTER_MAX_BUTTONS, footerIssues, footerType, normalizeFooter } from '@shared/rules/footer.js';
 import { DEFAULT_LOGO_URL, IntroFooter } from '@shared/react/IntroFooter.jsx';
 import { settingsApi, uploadsApi, errorMessage } from '../../lib/api.js';
 import { useToast } from '../../context/ToastContext.jsx';

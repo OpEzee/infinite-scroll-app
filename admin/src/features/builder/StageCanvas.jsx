@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { stageUnit } from '@shared/engine/constants.js';
+import { stageUnit } from '@shared/rules/constants.js';
 import { clamp } from '@shared/engine/easing.js';
 import { TextElementView } from '@shared/react/TextElementView.jsx';
 import { useElementSize } from '../../hooks/useElementSize.js';

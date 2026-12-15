@@ -122,7 +122,7 @@ follow the scroll.
 ### Rich text
 
 `*words*` is italic (upright inside an italic box) and `[words](url)` is a link
-(`shared/engine/richText.js`, `shared/react/RichText.jsx`). `safeHref` allows only
+(`shared/rules/richText.js`, `shared/react/RichText.jsx`). `safeHref` allows only
 `http(s)`, `mailto:` and `tel:`, and adds `https://` to bare addresses like `www.x.org`;
 other links are shown as plain words. Links are clickable only in the player
 (`liveLinks`), not in the editors.
@@ -192,8 +192,9 @@ a blurred copy filling the rest) and overlay; the intro editor and the player sh
 
 ## Tests
 
-`shared/test/engine.test.js` (31 tests) covers the camera, scene opening, zoom speed, wheel
-response, merged stops, reachable points, layout, text timing, stage unit, motion blur,
-publish validation, image sizes, intro crop and backgrounds, credits, rich text, fonts and
-the Cite button (`npm test` at the root). See [testing.md](testing.md). After changing the maths, also
+`shared/test/engine.test.js` (18 tests) covers the camera, scene opening, zoom speed, wheel
+response, merged stops, reachable points, layout, text timing, motion blur and image sizes.
+The rules it relies on (stage unit, intro crop and backgrounds, credits, rich text, fonts,
+publish validation, the Cite button) are tested in `shared/test/rules.test.js` (13 tests).
+Both run with `npm test` at the root. See [testing.md](testing.md). After changing the maths, also
 check a real story in the admin preview: tests do not show whether motion feels smooth.

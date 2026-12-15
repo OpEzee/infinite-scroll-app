@@ -1,7 +1,7 @@
 import { Setting } from '../models/index.js';
 import { ApiError } from '../utils/errors.js';
 import { now } from '../utils/serialize.js';
-import { DEFAULT_FOOTER, footerIssues, normalizeFooter } from '../../../shared/engine/footer.js';
+import { DEFAULT_FOOTER, footerIssues, normalizeFooter } from '../../../shared/rules/footer.js';
 import { cleanupImages, fileFooterLogo } from './imageService.js';
 
 const FOOTER_ID = 'footer';

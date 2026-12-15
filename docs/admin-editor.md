@@ -187,7 +187,7 @@ Right tabs:
 ## Changing the admin
 
 - New story fields: add them to the zod schema, `contentOf` keys in `useStoryEditor.js`,
-  the factory in `shared/engine/defaults.js`, and the player if readers see them. Update
+  the factory in `shared/rules/defaults.js`, and the player if readers see them. Update
   [data-model.md](data-model.md).
 - Anything the reader sees must render through `shared/react` so the preview and the
   public site stay the same.

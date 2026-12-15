@@ -1,4 +1,4 @@
-import { stripItalics } from '@shared/engine/richText.js';
+import { stripItalics } from '@shared/rules/richText.js';
 import { ArrowDown, ArrowUp, Copy, Trash2, Type } from 'lucide-react';
 import { cx } from '../../lib/utils.js';
 

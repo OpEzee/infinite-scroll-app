@@ -1,9 +1,9 @@
 import { ArrowDown, ArrowUp, Copy, Crosshair, Plus, Trash2, Type } from 'lucide-react';
-import { REFERENCE_SCROLL_LENGTH, SCROLL_LENGTH_MAX, SCROLL_LENGTH_MIN, TRANSITION_TYPES, ZOOM_PRESETS, ZOOM_SPEED_PRESETS } from '@shared/engine/constants.js';
+import { REFERENCE_SCROLL_LENGTH, SCROLL_LENGTH_MAX, SCROLL_LENGTH_MIN, TRANSITION_TYPES, ZOOM_PRESETS, ZOOM_SPEED_PRESETS } from '@shared/rules/constants.js';
 import { EASINGS } from '@shared/engine/easing.js';
 import { Button } from '../../components/ui/Button.jsx';
 import { ColorField, Field, Input, NumberInput, RangeField, Segmented, Select, Textarea } from '../../components/ui/Fields.jsx';
-import { IMAGE_CREDIT_MAX } from '@shared/engine/defaults.js';
+import { IMAGE_CREDIT_MAX } from '@shared/rules/defaults.js';
 import { cx } from '../../lib/utils.js';
 import { ItalicTextarea } from './ItalicWords.jsx';
 

@@ -10,7 +10,7 @@ import {
   sniffFontFormat,
   variantKey,
   variantLabel,
-} from '../../../shared/engine/fonts.js';
+} from '../../../shared/rules/fonts.js';
 
 const toPublic = (doc) => {
   const { familyLower: _drop, ...rest } = plain(doc);

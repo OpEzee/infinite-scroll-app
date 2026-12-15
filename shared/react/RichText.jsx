@@ -1,4 +1,4 @@
-import { parseRich } from '../engine/richText.js';
+import { parseRich } from '../rules/richText.js';
 
 function Italics({ parts, italicBase }) {
   return parts.map((p, i) =>

@@ -11,7 +11,7 @@ import {
   isBuiltInFontName,
   variantKey,
   variantLabel,
-} from '@shared/engine/fonts.js';
+} from '@shared/rules/fonts.js';
 import { fontsApi, errorMessage } from '../../lib/api.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { loadCustomFonts, setCustomFonts, useCustomFonts } from '../../hooks/useCustomFonts.js';

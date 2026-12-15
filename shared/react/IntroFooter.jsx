@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import brandLogo from './assets/brand-logo.png';
-import { DEFAULT_BRAND_NAME, DEFAULT_FOOTER, footerType, normalizeFooter, storyCitation } from '../engine/footer.js';
+import { DEFAULT_BRAND_NAME, DEFAULT_FOOTER, footerType, normalizeFooter, storyCitation } from '../rules/footer.js';
 
 export const BRAND_NAME = DEFAULT_BRAND_NAME;
 /** The built-in MAP logo, used when no logo has been uploaded in Settings. */

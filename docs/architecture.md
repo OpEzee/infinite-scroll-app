@@ -27,10 +27,11 @@ Museum of Art & Photography (MAP) and its Impart website.
            │ imports                            └──────────────▲───────────────┘
 ┌──────────▼─────────────┐                                     │ /api/public/...
 │ shared/                │                                     │ read only, no login
-│  engine/  plain JS     │◀── server imports engine ──┐        │
+│  rules/   plain JS     │◀── server imports rules ───┐        │
+│  engine/  plain JS     │                            │        │
 │  react/   StoryPlayer  │                            │ ┌──────┴────────────────┐
 └──────────┬─────────────┘                            │ │ client/  React + Vite │
-           └──────────── client imports both ─────────┴▶│ stories list, viewer  │
+           └──────────── client imports all ──────────┴▶│ stories list, viewer  │
                                                         └───────────────────────┘
 ```
 
@@ -39,7 +40,8 @@ Museum of Art & Photography (MAP) and its Impart website.
 | `server/` | Express 5 API, Mongoose 8 on MongoDB. The only part that talks to the database, S3 or the JWT secret. In production it also serves the two built front-ends. | Admin and client over HTTP. |
 | `admin/` | React 19 + Vite dashboard at `/admin/`: login, dashboard, stories list, the three-step story builder, preview, settings. | Staff (roles `admin`, `editor`). |
 | `client/` | React + Vite public website at `/client/`: the stories list and the story viewer. | Readers. |
-| `shared/engine/` | Plain JavaScript with no framework: constants, defaults, camera and layout maths, text timing, validation, image sizes, rich text, footer and font rules. | Server, admin and client. |
+| `shared/rules/` | Plain JavaScript with no framework: constants and limits, defaults, publish validation, rich text, footer and font rules. | Server, admin and client. |
+| `shared/engine/` | Plain JavaScript with no framework: camera and layout maths, text timing, easing, image sizes, cover crop. | Admin and client (and the server's demo script `preview-framing.js`, for the camera). |
 | `shared/react/` | React components that render a story: `StoryPlayer`, `SceneFrame`, intro header and footer, afterword, credits, rich text. | Admin and client only. The server never imports it. |
 
 Why `shared/` exists: the admin preview and the public site must draw a story exactly the
@@ -50,8 +52,8 @@ Each of `server/`, `admin/` and `client/` has its own `package.json` and `node_m
 `shared/` has a `package.json` only to mark it as ES modules and run its tests; it has no
 dependencies and no `node_modules`. Admin and client resolve its imports (React, GSAP,
 Lenis) from their own `node_modules` through the `@shared` alias and Vite's `dedupe` list;
-the server imports `shared/engine` by relative path. The root `package.json` only holds
-scripts and `concurrently`.
+the server imports `shared/rules` by relative path, and nothing else from `shared/`. The
+root `package.json` only holds scripts and `concurrently`.
 
 ## Request flow
 
@@ -91,7 +93,7 @@ The most important rule of the data:
   only here.
 - `publishedStories` holds the snapshot readers see. Only **Publish** (`POST
   /api/stories/:id/publish`, admin only) writes it, after `validateForPublish` from
-  `shared/engine/validate.js` passes (otherwise 422).
+  `shared/rules/validate.js` passes (otherwise 422).
 - So a live story keeps showing its last published version while staff edit it.
   `hasUnpublishedChanges` tells the dashboard there is newer work to publish.
 - Status is `draft`, `active` or `inactive`. A story can be `active` only after it has been

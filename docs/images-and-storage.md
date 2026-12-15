@@ -101,7 +101,7 @@ Both the working copy and the snapshot are then rewritten with `relinkImages`, a
 save.
 
 The save response includes `imageChanges` (`{ oldId: { imageId, url, thumbUrl } }`). The
-admin applies it to its own copy with `relinkImages` (`shared/engine/defaults.js`), without
+admin applies it to its own copy with `relinkImages` (`shared/rules/defaults.js`), without
 marking the story dirty, so the next save does not send old ids back. `relinkImages` updates
 the cover, thumbnail, intro image and each scene's `imageId`, `imageUrl` and `thumbUrl`.
 
@@ -129,7 +129,7 @@ sizes, original) and then the record. Failures are logged, not thrown.
 - Files go to GridFS `fonts/<fontId>/…` whatever the image store. Replacing a weight
   deletes the old file. Deleting a family deletes all its files.
 - The format is checked by file name in multer and by the file's first bytes
-  (`sniffFontFormat` in `shared/engine/fonts.js`).
+  (`sniffFontFormat` in `shared/rules/fonts.js`).
 - Both sites get the list (`GET /api/public/fonts` on the public site) and add
   `@font-face` rules with `initCustomFonts` (`shared/react/customFonts.js`).
 
@@ -149,7 +149,7 @@ All of them need `server/.env`. The S3 ones stop with a message when S3 is not c
 
 - Never write to a store directly from a route; go through `imageService.js`.
 - Any new place in a story that uses an image must be added to `collectImageIds` and
-  `relinkImages` (`shared/engine/defaults.js`); anywhere outside stories must be added to
+  `relinkImages` (`shared/rules/defaults.js`); anywhere outside stories must be added to
   `isImageReferenced`. Otherwise clean-up will delete the image.
 - New size widths: update `VARIANT_SIZES`, `VARIANT_QUALITY`, and the size choice in
   `shared/engine/imageSizes.js`; old images need a script like `image-sizes.js`.

@@ -6,7 +6,7 @@ import {
   OPENING_LENGTH,
   SCROLL_LENGTH_MAX,
   SCROLL_LENGTH_MIN,
-} from './constants.js';
+} from '../rules/constants.js';
 import { clamp } from './easing.js';
 import { hasOpening } from './camera.js';
 

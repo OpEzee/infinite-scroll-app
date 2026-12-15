@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { Check, Crop, ImageOff, Monitor, Play, Plus, RotateCcw, Square } from 'lucide-react';
-import { stageUnit } from '@shared/engine/constants.js';
-import { createIntroText, fitCropBoxToShape, introCropBox, editableImageCredit, introCropView, introImageId, introShowsFooter, setImageCredit, isDefaultIntroCrop, moveCropBox, resizeCropBox, switchIntroImage, uid, zoomCropBox } from '@shared/engine/defaults.js';
+import { stageUnit } from '@shared/rules/constants.js';
+import { createIntroText, fitCropBoxToShape, introCropBox, editableImageCredit, introCropView, introImageId, introShowsFooter, setImageCredit, isDefaultIntroCrop, moveCropBox, resizeCropBox, switchIntroImage, uid, zoomCropBox } from '@shared/rules/defaults.js';
 import { enterOffset } from '@shared/engine/text.js';
 import { IntroBackdrop } from '@shared/react/SceneFrame.jsx';
 import { IntroFooter } from '@shared/react/IntroFooter.jsx';

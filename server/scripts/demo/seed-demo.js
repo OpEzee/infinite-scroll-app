@@ -6,7 +6,7 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { STORIES } from './stories.js';
-import { createIntro, createIntroText, createScene, createStep, createTextElement, imageRef } from '../../../shared/engine/defaults.js';
+import { createIntro, createIntroText, createScene, createStep, createTextElement, imageRef } from '../../../shared/rules/defaults.js';
 
 const args = process.argv.slice(2);
 const REPLACE = args.includes('--replace'); // delete + recreate demo stories that already exist

@@ -3,7 +3,7 @@
 Back to the [plan](plan.md#change-requests).
 
 **Asked:** 2026-12-15, by the owner.
-**Status:** `not-started`
+**Status:** `ongoing`
 
 ## Why
 
@@ -72,7 +72,7 @@ infinite-scroll-app/
 
 | No. | Task | Who | Status | Notes |
 |---|---|---|---|---|
-| CR3.1 | Split the rules: move `constants`, `defaults`, `validate`, `footer`, `fonts`, `richText` to `shared/rules/`; update every import (server, scripts, tests, `shared/engine`, `shared/react`, admin, client); split the tests and the `index.js` re-export file to match | server | `not-started` | Done when `npm test` passes, both front-ends build, and the server imports only from `shared/rules`. |
+| CR3.1 | Split the rules: move `constants`, `defaults`, `validate`, `footer`, `fonts`, `richText` to `shared/rules/`; update every import (server, scripts, tests, `shared/engine`, `shared/react`, admin, client); split the tests and the `index.js` re-export file to match | server | `completed` | Done when `npm test` passes, both front-ends build, and the server imports only from `shared/rules`. Six files moved with `git mv`; imports fixed in 8 server files, 17 admin files, 3 engine and 5 `shared/react` files. `index.js` split into `shared/rules/index.js` and `shared/engine/index.js` (only the tests import them). Tests split into `rules.test.js` (13) and `engine.test.js` (18). Checked: `npm test` 36 shared + 12 API pass; admin and client build (`dist` deleted after); search finds no import of a moved file under `shared/engine`, and the server imports only `shared/rules` (plus the demo `preview-framing.js` camera import). `CLAUDE.md` rows naming `shared/engine/` left for the manager. |
 | CR3.2 | Create `web/`: move `admin/src`, `client/src`, `shared/react` and the animation files into `web/src/`; one `package.json` and lockfile; two Vite configs with `@ui`, `@engine`, `@rules`; update `scripts/dev-web.mjs` and the root scripts | ui | `not-started` | Done when dev runs from `web/` and the dashboard, all three builder steps, preview, thumbnail crop, public list and a story work in the browser. |
 | CR3.3 | Server serving and deploy: `server/src/web.js` serves `web/dist/admin` and `web/dist/client`; `render.yaml`; the demo script's camera import | server | `not-started` | Done when a local production build starts and serves both sites. |
 | CR3.4 | Full check: clean install from scratch, `npm test`, production run, browser walkthrough, search for old paths in code and docs; manager reviews the whole change | server, ui, manager | `not-started` | After this the owner decides when to push, so Render can be checked. |

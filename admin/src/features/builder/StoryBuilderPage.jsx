@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { ArrowLeft, ArrowRight, Check, CloudOff, Eye, Loader2, Save } from 'lucide-react';
-import { validateForPublish } from '@shared/engine/validate.js';
+import { validateForPublish } from '@shared/rules/validate.js';
 import { Button } from '../../components/ui/Button.jsx';
 import PublishButton from './PublishButton.jsx';
 import { ErrorState, Spinner, StatusBadge } from '../../components/ui/Misc.jsx';

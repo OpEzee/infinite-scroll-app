@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { ABOUT_AUTHOR_MAX, BIBLIOGRAPHY_MAX, STORY_STATUSES, ZOOM_MAX, ZOOM_MIN } from '../../../shared/engine/constants.js';
-import { FOOTER_MAX_BUTTONS, FOOTER_TYPE_IDS } from '../../../shared/engine/footer.js';
+import { ABOUT_AUTHOR_MAX, BIBLIOGRAPHY_MAX, STORY_STATUSES, ZOOM_MAX, ZOOM_MIN } from '../../../shared/rules/constants.js';
+import { FOOTER_MAX_BUTTONS, FOOTER_TYPE_IDS } from '../../../shared/rules/footer.js';
 
 const id = z.string().min(1).max(80);
 const color = z.string().max(64);
@@ -119,7 +119,7 @@ export const imageRefSchema = z
   .nullable();
 
 // Part of the intro (cover) image the admin chose: a box in fractions of the image
-// (x, y = top-left, w, h = size); see introCropBox() in shared/engine/defaults.js.
+// (x, y = top-left, w, h = size); see introCropBox() in shared/rules/defaults.js.
 // `zoom` is the first crop format ({ x, y, zoom }), still read for drafts saved with it.
 const introCropSchema = z.object({
   x: z.number().min(0).max(1),

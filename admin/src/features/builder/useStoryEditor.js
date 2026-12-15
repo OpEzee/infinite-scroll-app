@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { produce } from 'immer';
-import { createEmptyStory, createIntro, relinkImages } from '@shared/engine/defaults.js';
+import { createEmptyStory, createIntro, relinkImages } from '@shared/rules/defaults.js';
 import { storiesApi, errorMessage } from '../../lib/api.js';
 import { loadPrefs } from '../../lib/utils.js';
 

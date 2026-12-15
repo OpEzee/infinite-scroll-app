@@ -9,11 +9,11 @@ an item in the same commit that fixes it. Open client requests are tracked in
 
 | Issue | Where | Effect |
 |---|---|---|
-| Every new story starts with one named author's biography (Rachel Parikh) and a six-line bibliography | `server/src/services/storyService.js` (`aboutAuthor ?? DEFAULT_ABOUT_AUTHOR`, `bibliography ?? DEFAULT_BIBLIOGRAPHY`), texts in `shared/engine/constants.js` | Editors must replace them, or the wrong author note is published. A server test expects this default. |
+| Every new story starts with one named author's biography (Rachel Parikh) and a six-line bibliography | `server/src/services/storyService.js` (`aboutAuthor ?? DEFAULT_ABOUT_AUTHOR`, `bibliography ?? DEFAULT_BIBLIOGRAPHY`), texts in `shared/rules/constants.js` | Editors must replace them, or the wrong author note is published. A server test expects this default. |
 | The built apps are served whenever `admin/dist` or `client/dist` exist, in any `NODE_ENV` | `server/src/web.js` | After a local `npm run build`, the API on port 4000 also serves the old build. |
-| Brand defaults are hard-coded to MAP and Impart | `DEFAULT_BRAND_NAME` (`shared/engine/footer.js`), `DEFAULT_SHARE_URL` `https://map-india.org/` and `IMPART_HEADER` (`shared/react/`), `client/index.html` | Another brand means changing code, not settings (only the footer is in Settings). |
+| Brand defaults are hard-coded to MAP and Impart | `DEFAULT_BRAND_NAME` (`shared/rules/footer.js`), `DEFAULT_SHARE_URL` `https://map-india.org/` and `IMPART_HEADER` (`shared/react/`), `client/index.html` | Another brand means changing code, not settings (only the footer is in Settings). |
 | Sessions are not cut off when a password changes | `server/src/middleware/auth.js` | A token stays valid until it expires (12 h, or 30 days with "remember me"). Deleting the account does end it. |
-| New steps use `sine.inOut`; a step with no easing set is drawn with `power2.inOut` | `createStep` in `shared/engine/defaults.js`; `camera.js`, `StepInspector.jsx` | Not a bug (the editor and player agree), but the two defaults differ. |
+| New steps use `sine.inOut`; a step with no easing set is drawn with `power2.inOut` | `createStep` in `shared/rules/defaults.js`; `camera.js`, `StepInspector.jsx` | Not a bug (the editor and player agree), but the two defaults differ. |
 | The admin's 15 MB upload check is fixed in code | `MAX_MB` in `admin/src/features/builder/useUploadQueue.js` | Raising `MAX_UPLOAD_MB` on the server does not let bigger files through the builder; change both. |
 | Likes are kept only in the reader's browser | `IntroFooter.jsx` (`sf_liked_stories`) | No counts anywhere. |
 

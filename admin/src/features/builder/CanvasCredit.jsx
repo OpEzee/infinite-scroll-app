@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { IMAGE_CREDIT_MAX } from '@shared/engine/defaults.js';
+import { IMAGE_CREDIT_MAX } from '@shared/rules/defaults.js';
 import { Button } from '../../components/ui/Button.jsx';
 import { cx } from '../../lib/utils.js';
 import { InfoIcon } from '@shared/react/ImageCredit.jsx';

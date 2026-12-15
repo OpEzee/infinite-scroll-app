@@ -72,7 +72,7 @@ without settings `DEFAULT_FOOTER` is used.
 |---|---|---|
 | Like | action | Toggles a like for this story, kept only in this browser (`localStorage` `sf_liked_stories`). No server count. |
 | Copy link | action | Copies the share link; the icon shows a tick for a moment. |
-| Cite | action | Copies a citation: "<Title>. <Brand>. <link> (accessed <date>)." (`storyCitation` in `shared/engine/footer.js`). |
+| Cite | action | Copies a citation: "<Title>. <Brand>. <link> (accessed <date>)." (`storyCitation` in `shared/rules/footer.js`). |
 | Share | action | The device's share menu, or copies the link where there is none. |
 | Facebook, X, WhatsApp, LinkedIn, Email | share | Opens that site's share window with the story link and "<title> — <brand>" (Email opens `mailto:`). |
 | Facebook, X, WhatsApp, LinkedIn, Instagram, YouTube, Website, Email | link | Opens the URL set in Settings (Email: `mailto:`). A link button with no URL is hidden. |
@@ -85,7 +85,7 @@ preview without `VITE_SHARE_URL`). `resolveShareUrl(template, id)` fills in `{id
 A small (i) icon at the bottom right of a picture. Hover or keyboard focus shows the credit;
 a tap toggles it on touch screens. No credit, no icon. Credits support `*italic*` and links.
 
-Which credit shows (`shared/engine/defaults.js`):
+Which credit shows (`shared/rules/defaults.js`):
 
 - A scene shows its own `imageCredit`, else the credit given to the same picture elsewhere
   (`sceneImageCredit`).
@@ -110,7 +110,7 @@ Which credit shows (`shared/engine/defaults.js`):
 - Fonts are bundled (`client/src/fonts.js`, the same list as the admin); uploaded fonts come
   from `/api/public/fonts` and only download when a story uses them.
 - Brand texts in code: `BRAND_NAME` / `DEFAULT_BRAND_NAME` "Museum of Art & Photography"
-  (`shared/engine/footer.js`), `IMPART_HEADER` (`shared/react/IntroHeader.jsx`), and the
+  (`shared/rules/footer.js`), `IMPART_HEADER` (`shared/react/IntroHeader.jsx`), and the
   title and description in `client/index.html`.
 
 ## Embedding

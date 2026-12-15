@@ -1,5 +1,5 @@
 import { Maximize, Minus, Plus } from 'lucide-react';
-import { STAGE_ASPECTS } from '@shared/engine/constants.js';
+import { STAGE_ASPECTS } from '@shared/rules/constants.js';
 import { Select } from '../../components/ui/Fields.jsx';
 
 export const ZOOMS = [1, 1.25, 1.5, 2];

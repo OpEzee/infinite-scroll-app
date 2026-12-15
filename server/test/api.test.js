@@ -16,7 +16,7 @@ const storedFiles = () => mongoose.connection.db.collection('images.files').coun
 const storedFontFiles = () => mongoose.connection.db.collection('fonts.files').countDocuments();
 const { createApp } = await import('../src/app.js');
 const { createAdmin } = await import('../src/services/adminService.js');
-const { createScene, createTextElement, imageRef } = await import('../../shared/engine/defaults.js');
+const { createScene, createTextElement, imageRef } = await import('../../shared/rules/defaults.js');
 
 let server;
 let base;

@@ -10,7 +10,7 @@ after a change. Read this before writing or reviewing code. Commit messages foll
 - React files end in `.jsx`; everything else `.js` (`.mjs` only for `scripts/dev-web.mjs`).
 - Relative imports always include the file extension (`'./camera.js'`). Front-ends import
   `shared/` through the `@shared` alias; server code imports it by relative path
-  (`'../../../shared/engine/defaults.js'`).
+  (`'../../../shared/rules/defaults.js'`).
 - No linter, formatter or `.editorconfig`. Match what the code does:
   - 2-space indent, single quotes, semicolons, trailing commas in multi-line lists.
   - Long lines are common (Tailwind classes, JSX props); no fixed width.
@@ -44,7 +44,7 @@ after a change. Read this before writing or reviewing code. Commit messages foll
     `req.valid.params`, call one service, and send JSON.
   - Business rules live in services.
 - Validation: zod schemas in `server/src/validation/schemas.js`. Never trust `req.body`
-  directly. Limits come from `shared/engine/constants.js` so the admin and server agree.
+  directly. Limits come from `shared/rules/constants.js` so the admin and server agree.
 - Errors: `throw ApiError.badRequest(...)`, `.notFound`, `.conflict`, `.unprocessable`
   and so on (`server/src/utils/errors.js`). Express 5 passes async errors to
   `errorHandler`, so routes do not need try/catch. Messages are full sentences ending in
@@ -61,15 +61,21 @@ after a change. Read this before writing or reviewing code. Commit messages foll
 
 ## Shared
 
-- `shared/engine/`: pure functions, no React, no DOM. The one exception is
-  `screenInfo()` in `imageSizes.js`, which reads the window and returns 1920×1080 when
-  there is none. The server imports this folder, so it must run in Node.
+- `shared/rules/`: limits, defaults, publish checks, footer, fonts and rich text, used by
+  the server, admin and client. Pure functions, no React, no DOM, no npm packages, and no
+  imports from outside the folder. The server imports it, so it must run in Node.
+- `shared/engine/`: the animation maths (camera, layout, text, easing, image sizes, cover
+  crop), used by the admin and client. Pure functions, no React, no DOM. The one exception
+  is `screenInfo()` in `imageSizes.js`, which reads the window and returns 1920×1080 when
+  there is none. Node runs it too (tests, the demo framing script), so it imports the rules
+  by relative path (`'../rules/constants.js'`).
 - `shared/react/`: everything a reader sees. The admin preview and the public site render
   through the same components, so a change here changes both.
-- The factories in `defaults.js` (`createEmptyStory`, `createIntro`, `createScene`,
+- The factories in `shared/rules/defaults.js` (`createEmptyStory`, `createIntro`, `createScene`,
   `createStep`, `createTextElement`, `createIntroText`) are the one place that sets default
   values. Do not repeat defaults in components.
-- Add a test in `shared/test/engine.test.js` for new engine maths.
+- Add a test in `shared/test/engine.test.js` for new engine maths, and in
+  `shared/test/rules.test.js` for new rules.
 
 ## Admin
 

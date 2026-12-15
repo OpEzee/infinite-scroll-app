@@ -7,8 +7,8 @@
  * this screen (in device pixels) at the scene's deepest zoom. Phones and un-zoomed scenes
  * get small files; 3× zooms on large / retina screens get the biggest one.
  */
-import { ZOOM_MAX, ZOOM_MIN } from './constants.js';
-import { introCropView, isDefaultIntroCrop } from './defaults.js';
+import { ZOOM_MAX, ZOOM_MIN } from '../rules/constants.js';
+import { introCropView, isDefaultIntroCrop } from '../rules/defaults.js';
 
 const MAX_DPR = 2; // beyond 2× the eye can't tell, and 3× phones would load 2.25× the pixels
 const PHONE_WIDTH = 768; // below this, never more than the standard 3840 file (memory)

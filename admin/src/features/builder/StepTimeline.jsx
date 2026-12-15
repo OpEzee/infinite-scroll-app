@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { Pause, Play, Plus } from 'lucide-react';
-import { ZOOM_MAX } from '@shared/engine/constants.js';
+import { ZOOM_MAX } from '@shared/rules/constants.js';
 import { cameraAt } from '@shared/engine/camera.js';
 import { clamp01 } from '@shared/engine/easing.js';
 import { Button } from '../../components/ui/Button.jsx';

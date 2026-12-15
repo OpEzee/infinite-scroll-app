@@ -1,9 +1,9 @@
 import { PublishedStory, Story } from '../models/index.js';
 import { ApiError } from '../utils/errors.js';
 import { newId, now, plain } from '../utils/serialize.js';
-import { collectImageIds, createIntro } from '../../../shared/engine/defaults.js';
-import { validateForPublish } from '../../../shared/engine/validate.js';
-import { DEFAULT_ABOUT_AUTHOR, DEFAULT_BIBLIOGRAPHY } from '../../../shared/engine/constants.js';
+import { collectImageIds, createIntro } from '../../../shared/rules/defaults.js';
+import { validateForPublish } from '../../../shared/rules/validate.js';
+import { DEFAULT_ABOUT_AUTHOR, DEFAULT_BIBLIOGRAPHY } from '../../../shared/rules/constants.js';
 import { cleanupImages, fileStoryImages, imageSizesFor, storyFolderName } from './imageService.js';
 
 const SUMMARY_FIELDS = [

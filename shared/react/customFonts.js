@@ -1,4 +1,4 @@
-import { FONT_FORMATS, storyFontUses } from '../engine/fonts.js';
+import { FONT_FORMATS, storyFontUses } from '../rules/fonts.js';
 
 /**
  * Registers the fonts uploaded in admin Settings with the browser (FontFace API).

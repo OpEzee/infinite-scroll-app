@@ -1,4 +1,4 @@
-import { OPENING_HOLD, ZOOM_MAX, ZOOM_MIN } from './constants.js';
+import { OPENING_HOLD, ZOOM_MAX, ZOOM_MIN } from '../rules/constants.js';
 import { clamp, clamp01, getEase, lerp } from './easing.js';
 
 // `contain` (0–1) blends the base scale from "fill the screen" (0) to "show the whole image" (1).

@@ -1,4 +1,4 @@
-import { uid } from '@shared/engine/defaults.js';
+import { uid } from '@shared/rules/defaults.js';
 
 /** Mutating helpers for an array of text elements (call inside immer recipes). */
 export const textOps = {

@@ -5,7 +5,7 @@ import { fontUpload } from '../middleware/upload.js';
 import { validate } from '../middleware/validate.js';
 import { idParamSchema } from '../validation/schemas.js';
 import { addFontFiles, deleteFont, deleteFontFile, listFonts } from '../services/fontService.js';
-import { FONT_WEIGHT_OPTIONS } from '../../../shared/engine/fonts.js';
+import { FONT_WEIGHT_OPTIONS } from '../../../shared/rules/fonts.js';
 import { ApiError } from '../utils/errors.js';
 
 /** Uploaded fonts (Settings → Fonts). Editors can list them; only admins can change them. */

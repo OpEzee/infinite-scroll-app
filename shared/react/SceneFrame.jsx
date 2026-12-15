@@ -1,10 +1,10 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { stageUnit } from '../engine/constants.js';
+import { stageUnit } from '../rules/constants.js';
 import { cameraAt, cameraTransform, sortSteps, transformToCss } from '../engine/camera.js';
 import { textStateAt, textWindows } from '../engine/text.js';
 import { TextElementView } from './TextElementView.jsx';
 import { applyBackdrop, applyLens, backdropStyle } from './lens.js';
-import { introCropView, isDefaultIntroCrop } from '../engine/defaults.js';
+import { introCropView, isDefaultIntroCrop } from '../rules/defaults.js';
 
 /**
  * Static render of a scene at a given scroll progress, at an explicit stage size.

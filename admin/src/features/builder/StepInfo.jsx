@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Crop, ImageIcon, Loader2, Trash2, Upload } from 'lucide-react';
 import { CoverImage } from '@shared/react/CoverImage.jsx';
-import { IMAGE_CREDIT_MAX, collectImageIds, createScene, imageCreditFor, imageRef } from '@shared/engine/defaults.js';
-import { ABOUT_AUTHOR_MAX, BIBLIOGRAPHY_MAX } from '@shared/engine/constants.js';
+import { IMAGE_CREDIT_MAX, collectImageIds, createScene, imageCreditFor, imageRef } from '@shared/rules/defaults.js';
+import { ABOUT_AUTHOR_MAX, BIBLIOGRAPHY_MAX } from '@shared/rules/constants.js';
 import { Field, Input, RequiredMark, Select, Textarea } from '../../components/ui/Fields.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { ConfirmDialog } from '../../components/ui/Modal.jsx';

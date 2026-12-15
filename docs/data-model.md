@@ -2,7 +2,7 @@
 
 Every MongoDB collection and field, the shape of a story, and the rules between the draft and
 the published copy. Read this before changing a model, a zod schema, a factory in
-`shared/engine/defaults.js`, or anything that reads story fields.
+`shared/rules/defaults.js`, or anything that reads story fields.
 
 Sources of truth, which must stay in step:
 
@@ -10,8 +10,8 @@ Sources of truth, which must stay in step:
 |---|---|
 | Mongoose models (collections, top-level fields) | `server/src/models/index.js` |
 | What the API accepts (limits, enums) | `server/src/validation/schemas.js` |
-| Default values of new objects | `shared/engine/defaults.js`, `shared/engine/constants.js` |
-| What must be true to publish | `shared/engine/validate.js` |
+| Default values of new objects | `shared/rules/defaults.js`, `shared/rules/constants.js` |
+| What must be true to publish | `shared/rules/validate.js` |
 | Derived fields and status rules | `server/src/services/storyService.js` |
 
 ## General rules
@@ -109,7 +109,7 @@ the intro footer:
 | `brandName` | Default "Museum of Art & Photography"; at most 80. |
 | `showBrandName`, `showLogo` | Default `true`. |
 | `logo` | `null` (built-in MAP logo) or `{ imageId, url }` of an uploaded image. |
-| `buttons` | At most 12 of `{ type, enabled, mode, url }`. Types: `like`, `copyLink`, `cite`, `share`, `facebook`, `x`, `whatsapp`, `linkedin`, `instagram`, `youtube`, `website`, `email`. Modes: `action`, `share` or `link`, as allowed per type in `FOOTER_BUTTON_TYPES` (`shared/engine/footer.js`). |
+| `buttons` | At most 12 of `{ type, enabled, mode, url }`. Types: `like`, `copyLink`, `cite`, `share`, `facebook`, `x`, `whatsapp`, `linkedin`, `instagram`, `youtube`, `website`, `email`. Modes: `action`, `share` or `link`, as allowed per type in `FOOTER_BUTTON_TYPES` (`shared/rules/footer.js`). |
 
 A missing or partial value is filled in from `DEFAULT_FOOTER` by `normalizeFooter`.
 

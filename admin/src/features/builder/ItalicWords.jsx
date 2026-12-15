@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Italic, Link2 } from 'lucide-react';
-import { linkAt, removeLink, safeHref, setLink, toggleItalic } from '@shared/engine/richText.js';
+import { linkAt, removeLink, safeHref, setLink, toggleItalic } from '@shared/rules/richText.js';
 import { cx } from '../../lib/utils.js';
 import { Textarea } from '../../components/ui/Fields.jsx';
 

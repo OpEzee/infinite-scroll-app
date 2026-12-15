@@ -3,8 +3,8 @@ import {
   AlignCenter, AlignJustify, AlignLeft, AlignRight, ArrowDownToLine, ArrowUpToLine, ChevronDown, Copy, Italic, Trash2, Underline,
 } from 'lucide-react';
 import { Link } from 'react-router';
-import { ANIMATION_TYPES, FONT_WEIGHTS } from '@shared/engine/constants.js';
-import { fontFamilyOptions } from '@shared/engine/fonts.js';
+import { ANIMATION_TYPES, FONT_WEIGHTS } from '@shared/rules/constants.js';
+import { fontFamilyOptions } from '@shared/rules/fonts.js';
 import { useCustomFonts } from '../../hooks/useCustomFonts.js';
 import { EASINGS } from '@shared/engine/easing.js';
 import { ColorField, NumberInput, RangeField, Segmented, Select, Textarea, Toggle } from '../../components/ui/Fields.jsx';

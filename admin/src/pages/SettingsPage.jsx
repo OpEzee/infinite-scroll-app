@@ -6,7 +6,7 @@ import { Button } from '../components/ui/Button.jsx';
 import { Field, Input, RangeField, Select, Toggle } from '../components/ui/Fields.jsx';
 import { PageHeader } from '../components/ui/Misc.jsx';
 import { loadPrefs, savePrefs } from '../lib/utils.js';
-import { STAGE_ASPECTS } from '@shared/engine/constants.js';
+import { STAGE_ASPECTS } from '@shared/rules/constants.js';
 import FooterSettings from '../features/settings/FooterSettings.jsx';
 import FontSettings from '../features/settings/FontSettings.jsx';
 

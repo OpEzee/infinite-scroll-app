@@ -3,11 +3,11 @@ import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, us
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { AlertCircle, Copy, Crosshair, GripVertical, Monitor, Plus, Trash2 } from 'lucide-react';
-import { stageUnit } from '@shared/engine/constants.js';
+import { stageUnit } from '@shared/rules/constants.js';
 import { sceneLengths } from '@shared/engine/layout.js';
 import { sortSteps } from '@shared/engine/camera.js';
 import { useToast } from '../../context/ToastContext.jsx';
-import { cloneScene, collectImageIds, createStep, createTextElement, sceneImageCredit, uid } from '@shared/engine/defaults.js';
+import { cloneScene, collectImageIds, createStep, createTextElement, sceneImageCredit, uid } from '@shared/rules/defaults.js';
 import { SceneFrame } from '@shared/react/SceneFrame.jsx';
 import { TextElementView } from '@shared/react/TextElementView.jsx';
 import { Button } from '../../components/ui/Button.jsx';

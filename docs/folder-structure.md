@@ -63,23 +63,34 @@ Express API. ES modules (`"type": "module"`). Entry `src/index.js`.
 Code used by more than one part. No dependencies of its own; `package.json` only sets ES
 modules and the test script.
 
-### shared/engine/ (plain JavaScript, used by server, admin and client)
+### shared/rules/ (plain JavaScript, used by server, admin and client)
+
+The only part of `shared/` the server imports. These files import only each other.
+
+| File | What it holds |
+|---|---|
+| `index.js` | Re-exports every rules file. |
+| `constants.js` | Limits and presets: zoom range, scroll lengths, zoom speed presets, opening length, transition and animation types, font families and weights, stage shapes, default author bio and bibliography, `stageUnit`. |
+| `defaults.js` | Factories (`createEmptyStory`, `createScene`, `createStep`, `createTextElement`, `createIntroText`, `createIntro`, `imageRef`), `uid`, `cloneScene`, image credit helpers, intro crop helpers, `switchIntroImage`, `collectImageIds`, `relinkImages`. |
+| `validate.js` | `validateForPublish` and its issue list (used by the server and the builder). |
+| `richText.js` | `*italic*` and `[link](url)` parsing and editing helpers; `safeHref`. |
+| `footer.js` | Intro footer: defaults, button types, `normalizeFooter`, `footerIssues`, brand name, citation text. |
+| `fonts.js` | Font rules: built-in names, file types and size limit, weight names, `fontFamilyOptions`. |
+
+### shared/engine/ (plain JavaScript, the animation maths, used by admin and client)
+
+Imports the rules by relative path (`'../rules/constants.js'`). The server's demo script
+`preview-framing.js` also uses `camera.js`.
 
 | File | What it holds |
 |---|---|
 | `index.js` | Re-exports every engine file. |
-| `constants.js` | Limits and presets: zoom range, scroll lengths, zoom speed presets, opening length, transition and animation types, font families and weights, stage shapes, default author bio and bibliography, `stageUnit`. |
-| `defaults.js` | Factories (`createEmptyStory`, `createScene`, `createStep`, `createTextElement`, `createIntroText`, `createIntro`, `imageRef`), `uid`, `cloneScene`, image credit helpers, intro crop helpers, `switchIntroImage`, `collectImageIds`, `relinkImages`. |
 | `camera.js` | Camera maths: `sortSteps`, `cameraKeyframes`, `cameraAt` (interpolation between steps), `cameraTransform` (focal point to transform), `visibleRegion`, `projectPoint`, `transformToCss`. |
 | `layout.js` | Places the whole story on one scroll track (`buildLayout`): intro, scenes, transitions, end; `sceneLengths`, `sceneIndexAt`. |
 | `text.js` | When each text box enters and leaves (`textWindows`, `textStateAt`), its entry offset, and its CSS styles. |
 | `easing.js` | Easing functions and the `EASINGS` list; `clamp`, `clamp01`. |
-| `validate.js` | `validateForPublish` and its issue list (used by the server and the builder). |
 | `imageSizes.js` | Picks which image size to load for a screen (`introImageUrl`, `sceneImageUrl`). |
 | `coverCrop.js` | Thumbnail crop of the cover on story cards: the 4:3 box (`coverCropBox`), move / resize / zoom, card placement (`coverCropStyle`) and which file to load (`coverImageSrc`). |
-| `richText.js` | `*italic*` and `[link](url)` parsing and editing helpers; `safeHref`. |
-| `footer.js` | Intro footer: defaults, button types, `normalizeFooter`, `footerIssues`, brand name, citation text. |
-| `fonts.js` | Font rules: built-in names, file types and size limit, weight names, `fontFamilyOptions`. |
 
 ### shared/react/ (React, used by admin and client only)
 
@@ -100,8 +111,9 @@ modules and the test script.
 | `player.css` | Styles for the player. |
 | `assets/` | `brand-logo.png` (MAP) and `impart-logo.png`. |
 
-Also `shared/logo.svg`, `shared/test/engine.test.js` (engine unit tests) and
-`shared/test/coverCrop.test.js` (thumbnail crop tests).
+Also `shared/logo.svg`, `shared/test/engine.test.js` (animation engine tests),
+`shared/test/rules.test.js` (rules tests) and `shared/test/coverCrop.test.js` (thumbnail crop
+tests).
 
 ## admin/
 

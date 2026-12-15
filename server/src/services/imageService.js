@@ -3,7 +3,7 @@ import { Image, PublishedStory, Setting, Story } from '../models/index.js';
 import { currentStore, rootFolder, storeOf } from './imageStore.js';
 import { ApiError } from '../utils/errors.js';
 import { newId, now, plain } from '../utils/serialize.js';
-import { relinkImages } from '../../../shared/engine/defaults.js';
+import { relinkImages } from '../../../shared/rules/defaults.js';
 
 const FULL_MAX = 3840; // the default file (imageUrl): sharp on most screens up to ~2× zoom
 const THUMB_MAX = 640;

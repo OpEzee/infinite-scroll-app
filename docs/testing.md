@@ -21,14 +21,17 @@ extra test packages). Each part can also run alone: `npm --prefix shared test`,
 - They force GridFS (`IMAGE_STORAGE=gridfs`) and use the folder `test-app`, so no S3
   bucket is ever touched. They set their own `JWT_SECRET`; `server/.env` is not read.
 
-## Shared tests (`shared/test/engine.test.js`, 31 tests)
+## Shared tests (`shared/test/`, 36 tests)
 
-The engine with no browser: camera position, zoom and clamping, scene opening, zoom speed,
-wheel response, copied and edge focal points, scene layout, text timing, stage unit, motion
-blur, publish validation (including the required cover), per-background intro text, overlay, footer and crop, image
-credits, italics and links, uploaded fonts (name guessing, format sniffing), image size
-choice, and the Cite text. The test names are listed in
-[animation-engine.md](animation-engine.md#tests).
+`shared/test/engine.test.js` (18 tests), the animation engine with no browser: camera
+position, zoom and clamping, scene opening, zoom speed, wheel response, copied and edge focal
+points, scene layout, text timing, motion blur and image size choice. The test names are
+listed in [animation-engine.md](animation-engine.md#tests).
+
+`shared/test/rules.test.js` (13 tests), the rules in `shared/rules/`: stage unit, publish
+validation (including the required cover), per-background intro text, overlay, footer and
+crop, image credits, italics and links, uploaded fonts (name guessing, format sniffing), and
+the Cite text.
 
 `shared/test/coverCrop.test.js` (5 tests) covers the thumbnail crop: no crop = the centred
 4:3 box; a saved box is snapped to 4:3 and kept inside the image; move, corner resize and zoom
@@ -74,8 +77,9 @@ Check these by hand after a change in their area:
 
 ## Adding tests
 
-- Engine maths: add a `test(...)` in `shared/test/engine.test.js`, or a new
-  `shared/test/<area>.test.js` (every `*.test.js` there runs).
+- Engine maths: add a `test(...)` in `shared/test/engine.test.js`; rules (limits,
+  defaults, publish checks, footer, fonts, rich text) in `shared/test/rules.test.js`; or a
+  new `shared/test/<area>.test.js` (every `*.test.js` there runs).
 - API behaviour: add a `test(...)` to `server/test/api.test.js`, using the `api()` and
   `upload()` helpers there. Keep the order in mind: later tests rely on earlier ones.
 - There are no front-end component tests and no browser tests set up.
