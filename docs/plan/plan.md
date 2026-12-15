@@ -7,7 +7,7 @@ Changes and corrections the owner asks for after review are change requests: eac
 [Change requests](#change-requests) below, with its own file in this folder when it needs one.
 
 **Last updated:** 2026-12-15
-**Now:** 0.2.1, reading the code to write `docs/architecture.md`.
+**Now:** 0.2.2, writing `docs/folder-structure.md`.
 
 ## How to read this
 
@@ -78,9 +78,9 @@ Every doc is written from the code as it is, not from older notes.
 | 0.1 | Standards | `completed` | |
 | 0.1.1 | `docs/commit.md`: exact copy of the owner's commit rules | `completed` | Checked: file hash matches the owner's `COMMIT.md`. |
 | 0.1.2 | `docs/planning.md`: exact copy of the owner's planning rules, version 2 | `completed` | Checked: file hash matches the owner's `planning-v2-lean-session-start.md`. |
-| 0.2 | Reference docs | `not-started` | |
-| 0.2.1 | `docs/architecture.md`: apps, request flow, dev vs production, storage, login and roles | `not-started` | |
-| 0.2.2 | `docs/folder-structure.md`: every folder and key file | `not-started` | |
+| 0.2 | Reference docs | `ongoing` | |
+| 0.2.1 | `docs/architecture.md`: apps, request flow, dev vs production, storage, login and roles | `completed` | Old `ARCHITECTURE.md` renamed with `git mv` and its text replaced. Checked against `server/src/index.js`, `app.js`, `web.js`, `middleware/auth.js`, the route files' `requireRole` calls, `storyService.js` (status and publish), `imageStore.js`, `scripts/dev-web.mjs`, both Vite configs, root `package.json`, admin `lib/api.js` and client `api.js`. |
+| 0.2.2 | `docs/folder-structure.md`: every folder and key file | `started` | |
 | 0.2.3 | `docs/data-model.md`: collections and fields, draft vs published copy | `not-started` | |
 | 0.2.4 | `docs/api.md`: every endpoint, who may call it, inputs and outputs | `not-started` | |
 | 0.2.5 | `docs/animation-engine.md`: scroll layout, zoom math, text timing, image sizes, the player | `not-started` | |
