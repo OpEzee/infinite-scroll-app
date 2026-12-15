@@ -48,6 +48,10 @@ mode on one port (`WEB_PORT`, default 5173) and forwards `/api` and `/uploads` t
 image links point back at 5173. It listens on all network addresses and prints the LAN
 links, so a phone on the same network can open the site.
 
+With `npm run dev:admin`, the admin's Vite forwards `/client` to `CLIENT_PROXY_TARGET`
+(default `http://localhost:5175`, where `npm run dev:client` runs), and `/api` and `/uploads`
+to `API_PROXY_TARGET`. The client's own Vite uses `API_PROXY_TARGET` the same way.
+
 Other ports: admin `vite preview` 4173, client `vite preview` 4175. Vite ports are strict:
 if one is taken, the command fails instead of moving.
 
@@ -109,7 +113,7 @@ never prints the MongoDB URI. Ctrl+C closes the server and the database connecti
 ## Checking your work
 
 - `npm test` in the root runs the shared tests, then the server tests. The server tests
-  need a local MongoDB ([testing.md](testing.md)).
+  need a local MongoDB, or one at `MONGODB_TEST_URI` ([testing.md](testing.md)).
 - There is no linter or formatter set up. Match the style of the file you edit
   ([conventions.md](conventions.md)).
 - For anything readers or editors see, open it in the browser: the admin builder and
