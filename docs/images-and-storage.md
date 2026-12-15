@@ -53,10 +53,11 @@ GridFS details (`fileStorage.js`):
   first 6 characters of the id) is saved in `story.folder` on first use and kept when the
   story is renamed.
 
-## Upload (`POST /api/uploads`, `processAndStoreImage`)
+## Upload (`POST /api/uploads/images`, `processAndStoreImage`)
 
-1. multer keeps the file in memory: at most `MAX_UPLOAD_MB` (default 15) and 20 files per
-   request. The admin checks type and size first, but the server decides.
+1. multer keeps the files (field `images`) in memory: at most `MAX_UPLOAD_MB` (default 15)
+   each and 20 per request, processed one after another. The admin checks type and size
+   first, but the server decides.
 2. sharp decodes it. Not an image → 400. Only JPEG, PNG and WebP. Over 120 megapixels → 400.
 3. Where it goes: `scope=footer` → settings folder (owner `settings`); `storyId` of an
    existing story → that story's folder (owner = story id); otherwise `pending-uploads`
@@ -114,7 +115,7 @@ the cover, thumbnail, intro image and each scene's `imageId`, `imageUrl` and `th
 | Story saved and an image no longer used | `cleanupImages(removed)` runs in the background. |
 | Story deleted | `cleanupImages` for every image of the working copy and snapshot. |
 | Footer logo replaced | The old logo is cleaned up. |
-| `DELETE /api/uploads/:id` (admin removes an image) | Refused with 409 if any story, snapshot or the footer uses it. |
+| `DELETE /api/uploads/:id` (the builder removes an image) | Refused with 409 if any story, snapshot or the footer uses it. |
 | Every 6 hours (first run 1 minute after start) | `cleanupPendingUploads`: uploads in `pending-uploads` with no owner, older than 24 hours. |
 
 `cleanupImages` only deletes an image when `isImageReferenced` finds no use in `stories`,
