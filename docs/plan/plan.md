@@ -7,7 +7,7 @@ Changes and corrections the owner asks for after review are change requests: eac
 [Change requests](#change-requests) below, with its own file in this folder when it needs one.
 
 **Last updated:** 2026-12-15
-**Now:** Phase 0 is complete and pushed on `develop` (D8). CR1 (thumbnail crop, now a pop-up) is done. CR2 (required fields) is done. Waiting for the owner to choose the next work.
+**Now:** CR3 (folder restructure) is planned and approved; CR3.1 goes to the server session first (D16). CR1 and CR2 are done.
 
 ## How to read this
 
@@ -49,6 +49,7 @@ Where work goes:
 |---|---|---|---|---|
 | CR1 | Thumbnail crop: choose the part of the cover image shown on story cards (client feedback point 1) | [cr01-thumbnail-crop.md](cr01-thumbnail-crop.md) | 2026-12-15 | `completed` |
 | CR2 | Required fields: red stars, cover required, step 1 and Update story locked until done | [cr02-required-fields.md](cr02-required-fields.md) | 2026-12-15 | `completed` |
+| CR3 | Folder restructure: `server/`, one `web/` for all React, `shared/rules` for what both use | [cr03-folder-restructure.md](cr03-folder-restructure.md) | 2026-12-15 | `not-started` |
 
 ## Decisions
 
@@ -66,12 +67,17 @@ Where work goes:
 | D10 | CR2: how does a blocked Update story button say what is missing? | Muted button with a styled count badge in place of the rocket; the list shows on hover; the number pops once when it changes; the rocket comes back at zero. No click to open, no continuous toggling. | `decided` |
 | D11 | CR2: can Save draft work without a cover? | Yes. A draft needs only a title. | `decided` |
 | D12 | Which screens is the admin panel designed for? | Laptops and PCs. Phone use is not a design goal (hover can be relied on). | `decided` |
+| D13 | CR3: where does the animation maths (camera, layout, text, easing, image sizes, cover crop) go? | Into `web/src/shared/engine`: only the browser uses it. Only the rules stay shared with the server. | `decided` |
+| D14 | CR3: what is the folder layout? | `server/`; `web/` with `src/admin`, `src/client`, `src/shared/ui`, `src/shared/engine` and still two builds; `shared/rules` at the root. Details in [cr03](cr03-folder-restructure.md). | `decided` |
+| D15 | CR3: what short import names do React files use? | `@ui`, `@engine`, `@rules`. Engine files use relative paths, because Node runs them too. | `decided` |
+| D16 | Who does the work from now on? | The main session is the manager: it plans with the owner and reviews. Work goes to two sessions, "ui" (front-end) and "server" (back-end, shared rules, deploy). They may use subagents when that saves at least about 10 minutes and stays accurate. | `decided` |
+| D17 | Editors cannot publish, but setting a story to draft deletes its published copy (and inactive hides it). Is that intended for editors? | | `open` |
 
 ## Waiting on the owner or others
 
 | Item | Affects |
 |---|---|
-| Nothing at the moment | |
+| D17: the owner decides whether editors may take a story off the site (set it to draft) | The status rules for editors in `storyService.js`; nothing planned yet |
 ## 0. Project documentation and standards — `completed`
 
 Give every new session the knowledge it needs without searching the code: a small `CLAUDE.md`

@@ -1,0 +1,78 @@
+# CR3. Folder restructure
+
+Back to the [plan](plan.md#change-requests).
+
+**Asked:** 2026-12-15, by the owner.
+**Status:** `not-started`
+
+## Why
+
+The folders grew by history, not by design:
+
+- `admin/` and `client/` are two separate React projects. Every package the public site uses
+  is also in the admin, so React, Vite, Tailwind and the fonts are installed twice (about
+  116 MB twice over), and every upgrade has to be done twice.
+- `shared/engine/` holds two different things under one name: the animation maths, which
+  only the browser uses, and the rules (limits, defaults, publish checks, footer, fonts),
+  which the server and the browser both use. From the folder alone you cannot tell whether a
+  change there affects the server.
+- `shared/react/` sits outside the front-end, though only the front-end uses it.
+
+Nothing about how the app behaves changes. Files move and import paths change; no feature,
+look or speed changes.
+
+## Agreed layout
+
+```
+infinite-scroll-app/
+├── server/                API: uses shared/rules only
+├── web/                   all React, one package.json, one node_modules
+│   ├── vite.admin.config.js     builds /admin/  → web/dist/admin
+│   ├── vite.client.config.js    builds /client/ → web/dist/client
+│   └── src/
+│       ├── admin/         was admin/src
+│       ├── client/        was client/src
+│       └── shared/        used by admin + client only
+│           ├── ui/        was shared/react (player, header, footer, cover image…)
+│           └── engine/    camera, easing, layout, text, imageSizes, coverCrop
+└── shared/
+    └── rules/             constants, defaults, validate, footer, fonts, richText
+```
+
+- **Still two builds** (D14). Readers never download the editor's libraries, and the public
+  site can still be built on its own (useful for embedding in Impart, client point 8).
+- **`richText` is a rule, not animation.** The server's font check (`fonts.js`) uses it to see
+  whether a story uses italics, so it stays in `shared/rules`.
+- **`coverCrop` goes to the web engine.** Only the admin and the cards use it; the server checks
+  the crop's shape with its own schema.
+- **Who imports what:** `server/` → `shared/rules` only. `web/` → its own folders and
+  `shared/rules`. `shared/rules` imports nothing outside itself and has no npm packages.
+  The one exception is the development-only demo script
+  `server/scripts/demo/preview-framing.js`, which imports the camera from `web/`.
+
+## Rules for the work
+
+- **Short import names only in React code** (D15): `@ui`, `@engine`, `@rules` in the Vite
+  configs. The engine files import the rules by relative path, because Node also runs them
+  (tests and the demo script) and Node does not know Vite's names.
+- **Files move with `git mv`**, so their history follows them.
+- **Every commit leaves the app working**: `npm test` passes and both front-ends build.
+- **The new lockfile must keep the Linux build packages** Render needs (see D4: npm on Windows
+  once dropped them). Check before committing.
+- **Each task updates the docs that name the paths it moved**, in the same commit.
+- **One session works at a time.** Both work in the same folder, and each task changes paths
+  the next one depends on.
+- **Dev servers:** the manager stops and restarts them between tasks (approved by the owner on
+  2026-12-15). The site on 5173 is stopped while `web/` is created; port 4000 is freed for the
+  production run in CR3.4.
+- **Leftovers:** after CR3.2 the old `admin/` and `client/` folders (`node_modules`, `dist`,
+  about 250 MB, not in git) are deleted (approved by the owner on 2026-12-15).
+
+## Tasks
+
+| No. | Task | Who | Status | Notes |
+|---|---|---|---|---|
+| CR3.1 | Split the rules: move `constants`, `defaults`, `validate`, `footer`, `fonts`, `richText` to `shared/rules/`; update every import (server, scripts, tests, `shared/engine`, `shared/react`, admin, client); split the tests and the `index.js` re-export file to match | server | `not-started` | Done when `npm test` passes, both front-ends build, and the server imports only from `shared/rules`. |
+| CR3.2 | Create `web/`: move `admin/src`, `client/src`, `shared/react` and the animation files into `web/src/`; one `package.json` and lockfile; two Vite configs with `@ui`, `@engine`, `@rules`; update `scripts/dev-web.mjs` and the root scripts | ui | `not-started` | Done when dev runs from `web/` and the dashboard, all three builder steps, preview, thumbnail crop, public list and a story work in the browser. |
+| CR3.3 | Server serving and deploy: `server/src/web.js` serves `web/dist/admin` and `web/dist/client`; `render.yaml`; the demo script's camera import | server | `not-started` | Done when a local production build starts and serves both sites. |
+| CR3.4 | Full check: clean install from scratch, `npm test`, production run, browser walkthrough, search for old paths in code and docs; manager reviews the whole change | server, ui, manager | `not-started` | After this the owner decides when to push, so Render can be checked. |
