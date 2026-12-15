@@ -7,7 +7,7 @@ Changes and corrections the owner asks for after review are change requests: eac
 [Change requests](#change-requests) below, with its own file in this folder when it needs one.
 
 **Last updated:** 2026-12-15
-**Now:** 0.3.2, pointing `README.md` to `CLAUDE.md` and `docs/`.
+**Now:** 0.3.3, checking the old `ARCHITECTURE.md` is covered by the new docs.
 
 ## How to read this
 
@@ -95,8 +95,8 @@ Every doc is written from the code as it is, not from older notes.
 | 0.2.14 | `docs/known-issues.md`: technical debt and project history | `completed` | Each item re-checked in the file it names (story defaults, `web.js`, `auth.js`, easing defaults, auth routes, model comments, `launch.json`, `render.yaml`, README, `.gitignore`, package names); history from `git log`. Left out the MongoDB driver warning seen earlier, because it could not be re-checked without a running MongoDB. While checking, linked the repo's S3 guide from `deployment.md`. |
 | 0.3 | Entry points | `ongoing` | |
 | 0.3.1 | `CLAUDE.md`: overview, main rules, commands, docs index, routing and doc-update rules | `completed` | 110 lines, no `@` imports. Planning block copied word for word from `docs/planning.md` section 10. Every doc link checked to open an existing file; commands checked against the root and server `package.json`. The doc-update table in `conventions.md` was replaced by a pointer, so there is one copy. |
-| 0.3.2 | `README.md`: one line pointing to `CLAUDE.md` and `docs/` | `started` | |
-| 0.3.3 | Check every correct part of the old `docs/ARCHITECTURE.md` is covered by the new docs | `not-started` | Windows treats `ARCHITECTURE.md` and `architecture.md` as one file, so 0.2.1 renames the old file and replaces its text. |
+| 0.3.2 | `README.md`: one line pointing to `CLAUDE.md` and `docs/` | `completed` | The line replaces the README's link to `docs/ARCHITECTURE.md`, which no longer existed; that item was removed from `known-issues.md`. The README's other out-of-date lines are left as listed in `known-issues.md` (D3). |
+| 0.3.3 | Check every correct part of the old `docs/ARCHITECTURE.md` is covered by the new docs | `started` | Windows treats `ARCHITECTURE.md` and `architecture.md` as one file, so 0.2.1 renames the old file and replaces its text. |
 | 0.4 | Check | `not-started` | |
 | 0.4.1 | Code against docs: routes, environment variables, paths, model fields | `not-started` | |
 | 0.4.2 | Every link in `CLAUDE.md` and `docs/` opens an existing file | `not-started` | |

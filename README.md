@@ -9,7 +9,7 @@ Three apps that share one animation engine:
 | `client/` | Public website: active stories as cards → scroll story experience | http://localhost:5173/client/stories |
 | `shared/` | Animation engine (pure math) + `StoryPlayer`, used by the admin preview **and** the client site | — |
 
-The architecture, data model and animation math are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Full documentation is in [docs/](docs/), starting from the index in [CLAUDE.md](CLAUDE.md).
 
 ## 1. MongoDB (once)
 

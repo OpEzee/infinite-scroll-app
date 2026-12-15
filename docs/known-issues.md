@@ -35,7 +35,6 @@ an item in the same commit that fixes it. Open client requests are tracked in
 | Font model comment says font files are in the `images` bucket | `server/src/models/index.js` (Font) | They are in the `fonts` bucket (`fileStorage.js`). |
 | Image model comment says the files are in GridFS | `server/src/models/index.js` (Image) | GridFS or S3, per `storage`. |
 | `render.yaml` has no AWS variables and says images are kept in MongoDB | `render.yaml` | S3 is used when the AWS variables are set; add them on Render ([deployment.md](deployment.md)). |
-| README links to `docs/ARCHITECTURE.md` | `README.md` | The file is now `docs/architecture.md`. |
 | README says the admin's `VITE_API_URL` defaults to `http://localhost:4000/api` | `README.md` | It defaults to `/api` on the same site (`admin/.env.example`, `admin/src/lib/api.js`). |
 | README says images live in MongoDB / GridFS | `README.md` | GridFS or S3 ([images-and-storage.md](images-and-storage.md)). |
 | `server/uploads/` in `.gitignore` | `.gitignore` | Left from when images were kept on disk. |
