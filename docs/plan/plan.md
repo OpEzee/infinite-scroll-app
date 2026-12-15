@@ -7,7 +7,7 @@ Changes and corrections the owner asks for after review are change requests: eac
 [Change requests](#change-requests) below, with its own file in this folder when it needs one.
 
 **Last updated:** 2026-12-15
-**Now:** Phase 0 is complete and pushed on `develop` (D8). Waiting for the owner to choose the next work.
+**Now:** Phase 0 is complete and pushed on `develop` (D8). CR1 (thumbnail crop) is done. Waiting for the owner to choose the next work.
 
 ## How to read this
 
@@ -47,7 +47,7 @@ Where work goes:
 
 | No. | Change request | File | Asked | Status |
 |---|---|---|---|---|
-| | None yet | | | |
+| CR1 | Thumbnail crop: choose the part of the cover image shown on story cards (client feedback point 1) | [cr01-thumbnail-crop.md](cr01-thumbnail-crop.md) | 2026-12-15 | `completed` |
 
 ## Decisions
 
@@ -67,7 +67,7 @@ Where work goes:
 
 | Item | Affects |
 |---|---|
-| Owner's choice of the next work, proposed as change requests (D3) | Next phase |
+| Nothing at the moment | |
 ## 0. Project documentation and standards — `completed`
 
 Give every new session the knowledge it needs without searching the code: a small `CLAUDE.md`

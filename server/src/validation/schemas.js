@@ -97,8 +97,25 @@ export const sceneSchema = z.object({
   animationSteps: z.array(stepSchema).max(30),
 });
 
+// Thumbnail crop of the cover: a 4:3 box in fractions of the image (x, y = top-left, w, h =
+// size) chosen for the story cards; see coverCropBox() in shared/engine/coverCrop.js.
+const coverCropSchema = z.object({
+  x: z.number().min(0).max(1),
+  y: z.number().min(0).max(1),
+  w: z.number().gt(0).max(1),
+  h: z.number().gt(0).max(1),
+});
+
 export const imageRefSchema = z
-  .object({ imageId: id, url: urlish, thumbUrl: urlish.optional(), width: z.number().int().positive(), height: z.number().int().positive(), credit: z.string().max(1000).optional() })
+  .object({
+    imageId: id,
+    url: urlish,
+    thumbUrl: urlish.optional(),
+    width: z.number().int().positive(),
+    height: z.number().int().positive(),
+    credit: z.string().max(1000).optional(),
+    crop: coverCropSchema.nullable().optional(),
+  })
   .nullable();
 
 // Part of the intro (cover) image the admin chose: a box in fractions of the image

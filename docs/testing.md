@@ -30,6 +30,11 @@ credits, italics and links, uploaded fonts (name guessing, format sniffing), ima
 choice, and the Cite text. The test names are listed in
 [animation-engine.md](animation-engine.md#tests).
 
+`shared/test/coverCrop.test.js` (5 tests) covers the thumbnail crop: no crop = the centred
+4:3 box; a saved box is snapped to 4:3 and kept inside the image; move, corner resize and zoom
+keep the shape; card placement and other card shapes centring on the box; full file for small
+boxes and rounding on save.
+
 ## Server tests (`server/test/api.test.js`, 12 tests)
 
 Runs the real app (`createApp()`) on a random port and calls it over HTTP, with one admin
@@ -43,7 +48,7 @@ Runs the real app (`createApp()`) on a random port and calls it over HTTP, with 
 | image upload: resized, re-encoded, stored with thumbnail | 5000×2500 PNG → 3840 full, sizes 960/1920/5120, original kept in `-originals`, 6 files, served as WebP; unknown file 404. |
 | image upload rejects spoofed and disallowed files | Text named `.png` and a GIF → 400. |
 | story create, list, search and status rules | Active without publishing → 409; empty title → 400; author defaults to the creator; default about-the-author and bibliography; image filed into the story folder and the old file removed; stale links fixed on save; upload with `storyId` goes straight to the folder; list search, summaries only, counts. |
-| publish validates, snapshots, and the public site only sees published+active | 422 with details for an empty story; editors cannot publish (403); bibliography limit; the public story has the published fields and no `imageIds`; edits do not reach readers until re-published; inactive stories are hidden (404). |
+| publish validates, snapshots, and the public site only sees published+active | 422 with details for an empty story; editors cannot publish (403); bibliography limit; the cover's thumbnail crop is kept, checked (400 when out of range) and reaches the admin list and the public list; the public story has the published fields and no `imageIds`; edits do not reach readers until re-published; inactive stories are hidden (404). |
 | dashboard stats | Totals and recent stories. |
 | image refcounting across duplicate and delete | Image in use → 409; duplicate gets its own copies (12 files); editors cannot delete (403); deleting removes only unused files, down to 0. |
 | unknown routes and bad ids | 404 unknown route, 400 bad id, 404 unknown story. |
@@ -57,7 +62,8 @@ file.
 
 Check these by hand after a change in their area:
 
-- Everything in the browser: the builder (dragging, focal points, timeline, crop), autosave,
+- Everything in the browser: the builder (dragging, focal points, timeline, intro and
+  thumbnail crops), autosave,
   the preview, and the public site. Use `npm run dev` and a real story.
 - How motion feels (smoothness, speed), on a laptop trackpad, a mouse wheel and a phone.
 - S3 storage (tests use GridFS). Use `npm --prefix server run images:check` against a test
@@ -68,7 +74,8 @@ Check these by hand after a change in their area:
 
 ## Adding tests
 
-- Engine maths: add a `test(...)` in `shared/test/engine.test.js`.
+- Engine maths: add a `test(...)` in `shared/test/engine.test.js`, or a new
+  `shared/test/<area>.test.js` (every `*.test.js` there runs).
 - API behaviour: add a `test(...)` to `server/test/api.test.js`, using the `api()` and
   `upload()` helpers there. Keep the order in mind: later tests rely on earlier ones.
 - There are no front-end component tests and no browser tests set up.

@@ -16,7 +16,7 @@ const storedFiles = () => mongoose.connection.db.collection('images.files').coun
 const storedFontFiles = () => mongoose.connection.db.collection('fonts.files').countDocuments();
 const { createApp } = await import('../src/app.js');
 const { createAdmin } = await import('../src/services/adminService.js');
-const { createScene, createTextElement } = await import('../../shared/engine/defaults.js');
+const { createScene, createTextElement, imageRef } = await import('../../shared/engine/defaults.js');
 
 let server;
 let base;
@@ -163,12 +163,20 @@ test('publish validates, snapshots, and the public site only sees published+acti
   const after = await api('PUT', `/api/stories/${storyId}`, { body: { aboutAuthor: 'Writes about *maps*.', bibliography: 'One. *Book*. 2010.\nTwo. 2011.' } });
   assert.equal(after.status, 200, JSON.stringify(after.body));
   assert.equal((await api('PUT', `/api/stories/${storyId}`, { body: { bibliography: 'x'.repeat(20001) } })).status, 400, 'bibliography length is capped');
+  // Thumbnail crop: kept on the cover, checked, shown in the admin list.
+  const crop = { x: 0, y: 0.1, w: 1, h: 0.6 };
+  const withCover = await api('PUT', `/api/stories/${storyId}`, { body: { coverImage: { ...imageRef(img), crop } } });
+  assert.equal(withCover.status, 200, JSON.stringify(withCover.body));
+  assert.deepEqual(withCover.body.story.coverImage.crop, crop);
+  assert.equal((await api('PUT', `/api/stories/${storyId}`, { body: { coverImage: { ...imageRef(img), crop: { ...crop, x: 2 } } } })).status, 400, 'crop is checked');
+  assert.deepEqual((await api('GET', '/api/stories?search=light')).body.items[0].thumbnail.crop, crop, 'admin cards get the crop');
   const pub = await api('POST', `/api/stories/${storyId}/publish`);
   assert.equal(pub.status, 200, JSON.stringify(pub.body));
   assert.equal(pub.body.story.status, 'active');
 
   const list = await api('GET', '/api/public/stories', { auth: null });
   assert.equal(list.body.items.length, 1);
+  assert.deepEqual(list.body.items[0].coverImage.crop, crop, 'the public card gets the crop');
   const detail = await api('GET', `/api/public/stories/${storyId}`, { auth: null });
   assert.equal(detail.body.story.scenes[0].animationSteps[1].zoomLevel, 2.5);
   assert.equal(detail.body.story.imageIds, undefined);

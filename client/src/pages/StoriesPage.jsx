@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ArrowRight, BookOpen, WifiOff } from 'lucide-react';
-import { BRAND_NAME, IMPART_HEADER, MenuIcon, SearchIcon } from '@shared/react/index.js';
+import { BRAND_NAME, CoverImage, IMPART_HEADER, MenuIcon, SearchIcon } from '@shared/react/index.js';
 import { api } from '../api.js';
 
 const cx = (...c) => c.filter(Boolean).join(' ');
 
 function StoryCard({ story, index, onOpen }) {
-  const src = story.coverImage?.thumbUrl || story.coverImage?.url;
+  const cover = story.coverImage;
   return (
     <button
       type="button"
@@ -18,8 +18,11 @@ function StoryCard({ story, index, onOpen }) {
       style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}
     >
       <div className="relative aspect-[4/3] overflow-hidden">
-        {src ? (
-          <img src={src} alt="" loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.06]" />
+        {cover?.thumbUrl || cover?.url ? (
+          // The hover zoom is on a wrapper, so it grows from the card's centre, not the image's.
+          <div className="absolute inset-0 transition-transform duration-[1200ms] ease-out group-hover:scale-[1.06]">
+            <CoverImage image={cover} />
+          </div>
         ) : (
           <div className="grid size-full place-items-center text-ink-500"><BookOpen className="size-8" /></div>
         )}

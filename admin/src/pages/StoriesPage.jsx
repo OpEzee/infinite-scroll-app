@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import {
   BookOpen, Copy, Eye, Images, MoreHorizontal, Pause, Pencil, Play, Plus, Search, Trash2,
 } from 'lucide-react';
+import { CoverImage } from '@shared/react/CoverImage.jsx';
 import { storiesApi, errorMessage } from '../lib/api.js';
 import { Button } from '../components/ui/Button.jsx';
 import { Select, Segmented } from '../components/ui/Fields.jsx';
@@ -80,9 +81,11 @@ function CardMenu({ story, isAdmin, onAction }) {
 function StoryCard({ story, isAdmin, onAction }) {
   return (
     <article className="card group flex flex-col overflow-hidden transition-all hover:-translate-y-0.5 hover:border-ink-600">
-      <Link to={`/stories/${story.id}/edit`} className="relative block aspect-[16/9] overflow-hidden bg-ink-800">
+      <Link to={`/stories/${story.id}/edit`} className="relative block aspect-[4/3] overflow-hidden bg-ink-800">
         {story.thumbnail?.thumbUrl ? (
-          <img src={story.thumbnail.thumbUrl} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+          <div className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.04]">
+            <CoverImage image={story.thumbnail} />
+          </div>
         ) : (
           <div className="grid size-full place-items-center text-ink-500"><Images className="size-8" /></div>
         )}

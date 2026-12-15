@@ -7,3 +7,4 @@ export { ImageCredit } from './ImageCredit.jsx';
 export { RichText } from './RichText.jsx';
 export { IntroHeader, IMPART_HEADER, SearchIcon, MenuIcon } from './IntroHeader.jsx';
 export { StoryAfterword } from './StoryAfterword.jsx';
+export { CoverImage } from './CoverImage.jsx';

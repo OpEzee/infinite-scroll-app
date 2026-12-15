@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ImageIcon, Loader2, Trash2, Upload } from 'lucide-react';
+import { Crop, ImageIcon, Loader2, Trash2, Upload } from 'lucide-react';
+import { CoverImage } from '@shared/react/CoverImage.jsx';
 import { IMAGE_CREDIT_MAX, collectImageIds, createScene, imageCreditFor, imageRef } from '@shared/engine/defaults.js';
 import { ABOUT_AUTHOR_MAX, BIBLIOGRAPHY_MAX } from '@shared/engine/constants.js';
 import { Field, Input, Select, Textarea } from '../../components/ui/Fields.jsx';
@@ -8,6 +9,7 @@ import { ConfirmDialog } from '../../components/ui/Modal.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { uploadsApi, errorMessage } from '../../lib/api.js';
 import ImageUploader from './ImageUploader.jsx';
+import ThumbCrop from './ThumbCrop.jsx';
 import { ItalicTextarea } from './ItalicWords.jsx';
 import { ACCEPT, checkFile, useUploadQueue } from './useUploadQueue.js';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -24,7 +26,10 @@ function CoverPicker({ story, update }) {
   const fileRef = useRef(null);
   const [progress, setProgress] = useState(null);
   const [picking, setPicking] = useState(false);
+  // Thumbnail crop panel: opens by itself after a new cover is chosen, starting at the centre.
+  const [cropping, setCropping] = useState(false);
   const cover = story.coverImage;
+  const canCrop = cover?.width > 0 && cover?.height > 0;
 
   const upload = async (file) => {
     const err = checkFile(file);
@@ -35,6 +40,7 @@ function CoverPicker({ story, update }) {
       const old = story.coverImage?.imageId;
       update((d) => { d.coverImage = imageRef(img); });
       releaseImage(old, { ...story, coverImage: imageRef(img) });
+      setCropping(true);
     } catch (e) {
       toast.error(errorMessage(e, 'Cover upload failed.'));
     } finally {
@@ -46,14 +52,15 @@ function CoverPicker({ story, update }) {
     const old = cover?.imageId;
     update((d) => { d.coverImage = null; });
     releaseImage(old, { ...story, coverImage: null });
+    setCropping(false);
   };
 
   return (
     <div>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-        <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-xl border border-ink-700 bg-ink-900 sm:w-56">
+        <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-xl border border-ink-700 bg-ink-900 sm:w-56">
           {cover ? (
-            <img src={cover.thumbUrl || cover.url} alt="Cover" className="size-full object-cover" />
+            <CoverImage image={cover} alt="Cover" loading="eager" />
           ) : (
             <div className="flex size-full flex-col items-center justify-center gap-2 text-ink-500">
               <ImageIcon className="size-7" />
@@ -69,9 +76,16 @@ function CoverPicker({ story, update }) {
         <div className="flex flex-wrap gap-2 sm:flex-col sm:items-start">
           <Button size="sm" icon={Upload} onClick={() => fileRef.current?.click()} disabled={progress !== null}>Upload cover</Button>
           <Button size="sm" icon={ImageIcon} onClick={() => setPicking((p) => !p)} disabled={!story.scenes.length}>Pick from images</Button>
+          {cover && canCrop && (
+            <Button size="sm" icon={Crop} onClick={() => setCropping((c) => !c)} title="Choose the part of the cover shown on story cards">
+              {cropping ? 'Hide crop' : 'Crop thumbnail'}
+            </Button>
+          )}
           {cover && <Button size="sm" variant="danger-ghost" icon={Trash2} onClick={clear}>Remove</Button>}
+          {!cover && story.scenes.length > 0 && <p className="text-xs text-ink-400">Add a cover to choose the part shown on story cards.</p>}
         </div>
       </div>
+      {cropping && cover && <ThumbCrop story={story} update={update} onDone={() => setCropping(false)} />}
       {picking && (
         <div className="anim-pop mt-3 grid grid-cols-4 gap-2 rounded-xl border border-ink-700 bg-ink-900 p-3 sm:grid-cols-6">
           {story.scenes.map((s, i) => (
@@ -84,6 +98,7 @@ function CoverPicker({ story, update }) {
                 update((d) => { d.coverImage = ref; });
                 releaseImage(old, { ...story, coverImage: ref });
                 setPicking(false);
+                setCropping(true);
               }}
               className="aspect-[4/3] overflow-hidden rounded-lg ring-accent-400 hover:ring-2"
               aria-label={`Use scene ${i + 1} image as cover`}

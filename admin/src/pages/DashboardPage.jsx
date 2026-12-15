@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, BookOpen, CircleDot, FileEdit, ImageIcon, PauseCircle, Plus, Radio } from 'lucide-react';
+import { CoverImage } from '@shared/react/CoverImage.jsx';
 import { storiesApi, errorMessage } from '../lib/api.js';
 import { Button } from '../components/ui/Button.jsx';
 import { EmptyState, ErrorState, PageHeader, Skeleton, StatusBadge } from '../components/ui/Misc.jsx';
@@ -118,8 +119,8 @@ export default function DashboardPage() {
                 )}
                 {data?.recentStories.map((s) => (
                   <Link key={s.id} to={`/stories/${s.id}/edit`} className="group -mx-3 flex items-center gap-4 rounded-xl px-3 py-3 hover:bg-ink-800">
-                    <div className="h-12 w-20 shrink-0 overflow-hidden rounded-lg bg-ink-750">
-                      {s.thumbnail?.thumbUrl && <img src={s.thumbnail.thumbUrl} alt="" className="size-full object-cover" loading="lazy" />}
+                    <div className="relative h-12 w-20 shrink-0 overflow-hidden rounded-lg bg-ink-750">
+                      {s.thumbnail?.thumbUrl && <CoverImage image={s.thumbnail} aspect={5 / 3} />}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-medium text-white group-hover:text-accent-300">{s.title}</div>

@@ -25,8 +25,8 @@ and publishing work, and the Settings page. Read this before changing anything i
 | Path (under `/admin`) | Page | Notes |
 |---|---|---|
 | `/login` | `LoginPage` | Email, password, "remember me" (ticked by default). Goes back to the page that asked for login. |
-| `/` | `DashboardPage` | Story counts by status, live count, image count, recent stories. |
-| `/stories` | `StoriesPage` | Cards, search, status tabs with counts, sort, 12 per page. Card menu: Edit, Preview, Duplicate, Activate or Deactivate (Activate only once published), Delete (admins only, with confirmation). Filters are kept in the URL. |
+| `/` | `DashboardPage` | Story counts by status, live count, image count, recent stories (small thumbnails centred on the thumbnail crop). |
+| `/stories` | `StoriesPage` | Cards (4:3, with the thumbnail crop, like the public site), search, status tabs with counts, sort, 12 per page. Card menu: Edit, Preview, Duplicate, Activate or Deactivate (Activate only once published), Delete (admins only, with confirmation). Filters are kept in the URL. |
 | `/settings` | `SettingsPage` | Footer, fonts, profile, password, builder preferences, API address. |
 | `/stories/new` | `StoryBuilderPage` | New story, step 1 only until it is saved. |
 | `/stories/:id/edit?step=1..3` | `StoryBuilderPage` | The builder. |
@@ -65,8 +65,15 @@ and at least one image, saves, and moves to step 2. Buttons are disabled while u
 
 ## Step 1: Information (`StepInfo.jsx`)
 
-- **Cover image:** upload one, or pick a scene's image. Without a cover, scene 1 is used.
-  The cover has its own credit field.
+- **Cover image:** upload one, or pick a scene's image. Without a cover, scene 1 is used
+  (centred; "Add a cover to choose the part shown on story cards"). The cover has its own
+  credit field. The step 1 preview is 4:3, like the public card.
+- **Thumbnail crop** (`ThumbCrop.jsx`): opens by itself after a cover is uploaded or picked,
+  and with **Crop thumbnail**. The whole cover with a box locked to 4:3: drag to move, drag a
+  corner to resize, wheel to zoom, arrow keys to nudge; Reset goes back to the centre. Beside it
+  a live preview of the public card with title and description. Saved as `coverImage.crop` when
+  a drag ends (see [data-model.md](data-model.md#image-reference-coverimage)); a new cover
+  starts without one.
 - **Story details:** title (required), description, author (a new story starts with the
   creator's name; "Use my name"), category, status (Active is disabled until published).
 - **After the story:** "About the author" and "Bibliography" with italic and link buttons.

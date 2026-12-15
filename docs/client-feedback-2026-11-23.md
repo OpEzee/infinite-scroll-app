@@ -8,7 +8,7 @@ commit as the fix.
 
 | # | Point | Status |
 |---|---|---|
-| 1 | Choose the part of the cover image shown | Done |
+| 1 | Choose the part of the cover image shown (intro screen and story cards) | Done (cards added by CR1) |
 | 2 | Scroll speed and zoom/text sync | Done in code; needs the client's sign-off |
 | 3 | Image credits with an (i) icon | Done |
 | 4 | Lato font | Done |
@@ -30,6 +30,12 @@ want to pick the part shown.
 wheel zoom and arrow keys, Desktop and Phone previews, "Fit to screen shape" and "Reset
 crop". Each background keeps its own crop (`intro.crops`). Readers see exactly the box; spare
 room is filled with a blurred copy. See [admin-editor.md](admin-editor.md#step-2-introduction-stepintrojsx).
+
+Story cards (public list, admin list, dashboard) first kept showing the centre of the image;
+the Dec 2026 check missed this. Since [CR1](plan/cr01-thumbnail-crop.md): builder step 1 →
+Crop thumbnail (also opens by itself after a new cover is chosen), a 4:3 box on the cover with
+a live card preview, saved as `coverImage.crop`. See
+[admin-editor.md](admin-editor.md#step-1-information-stepinfojsx).
 
 ## 2. Scroll speed and sync
 

@@ -26,6 +26,10 @@ timeout, and small in-memory caches for the list, each story and the footer.
 - Category buttons ("All stories" plus each category in use), filtered in the browser.
   There is no search box, although the API supports `search`.
 - Cards: cover thumbnail, category, title, description (two lines), "N scenes", "Explore".
+  The card is always 4:3 and shows the cover's thumbnail crop (`coverImage.crop`, chosen in
+  builder step 1), else the centre of the image (`CoverImage` in `shared/react`). When the crop
+  is narrower than 80% of the image the full file is loaded instead of the 640 px thumbnail, so
+  it stays sharp. The hover zoom grows from the card's centre.
   Hovering or focusing a card prefetches the story and its first images.
 - Always fetches a fresh list on open, so newly activated stories appear; opens at the top.
 - Loading skeletons, an error screen with "Try again", and empty states.

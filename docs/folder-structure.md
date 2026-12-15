@@ -76,6 +76,7 @@ modules and the test script.
 | `easing.js` | Easing functions and the `EASINGS` list; `clamp`, `clamp01`. |
 | `validate.js` | `validateForPublish` and its issue list (used by the server and the builder). |
 | `imageSizes.js` | Picks which image size to load for a screen (`introImageUrl`, `sceneImageUrl`). |
+| `coverCrop.js` | Thumbnail crop of the cover on story cards: the 4:3 box (`coverCropBox`), move / resize / zoom, card placement (`coverCropStyle`) and which file to load (`coverImageSrc`). |
 | `richText.js` | `*italic*` and `[link](url)` parsing and editing helpers; `safeHref`. |
 | `footer.js` | Intro footer: defaults, button types, `normalizeFooter`, `footerIssues`, brand name, citation text. |
 | `fonts.js` | Font rules: built-in names, file types and size limit, weight names, `fontFamilyOptions`. |
@@ -89,6 +90,7 @@ modules and the test script.
 | `SceneFrame.jsx` | One scene image with camera, overlay and backdrop (`SceneFrame`, `SceneOverlay`, `IntroBackdrop`). Also used by the builder. |
 | `TextElementView.jsx` | Draws one text box. |
 | `IntroHeader.jsx` | Impart header on the cover (logo, search, menu links; `IMPART_HEADER`). |
+| `CoverImage.jsx` | The cover picture of a story card with its thumbnail crop. Used by the public list, the admin list, the dashboard and builder step 1. |
 | `IntroFooter.jsx` | Share and social buttons, logo and name on the cover; `BRAND_NAME`, `DEFAULT_SHARE_URL`, `resolveShareUrl`. |
 | `StoryAfterword.jsx` | "About the author" and "Bibliography" after the last scene. |
 | `ImageCredit.jsx` | The (i) icon and its credit text. |
@@ -98,7 +100,8 @@ modules and the test script.
 | `player.css` | Styles for the player. |
 | `assets/` | `brand-logo.png` (MAP) and `impart-logo.png`. |
 
-Also `shared/logo.svg` and `shared/test/engine.test.js` (engine unit tests).
+Also `shared/logo.svg`, `shared/test/engine.test.js` (engine unit tests) and
+`shared/test/coverCrop.test.js` (thumbnail crop tests).
 
 ## admin/
 
@@ -132,6 +135,7 @@ React 19 dashboard, served at `/admin/`. Alias `@shared` points to `../shared`.
 | `useStoryEditor.js` | Story state (immer), dirty tracking, save queue, autosave, relinking images after save. |
 | `useUploadQueue.js` | Uploads up to 3 images at a time; file checks. |
 | `StepInfo.jsx` | Step 1, Information: cover, details, afterword, images. |
+| `ThumbCrop.jsx` | Step 1's thumbnail crop panel: the cover with a 4:3 box, and a live card preview. |
 | `ImageUploader.jsx` | Story image list: upload, reorder, replace, remove. |
 | `StepIntro.jsx` | Step 2, Introduction: background, crop, intro text, overlay, footer toggle. |
 | `StepScenes.jsx` | Step 3, Scroll experience: scene list, focal view or stage, timeline, inspectors. |

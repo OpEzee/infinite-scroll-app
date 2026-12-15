@@ -9,3 +9,4 @@ export * from './fonts.js';
 export * from './footer.js';
 export * from './richText.js';
 export * from './imageSizes.js';
+export * from './coverCrop.js';
