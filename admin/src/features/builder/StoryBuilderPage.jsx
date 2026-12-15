@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { AlertTriangle, ArrowLeft, ArrowRight, Check, CloudOff, Eye, Loader2, Rocket, Save } from 'lucide-react';
 import { validateForPublish } from '@shared/engine/validate.js';
@@ -44,8 +44,20 @@ export default function StoryBuilderPage() {
   const [publishErrors, setPublishErrors] = useState(null);
 
   const issues = useMemo(() => (story ? validateForPublish(story) : []), [story]);
+  // Step 1's required fields (red stars), in page order. Steps 2 and 3 stay locked until all are there.
+  const missingInfo = story ? [
+    !story.coverImage?.imageId && 'cover image',
+    !story.title.trim() && 'story title',
+    !story.scenes.length && 'story images',
+  ].filter(Boolean) : [];
+  const infoDone = missingInfo.length === 0;
 
   const goStep = (n) => setParams({ step: String(n) }, { replace: true });
+
+  // Opening step 2 or 3 by link while step 1 is incomplete goes back to step 1.
+  useEffect(() => {
+    if (story && step > 1 && !infoDone) setParams({ step: '1' }, { replace: true });
+  }, [story, step, infoDone, setParams]);
 
   const validateInfo = () => {
     const e = {};
@@ -132,7 +144,8 @@ export default function StoryBuilderPage() {
   if (loadError) return <div className="p-10"><ErrorState message={loadError} onRetry={reload} /></div>;
   if (!story) return <Spinner className="h-full" label="Loading story…" />;
 
-  const canOpenStep = (n) => n === 1 || !!story.id;
+  const canOpenStep = (n) => n === 1 || (!!story.id && infoDone);
+  const stillNeeded = `Still needed: ${missingInfo.join(', ')}`;
 
   return (
     <div className="flex h-full flex-col">
@@ -155,7 +168,7 @@ export default function StoryBuilderPage() {
                 disabled={!canOpenStep(s.n)}
                 onClick={() => goStep(s.n)}
                 aria-current={step === s.n ? 'step' : undefined}
-                title={!canOpenStep(s.n) ? 'Complete story information first' : undefined}
+                title={canOpenStep(s.n) ? undefined : infoDone ? 'Complete story information first' : stillNeeded}
                 className={cx(
                   'flex h-9 items-center gap-2 rounded-full px-3 text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40',
                   step === s.n ? 'bg-ink-750 text-white' : 'text-ink-300 hover:text-white',
@@ -197,8 +210,12 @@ export default function StoryBuilderPage() {
               <StepInfo story={story} update={update} errors={infoErrors} onBusyChange={setUploading} />
             </div>
             <div className="flex shrink-0 items-center justify-end gap-3 border-t border-ink-700/70 bg-ink-900 px-4 py-3 sm:px-6">
-              {uploading && <span className="text-xs text-ink-400">Waiting for uploads to finish…</span>}
-              <Button variant="primary" size="lg" onClick={onContinue} loading={busy === 'continue'} disabled={!!busy || uploading}>
+              {uploading ? (
+                <span className="text-xs text-ink-400">Waiting for uploads to finish…</span>
+              ) : !infoDone && (
+                <span id="still-needed" className="text-sm text-ink-300">{stillNeeded}</span>
+              )}
+              <Button variant="primary" size="lg" onClick={onContinue} loading={busy === 'continue'} disabled={!!busy || uploading || !infoDone} aria-describedby={infoDone ? undefined : 'still-needed'}>
                 Continue <ArrowRight className="size-4" />
               </Button>
             </div>

@@ -50,8 +50,13 @@ Header: back (saves first if needed), title and status, "Live version differs" w
 | **Preview** | Saves, then opens the preview. Needs a title and at least one image. |
 | **Publish story** / **Update story** | Admins only, after the story exists. If `validateForPublish` finds problems (the count shows on the button), a dialog lists them instead. Otherwise saves, then publishes. |
 
-Steps 2 and 3 open only once the story has been saved. Step 1's **Continue** checks a title
-and at least one image, saves, and moves to step 2. Buttons are disabled while uploads run.
+Steps 2 and 3 open only once the story has been saved and step 1's required fields (red
+stars) are done: a cover image, a title and at least one story image (CR2). Until then
+step 1's **Continue** and the step 2 and 3 buttons in the top bar are disabled, and beside
+Continue a line names what is missing, e.g. "Still needed: cover image" (the same text is the
+step buttons' tooltip). A link to step 2 or 3 of an incomplete story opens step 1. Continue
+saves and moves to step 2. Buttons are disabled while uploads run. **Save draft** needs only
+a title.
 
 ### Editing state (`useStoryEditor.js`)
 
@@ -69,8 +74,8 @@ and at least one image, saves, and moves to step 2. Buttons are disabled while u
 ## Step 1: Information (`StepInfo.jsx`)
 
 - **Cover image (required to publish):** upload one, or pick a scene's image. A draft may
-  have none; its admin card then uses scene 1
-  (centred; "Add a cover image to crop the thumbnail."). The cover has its own credit field.
+  have none ("No cover yet"; its admin card then uses scene 1, centred). The cover has its
+  own credit field.
   The step 1 cover picture is 4:3, like the public card, and shows the saved crop.
 - **Crop thumbnail** (`ThumbCrop.jsx`): a pop-up (the shared `Modal`) that opens with the
   **Crop thumbnail** button and by itself after a cover is uploaded or picked. Title "Crop

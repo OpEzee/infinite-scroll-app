@@ -65,7 +65,7 @@ function CoverPicker({ story, update }) {
           ) : (
             <div className="flex size-full flex-col items-center justify-center gap-2 text-ink-500">
               <ImageIcon className="size-7" />
-              <span className="px-2 text-center text-xs">No cover — first scene is used</span>
+              <span className="px-2 text-center text-xs">No cover yet</span>
             </div>
           )}
           {progress !== null && (
@@ -119,7 +119,7 @@ function CoverPicker({ story, update }) {
           ))}
         </div>
       )}
-      {cover ? (
+      {cover && (
         <Field label="Cover image credit" htmlFor="cover-credit" className="mt-4" hint="Viewers see it when they hover the (i) icon at the bottom right of the cover. Leave empty for no icon.">
           <ItalicTextarea
             id="cover-credit"
@@ -130,8 +130,6 @@ function CoverPicker({ story, update }) {
             onChange={(v) => update((d) => { d.coverImage.credit = v; })}
           />
         </Field>
-      ) : (
-        story.scenes.length > 0 && <p className="mt-3 text-xs text-ink-400">The cover uses scene 1, so it shows scene 1's image credit (set it in Scroll experience → Scene settings).</p>
       )}
       <input ref={fileRef} type="file" accept={ACCEPT} className="hidden" onChange={(e) => { if (e.target.files?.[0]) upload(e.target.files[0]); e.target.value = ''; }} />
     </div>
