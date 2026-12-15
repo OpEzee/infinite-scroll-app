@@ -7,7 +7,7 @@ Changes and corrections the owner asks for after review are change requests: eac
 [Change requests](#change-requests) below, with its own file in this folder when it needs one.
 
 **Last updated:** 2026-12-15
-**Now:** 0.2.7, writing `docs/public-site.md`.
+**Now:** 0.2.8, writing `docs/images-and-storage.md`.
 
 ## How to read this
 
@@ -85,8 +85,8 @@ Every doc is written from the code as it is, not from older notes.
 | 0.2.4 | `docs/api.md`: every endpoint, who may call it, inputs and outputs | `completed` | Checked against every file in `server/src/routes/`, `app.js`, the middleware (`auth`, `validate`, `upload`, `error`), `utils/errors.js`, the services each route calls, and the calls in admin `lib/api.js` and client `api.js`. |
 | 0.2.5 | `docs/animation-engine.md`: scroll layout, zoom math, text timing, image sizes, the player | `completed` | Checked against `shared/engine/` (`camera.js`, `layout.js`, `text.js`, `constants.js`, `easing.js`, `imageSizes.js`, `richText.js`), `shared/react/` (`StoryPlayer.jsx`, `SceneFrame.jsx`, `lens.js`, `customFonts.js`, `TextElementView.jsx`, `RichText.jsx`, `player.css`) and the test names in `engine.test.js`. |
 | 0.2.6 | `docs/admin-editor.md`: builder, editing tools, settings, saving and publishing | `completed` | Checked against `App.jsx`, every page in `admin/src/pages/`, every file in `features/builder/` and `features/settings/`, `useStoryEditor.js`, `useUploadQueue.js`, the hooks and `lib/utils.js`. |
-| 0.2.7 | `docs/public-site.md`: stories list, story page, header, footer, sharing, credits, afterword | `started` | |
-| 0.2.8 | `docs/images-and-storage.md`: uploads, sizes, folders, S3 vs GridFS, cleanup, relinking, migrations | `not-started` | |
+| 0.2.7 | `docs/public-site.md`: stories list, story page, header, footer, sharing, credits, afterword | `completed` | Checked against every file in `client/src/`, `client/index.html`, and `IntroFooter.jsx`, `IntroHeader.jsx`, `StoryAfterword.jsx`, `ImageCredit.jsx`, `StoryPlayer.jsx`, `shared/engine/footer.js` and the credit helpers in `defaults.js`. Embedding headers will be checked against a running server in 0.4.1. |
+| 0.2.8 | `docs/images-and-storage.md`: uploads, sizes, folders, S3 vs GridFS, cleanup, relinking, migrations | `started` | |
 | 0.2.9 | `docs/development.md`: setup, environment variables, running, ports, local MongoDB | `not-started` | |
 | 0.2.10 | `docs/deployment.md`: Render, build, Atlas, S3, security headers, embedding | `not-started` | |
 | 0.2.11 | `docs/conventions.md`: coding style from the code, and which doc to update for which change | `not-started` | |
