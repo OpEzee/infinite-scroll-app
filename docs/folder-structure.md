@@ -132,6 +132,7 @@ React 19 dashboard, served at `/admin/`. Alias `@shared` points to `../shared`.
 | File | What it is |
 |---|---|
 | `StoryBuilderPage.jsx` | The builder page: three steps, save, preview, publish. |
+| `PublishButton.jsx` | Publish story / Update story: muted with a count and a hover list of problems until the story can go live. |
 | `useStoryEditor.js` | Story state (immer), dirty tracking, save queue, autosave, relinking images after save. |
 | `useUploadQueue.js` | Uploads up to 3 images at a time; file checks. |
 | `StepInfo.jsx` | Step 1, Information: cover, details, afterword, images. |

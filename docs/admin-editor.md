@@ -48,7 +48,7 @@ Header: back (saves first if needed), title and status, "Live version differs" w
 |---|---|
 | **Save draft** | Creates the story (first time) or saves it. Needs a title. Published stories keep their live version until Update. |
 | **Preview** | Saves, then opens the preview. Needs a title and at least one image. |
-| **Publish story** / **Update story** | Admins only, after the story exists. If `validateForPublish` finds problems (the count shows on the button), a dialog lists them instead. Otherwise saves, then publishes. |
+| **Publish story** / **Update story** | Admins only, after the story exists (`PublishButton.jsx`). While `validateForPublish` finds problems the button is muted, shows their count in an amber badge where the rocket goes, and does nothing on click; hovering it (or tabbing to it) shows "Fix these before publishing / updating" and the list. The badge pops once when the count changes; at zero the rocket pops back and the button turns purple (plan decision D10). Then a click saves and publishes. If the server still refuses, the toast names the problems. |
 
 Steps 2 and 3 open only once the story has been saved and step 1's required fields (red
 stars) are done: a cover image, a title and at least one story image (CR2). Until then

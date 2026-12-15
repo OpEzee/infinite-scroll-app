@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
-import { AlertTriangle, ArrowLeft, ArrowRight, Check, CloudOff, Eye, Loader2, Rocket, Save } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CloudOff, Eye, Loader2, Save } from 'lucide-react';
 import { validateForPublish } from '@shared/engine/validate.js';
 import { Button } from '../../components/ui/Button.jsx';
-import { Modal } from '../../components/ui/Modal.jsx';
+import PublishButton from './PublishButton.jsx';
 import { ErrorState, Spinner, StatusBadge } from '../../components/ui/Misc.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -41,7 +41,6 @@ export default function StoryBuilderPage() {
   const [infoErrors, setInfoErrors] = useState({});
   const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(null); // 'draft' | 'publish' | 'preview' | 'continue'
-  const [publishErrors, setPublishErrors] = useState(null);
 
   const issues = useMemo(() => (story ? validateForPublish(story) : []), [story]);
   // Step 1's required fields (red stars), in page order. Steps 2 and 3 stay locked until all are there.
@@ -119,20 +118,19 @@ export default function StoryBuilderPage() {
     navigate(`/stories/${saved.id}/preview`, { state: { from: `/stories/${saved.id}/edit?step=${step}` } });
   });
 
+  // The button is locked while `issues` is not empty (PublishButton shows them on hover).
   const onPublish = () => run('publish', async () => {
-    if (issues.length) {
-      setPublishErrors(issues);
-      return;
-    }
+    if (issues.length) return;
     const saved = await persist();
     try {
       const published = await storiesApi.publish(saved.id);
       replaceFromServer({ status: published.status, isPublished: true, publishedAt: published.publishedAt, hasUnpublishedChanges: false });
       toast.success(story.isPublished ? 'Story updated on the website.' : 'Published! The story is now live on the website.');
     } catch (e) {
+      // The server runs the same check; if it still finds something, say what.
       const details = errorDetails(e);
-      if (details.length) setPublishErrors(details);
-      else throw e;
+      if (details.length) throw new Error(`Not published: ${details.map((d) => d.message).join(' ')}`);
+      throw e;
     }
   });
 
@@ -187,19 +185,14 @@ export default function StoryBuilderPage() {
           <div className="hidden w-32 justify-end lg:flex"><SaveIndicator dirty={dirty} saveState={saveState} /></div>
           <Button size="md" icon={Save} onClick={onSaveDraft} loading={busy === 'draft'} disabled={!!busy || uploading} title="Save draft" aria-label="Save draft"><span className="hidden sm:inline">Save draft</span></Button>
           <Button size="md" icon={Eye} onClick={onPreview} loading={busy === 'preview'} disabled={!!busy || uploading} title="Preview" aria-label="Preview"><span className="hidden sm:inline">Preview</span></Button>
-          <Button
-            size="md"
-            variant="primary"
-            icon={Rocket}
-            aria-label={story.isPublished ? 'Update story' : 'Publish story'}
-            onClick={onPublish}
+          <PublishButton
+            published={story.isPublished}
+            issues={issues}
+            onPublish={onPublish}
             loading={busy === 'publish'}
             disabled={!!busy || uploading || !story.id || !isAdmin}
-            title={!isAdmin ? 'Only administrators can publish' : !story.id ? 'Save the story first' : issues.length ? `${issues.length} problem(s) to fix before publishing` : undefined}
-          >
-            <span className="hidden sm:inline">{story.isPublished ? 'Update story' : 'Publish story'}</span>
-            {issues.length > 0 && story.id && <span className="ml-1 rounded-full bg-white/20 px-1.5 text-[11px] tabular-nums">{issues.length}</span>}
-          </Button>
+            disabledReason={!isAdmin ? 'Only administrators can publish' : !story.id ? 'Save the story first' : undefined}
+          />
         </div>
       </header>
 
@@ -225,23 +218,6 @@ export default function StoryBuilderPage() {
         {step === 3 && <StepScenes story={story} update={update} aspect={aspect} setAspect={setAspect} issues={issues} />}
       </main>
 
-      <Modal
-        open={!!publishErrors}
-        onClose={() => setPublishErrors(null)}
-        size="lg"
-        title="Fix these before publishing"
-        description="Incomplete stories can't be published. Your draft is safe."
-        footer={<Button variant="primary" onClick={() => setPublishErrors(null)}>Got it</Button>}
-      >
-        <ul className="max-h-80 space-y-2 overflow-y-auto">
-          {publishErrors?.map((e, i) => (
-            <li key={`${e.path}-${i}`} className="flex items-start gap-2.5 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2.5 text-sm text-ink-100">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-400" />
-              {e.message}
-            </li>
-          ))}
-        </ul>
-      </Modal>
     </div>
   );
 }
