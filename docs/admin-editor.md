@@ -118,10 +118,13 @@ Centre has two views:
 - **Stage & text** (`StageCanvas` + `SceneFrame`): the scene drawn exactly as the reader
   sees it at this step, with draggable text boxes.
 
-Below both: the **timeline** (`StepTimeline`): the zoom curve across the scene's scroll,
+Below both: the **timeline** (`StepTimeline.jsx`): the zoom curve across the scene's scroll,
 step markers to drag to a new scroll position, a playhead to scrub, a play button (plays
 the opening and steps at 1.6 s per screen of scroll), step chips, and **+ Step** (up to
 30). Two steps cannot share a position: `freeProgress` moves a new one by 1% steps.
+"+ Step" sits at the end of the sideways-scrolling chip row, so with many steps it is
+off-screen: client feedback point 11
+([client-feedback-2026-11-23.md](client-feedback-2026-11-23.md#11-step-navigation)).
 
 Right tabs:
 

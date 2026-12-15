@@ -46,7 +46,10 @@ Full rules: `docs/planning.md`.
 Follow `docs/commit.md`. In short:
 
 - Imperative heading of about 50 characters at most; body lines start with `- `, wrapped at 72.
-- One logical change per commit; end the body with `Plan: <number>`.
+- One logical change per commit; end the body with `Plan: <number>` (`docs/planning.md`
+  section 9).
+- Show the message and wait for approval before committing, unless the owner has said to
+  commit directly (see the Decisions table in the plan).
 - No AI attribution of any kind: no `Co-Authored-By`, no "Generated with", none in PRs.
 - Never change the git identity or use `--author`. Never push unless asked.
 - Stage files by name. Never commit `.env` files, secrets or build output.

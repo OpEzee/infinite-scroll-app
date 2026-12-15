@@ -190,7 +190,7 @@ fractions of the scroll: duration 0.1, delay 0.
 | Action | Endpoint | Effect |
 |---|---|---|
 | Create | `POST /api/stories` | New working copy, status `draft`. Asking for `active` gives 409. |
-| Save | `PUT /api/stories/:id` | Updates the working copy and files its images. Sets `hasUnpublishedChanges` if the story is published and content changed. Images no longer used are cleaned up. |
+| Save | `PUT /api/stories/:id` | Updates the working copy and files its images. Sets `hasUnpublishedChanges` if the story is published and content changed. Images no longer used are cleaned up. A `status` in the body follows the status rules below (`PATCH /status` runs the same code). |
 | Publish | `POST /api/stories/:id/publish` (admin) | Runs `validateForPublish`; 422 with the list if it fails. Writes the snapshot, sets status `active`, `isPublished`, `publishedVersion + 1`, clears `hasUnpublishedChanges`. |
 | Status `active` | `PATCH /api/stories/:id/status` | Only if published (409 otherwise). Also updates the snapshot's status. |
 | Status `inactive` | same | Snapshot kept, hidden from readers. |

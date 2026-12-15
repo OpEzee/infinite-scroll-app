@@ -14,6 +14,7 @@ an item in the same commit that fixes it. Open client requests are tracked in
 | Brand defaults are hard-coded to MAP and Impart | `DEFAULT_BRAND_NAME` (`shared/engine/footer.js`), `DEFAULT_SHARE_URL` `https://map-india.org/` and `IMPART_HEADER` (`shared/react/`), `client/index.html` | Another brand means changing code, not settings (only the footer is in Settings). |
 | Sessions are not cut off when a password changes | `server/src/middleware/auth.js` | A token stays valid until it expires (12 h, or 30 days with "remember me"). Deleting the account does end it. |
 | New steps use `sine.inOut`; a step with no easing set is drawn with `power2.inOut` | `createStep` in `shared/engine/defaults.js`; `camera.js`, `StepInspector.jsx` | Not a bug (the editor and player agree), but the two defaults differ. |
+| The admin's 15 MB upload check is fixed in code | `MAX_MB` in `admin/src/features/builder/useUploadQueue.js` | Raising `MAX_UPLOAD_MB` on the server does not let bigger files through the builder; change both. |
 | Likes are kept only in the reader's browser | `IntroFooter.jsx` (`sf_liked_stories`) | No counts anywhere. |
 
 ## Missing pieces
