@@ -86,7 +86,7 @@ export default function LoginPage() {
           )}
 
           <div className="mt-8 space-y-5">
-            <Field label="Email" htmlFor="email" error={errors.email}>
+            <Field label="Email" required htmlFor="email" error={errors.email}>
               <div className="relative">
                 <Mail className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-400" />
                 <input
@@ -101,7 +101,7 @@ export default function LoginPage() {
                 />
               </div>
             </Field>
-            <Field label="Password" htmlFor="password" error={errors.password}>
+            <Field label="Password" required htmlFor="password" error={errors.password}>
               <div className="relative">
                 <Lock className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-400" />
                 <input

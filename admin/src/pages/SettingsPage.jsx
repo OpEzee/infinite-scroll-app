@@ -98,7 +98,7 @@ export default function SettingsPage() {
 
         <Section title="Profile" description="How your name appears in the dashboard.">
           <form onSubmit={saveName} className="space-y-5">
-            <Field label="Name" htmlFor="name"><Input id="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></Field>
+            <Field label="Name" required htmlFor="name"><Input id="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></Field>
             <Field label="Email" hint="Contact another admin to change your email."><Input value={admin?.email || ''} disabled /></Field>
             <Field label="Role"><Input value={admin?.role === 'admin' ? 'Administrator' : 'Editor'} disabled /></Field>
             <Button type="submit" variant="primary" loading={savingName}>Save profile</Button>
@@ -107,13 +107,13 @@ export default function SettingsPage() {
 
         <Section title="Password" description="Use a long, unique password.">
           <form onSubmit={savePassword} className="space-y-5" noValidate>
-            <Field label="Current password" htmlFor="cpw" error={pwErrors.currentPassword}>
+            <Field label="Current password" required htmlFor="cpw" error={pwErrors.currentPassword}>
               <Input id="cpw" type="password" autoComplete="current-password" value={pw.currentPassword} error={pwErrors.currentPassword} onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })} />
             </Field>
-            <Field label="New password" htmlFor="npw" error={pwErrors.newPassword} hint="At least 8 characters.">
+            <Field label="New password" required htmlFor="npw" error={pwErrors.newPassword} hint="At least 8 characters.">
               <Input id="npw" type="password" autoComplete="new-password" value={pw.newPassword} error={pwErrors.newPassword} onChange={(e) => setPw({ ...pw, newPassword: e.target.value })} />
             </Field>
-            <Field label="Confirm new password" htmlFor="rpw" error={pwErrors.confirm}>
+            <Field label="Confirm new password" required htmlFor="rpw" error={pwErrors.confirm}>
               <Input id="rpw" type="password" autoComplete="new-password" value={pw.confirm} error={pwErrors.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} />
             </Field>
             <Button type="submit" variant="primary" loading={savingPw}>Change password</Button>

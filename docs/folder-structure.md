@@ -122,7 +122,7 @@ React 19 dashboard, served at `/admin/`. Alias `@shared` points to `../shared`.
 | `src/context/ToastContext.jsx` | Toast messages. |
 | `src/hooks/` | `useElementSize`, `useCustomFonts` (uploaded font list, shared), `useFooterSettings` (footer settings, shared). |
 | `src/components/layout/` | `AppLayout` (sidebar, `ProtectedRoute`, `Brand`), `ErrorBoundary`. |
-| `src/components/ui/` | `Button`; `Fields` (`Field`, `Input`, `Textarea`, `Select`, `NumberInput`, `RangeField`, `Toggle`, `Segmented`, `ColorField`); `Misc` (`StatusBadge`, `Spinner`, `EmptyState`, `ErrorState`, `PageHeader`, `Skeleton`); `Modal`, `ConfirmDialog`. |
+| `src/components/ui/` | `Button`; `Fields` (`Field`, `RequiredMark`, `Input`, `Textarea`, `Select`, `NumberInput`, `RangeField`, `Toggle`, `Segmented`, `ColorField`); `Misc` (`StatusBadge`, `Spinner`, `EmptyState`, `ErrorState`, `PageHeader`, `Skeleton`); `Modal`, `ConfirmDialog`. |
 | `src/pages/` | `LoginPage`, `DashboardPage`, `StoriesPage`, `SettingsPage`, `StoryPreviewPage`. |
 | `src/features/builder/` | The story builder (below). |
 | `src/features/settings/` | `FooterSettings`, `FontSettings`. |

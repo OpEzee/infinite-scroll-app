@@ -1,0 +1,51 @@
+# CR2. Required fields
+
+Back to the [plan](plan.md#change-requests).
+
+**Asked:** 2026-12-15, by the owner.
+**Status:** `ongoing`
+
+## Why
+
+Required fields are not clear and not enforced:
+
+- Only "Story title *" and "Story images *" have a star, and it is white. Other required
+  fields (login, Settings) have none.
+- The cover image is optional; without one the cards use scene 1.
+- **Continue** in step 1 is always clickable and checks only when clicked. The step 2 and 3
+  buttons in the top bar skip the check once the story is saved.
+- **Update story / Publish story** is clickable with problems left; it then shows a pop-up
+  list. It does not check the cover.
+
+If a required field can be skipped, the star means nothing.
+
+## Agreed design
+
+- **Red star.** Every required field has a red `*` (screen readers hear "required"). Nothing
+  else gets a star. Required: story title, cover image, story images; on the login page email
+  and password; in Settings the name and the three password fields.
+- **Cover image is required** to publish or update a story. It is part of the shared publish
+  check, so the server refuses too.
+- **Step 1 is locked until done.** Continue is disabled until the story has a title, a cover
+  and at least one story image; beside it one line says what is still needed, e.g. "Still
+  needed: cover image". The step 2 and 3 buttons in the top bar are disabled the same way.
+- **Save draft** still works with only a title, so unfinished work is never lost (D11).
+- **Update story / Publish story** (D10):
+  - While anything is missing the button is muted and shows a styled count badge (amber, round,
+    bold number) where the rocket is: **(2) Update story**. Clicking it does nothing.
+  - Hovering it (or reaching it with Tab) shows the list under it: "Fix these before
+    updating" (or "publishing") and one line per problem. The mouse leaves, the list goes.
+  - When something is fixed the number pops once and goes down. At zero the rocket comes back,
+    once, with the same pop, and the button turns purple. No continuous toggling.
+  - The pop-up list that opens today on click is no longer needed and is removed.
+- The admin panel is for laptops and PCs (D12), so hover is a fine way to show the list.
+
+## Tasks
+
+| No. | Task | Status | Notes |
+|---|---|---|---|
+| CR2.1 | Red required star: one shared mark, used on every required field | `completed` | `RequiredMark` and `Field required` in `Fields.jsx`. Also on the font name (Settings → Fonts), which the upload needs. Checked in the browser: step 1 (cover, title, images) and Settings (name, three passwords) show a red star. The login page uses the same `Field`; not opened, to avoid signing out. |
+| CR2.2 | Cover image required in the publish check (admin and server), with tests | `not-started` | |
+| CR2.3 | Step 1 lock: Continue and the step 2 and 3 buttons disabled until title, cover and images are there; "Still needed" line | `not-started` | |
+| CR2.4 | Update / Publish story button: muted with count badge, hover list, pop on change, rocket at zero | `not-started` | |
+| CR2.5 | Browser check on a test copy, docs, commit | `not-started` | |

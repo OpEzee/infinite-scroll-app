@@ -15,6 +15,9 @@ and publishing work, and the Settings page. Read this before changing anything i
   text.
 - UI kit: `components/ui/` (`Button`, `Fields`, `Misc`, `Modal`). Use these instead of new
   one-off controls.
+- Required fields have a red `*` (`Field required` or `RequiredMark`): in step 1 the cover
+  image, story title and story images; on the login page email and password; in Settings the
+  name, the three password fields and the font name.
 - Toasts: `useToast()`. Signed-in account: `useAuth()` (`admin`, `isAdmin`, `login`,
   `logout`, `status`).
 - `useFooterSettings()` and `useCustomFonts()` load the footer and the uploaded fonts once

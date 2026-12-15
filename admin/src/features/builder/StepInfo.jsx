@@ -3,7 +3,7 @@ import { Crop, ImageIcon, Loader2, Trash2, Upload } from 'lucide-react';
 import { CoverImage } from '@shared/react/CoverImage.jsx';
 import { IMAGE_CREDIT_MAX, collectImageIds, createScene, imageCreditFor, imageRef } from '@shared/engine/defaults.js';
 import { ABOUT_AUTHOR_MAX, BIBLIOGRAPHY_MAX } from '@shared/engine/constants.js';
-import { Field, Input, Select, Textarea } from '../../components/ui/Fields.jsx';
+import { Field, Input, RequiredMark, Select, Textarea } from '../../components/ui/Fields.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { ConfirmDialog } from '../../components/ui/Modal.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -219,7 +219,7 @@ export default function StepInfo({ story, update, errors: rawErrors, onBusyChang
         <section className="card space-y-3 p-5">
             <div className="space-y-3 border-b border-ink-800 pb-4">
               <div className="flex items-baseline justify-between gap-3">
-                <h2 className="text-[15px] font-semibold text-white">Cover image</h2>
+                <h2 className="text-[15px] font-semibold text-white">Cover image<RequiredMark /></h2>
                 <p className="text-xs text-ink-400">The large image on the story card</p>
               </div>
               <CoverPicker story={story} update={update} />
@@ -229,8 +229,8 @@ export default function StepInfo({ story, update, errors: rawErrors, onBusyChang
               <h2 className="text-[15px] font-semibold text-white">Story details</h2>
               <p className="text-xs text-ink-400">Shown on the story card</p>
             </div>
-            <Field label="Story title *" htmlFor="title" error={errors.title}>
-              <Input id="title" value={story.title} maxLength={160} error={errors.title} placeholder="e.g. The Last Lighthouse" onChange={(e) => update((d) => { d.title = e.target.value; })} autoFocus={!story.id} />
+            <Field label="Story title" required htmlFor="title" error={errors.title}>
+              <Input id="title" aria-required="true" value={story.title} maxLength={160} error={errors.title} placeholder="e.g. The Last Lighthouse" onChange={(e) => update((d) => { d.title = e.target.value; })} autoFocus={!story.id} />
             </Field>
             <Field label="Description" htmlFor="desc" hint={`${story.description?.length || 0}/2000`}>
               <Textarea id="desc" value={story.description} maxLength={2000} rows={2} placeholder="A short summary shown under the title." onChange={(e) => update((d) => { d.description = e.target.value; })} />
@@ -305,7 +305,7 @@ export default function StepInfo({ story, update, errors: rawErrors, onBusyChang
         <section className="card flex flex-col p-5">
           <div className="mb-4 flex items-end justify-between gap-4">
             <div>
-              <h2 className="text-[15px] font-semibold text-white">Story images *</h2>
+              <h2 className="text-[15px] font-semibold text-white">Story images<RequiredMark /></h2>
               <p className="mt-1 text-sm text-ink-400">Each image is one scene. Drag tiles to change the order scenes play in.</p>
             </div>
             <span className="shrink-0 text-sm text-ink-400 tabular-nums">{story.scenes.length} scene{story.scenes.length === 1 ? '' : 's'}</span>

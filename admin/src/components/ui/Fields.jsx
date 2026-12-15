@@ -1,12 +1,22 @@
 import { forwardRef, useEffect, useState } from 'react';
 import { cx } from '../../lib/utils.js';
 
-export function Field({ label, htmlFor, error, hint, className, children, right }) {
+/** The red star of a required field. Screen readers hear "required" instead. */
+export function RequiredMark() {
+  return (
+    <>
+      <span className="ml-0.5 text-rose-400" aria-hidden="true">*</span>
+      <span className="sr-only"> (required)</span>
+    </>
+  );
+}
+
+export function Field({ label, htmlFor, error, hint, className, children, right, required }) {
   return (
     <div className={className}>
       {label && (
         <div className="flex items-center justify-between">
-          <label htmlFor={htmlFor} className="label">{label}</label>
+          <label htmlFor={htmlFor} className="label">{label}{required && <RequiredMark />}</label>
           {right}
         </div>
       )}

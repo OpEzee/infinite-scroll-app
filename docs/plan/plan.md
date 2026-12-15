@@ -7,7 +7,7 @@ Changes and corrections the owner asks for after review are change requests: eac
 [Change requests](#change-requests) below, with its own file in this folder when it needs one.
 
 **Last updated:** 2026-12-15
-**Now:** Phase 0 is complete and pushed on `develop` (D8). CR1 (thumbnail crop, now a pop-up) is done. Waiting for the owner to choose the next work.
+**Now:** Phase 0 is complete and pushed on `develop` (D8). CR1 (thumbnail crop, now a pop-up) is done. Working on CR2, required fields.
 
 ## How to read this
 
@@ -48,6 +48,7 @@ Where work goes:
 | No. | Change request | File | Asked | Status |
 |---|---|---|---|---|
 | CR1 | Thumbnail crop: choose the part of the cover image shown on story cards (client feedback point 1) | [cr01-thumbnail-crop.md](cr01-thumbnail-crop.md) | 2026-12-15 | `completed` |
+| CR2 | Required fields: red stars, cover required, step 1 and Update story locked until done | [cr02-required-fields.md](cr02-required-fields.md) | 2026-12-15 | `ongoing` |
 
 ## Decisions
 
@@ -62,6 +63,9 @@ Where work goes:
 | D7 | Add small `CLAUDE.md` files in subfolders as a second reminder? | No. The routing table in the root `CLAUDE.md` is enough, and fewer files stay current more easily. | `decided` |
 | D8 | Which branch does the work go on? | `develop`, which the owner treats as the working main. `main` stays at `14d99b0` (Merge pull request #2) and gets nothing unless the owner asks. On 2026-12-15 the Phase 0 commits were moved from `main` to `develop`. | `decided` |
 | D9 | Now that Phase 0 is over, approve each commit message first, or commit each finished task directly? | Commit each finished, checked task directly, without asking. Still never push unless asked. | `decided` |
+| D10 | CR2: how does a blocked Update story button say what is missing? | Muted button with a styled count badge in place of the rocket; the list shows on hover; the number pops once when it changes; the rocket comes back at zero. No click to open, no continuous toggling. | `decided` |
+| D11 | CR2: can Save draft work without a cover? | Yes. A draft needs only a title. | `decided` |
+| D12 | Which screens is the admin panel designed for? | Laptops and PCs. Phone use is not a design goal (hover can be relied on). | `decided` |
 
 ## Waiting on the owner or others
 

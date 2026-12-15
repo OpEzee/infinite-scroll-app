@@ -164,7 +164,7 @@ export default function FontSettings({ canEdit }) {
       {draft && (
         <div className="space-y-4 rounded-xl border border-[#6366f1]/40 bg-ink-900/60 p-4">
           <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-            <Field label="Font name" htmlFor="font-family" hint={existing ? `Adds to your existing font “${existing.family}”.` : 'This is the name shown in the Typography list.'}>
+            <Field label="Font name" required htmlFor="font-family" hint={existing ? `Adds to your existing font “${existing.family}”.` : 'This is the name shown in the Typography list.'}>
               <Input
                 id="font-family"
                 ref={familyRef}

@@ -79,6 +79,10 @@ after a change. Read this before writing or reviewing code. Commit messages foll
   `admin/src/index.css`.
 - Feedback: `useToast()` for results; `ConfirmDialog` before deleting a story, scene,
   image or font.
+- Required fields: `<Field required>` (or `<RequiredMark />` after a section heading) adds
+  the red star; screen readers hear "required". Never type `*` into a label. A starred field
+  must really block what it is needed for (CR2).
+- The admin is designed for laptops and PCs (plan decision D12); hover can be relied on.
 - API calls only through `admin/src/lib/api.js`; show errors with `errorMessage(err,
   fallback)`.
 - Every control gets an `aria-label` or a visible label; keyboard shortcuts are listed in
