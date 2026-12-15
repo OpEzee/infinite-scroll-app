@@ -7,7 +7,7 @@ Changes and corrections the owner asks for after review are change requests: eac
 [Change requests](#change-requests) below, with its own file in this folder when it needs one.
 
 **Last updated:** 2026-12-15
-**Now:** 0.3.3, checking the old `ARCHITECTURE.md` is covered by the new docs.
+**Now:** 0.4.1, checking the code against the docs.
 
 ## How to read this
 
@@ -93,11 +93,11 @@ Every doc is written from the code as it is, not from older notes.
 | 0.2.12 | `docs/testing.md`: automated tests and visual checks | `completed` | Checked against both test files, every `package.json` test script, and a run on 15 Dec 2026: shared 31/31 passed; the server suite could not connect because no MongoDB was running at `127.0.0.1:27017` (no `MongoDB` service on this machine). It passed 12/12 in an earlier session. |
 | 0.2.13 | `docs/client-feedback-2026-11-23.md`: the client's 12 points and their verified status | `completed` | Points re-read from the PDF (summarised, not copied). Statuses from the earlier browser check, re-checked in code: crop, credits, Lato, italics, links, header, footer, afterword, `StepTimeline.jsx` (the "+ Step" button is inside the scrolling chip row), helmet defaults, image sizes, git history for point 10. |
 | 0.2.14 | `docs/known-issues.md`: technical debt and project history | `completed` | Each item re-checked in the file it names (story defaults, `web.js`, `auth.js`, easing defaults, auth routes, model comments, `launch.json`, `render.yaml`, README, `.gitignore`, package names); history from `git log`. Left out the MongoDB driver warning seen earlier, because it could not be re-checked without a running MongoDB. While checking, linked the repo's S3 guide from `deployment.md`. |
-| 0.3 | Entry points | `ongoing` | |
+| 0.3 | Entry points | `completed` | |
 | 0.3.1 | `CLAUDE.md`: overview, main rules, commands, docs index, routing and doc-update rules | `completed` | 110 lines, no `@` imports. Planning block copied word for word from `docs/planning.md` section 10. Every doc link checked to open an existing file; commands checked against the root and server `package.json`. The doc-update table in `conventions.md` was replaced by a pointer, so there is one copy. |
 | 0.3.2 | `README.md`: one line pointing to `CLAUDE.md` and `docs/` | `completed` | The line replaces the README's link to `docs/ARCHITECTURE.md`, which no longer existed; that item was removed from `known-issues.md`. The README's other out-of-date lines are left as listed in `known-issues.md` (D3). |
-| 0.3.3 | Check every correct part of the old `docs/ARCHITECTURE.md` is covered by the new docs | `started` | Windows treats `ARCHITECTURE.md` and `architecture.md` as one file, so 0.2.1 renames the old file and replaces its text. |
-| 0.4 | Check | `not-started` | |
-| 0.4.1 | Code against docs: routes, environment variables, paths, model fields | `not-started` | |
+| 0.3.3 | Check every correct part of the old `docs/ARCHITECTURE.md` is covered by the new docs | `completed` | Windows treats `ARCHITECTURE.md` and `architecture.md` as one file, so 0.2.1 renames the old file and replaces its text. Went through the old file (kept from before the rename) section by section and searched the new docs for each point: overview, ids, embedded story document, draft and publish, story, scene, step and text fields, design units, timing, every endpoint, upload checks, in-memory listing, screens, camera maths, log-space zoom, scroll timeline, text reveal, Lenis, image loading and clean-up. Only the listing scale note was missing; added to `api.md`. Its out-of-date parts (GridFS only, old folder names, `SceneView`, `IntroView`, `styles.css`) were not carried over. |
+| 0.4 | Check | `ongoing` | |
+| 0.4.1 | Code against docs: routes, environment variables, paths, model fields | `started` | |
 | 0.4.2 | Every link in `CLAUDE.md` and `docs/` opens an existing file | `not-started` | |
 | 0.4.3 | Fresh-chat test: an agent with only `CLAUDE.md` answers typical questions from the right doc | `not-started` | |

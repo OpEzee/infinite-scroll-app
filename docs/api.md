@@ -74,6 +74,8 @@ updatedAt, lastLoginAt }`. There are no endpoints to list, add or remove account
   `thumbnail`, `status`, `sceneCount`, `imageCount`, `isPublished`, `publishedAt`,
   `hasUnpublishedChanges`, `createdAt`, `updatedAt`. The server loads every summary and
   filters, sorts and pages in memory. `search` matches title, description and category.
+  This is fine up to a few thousand stories; beyond that, filter in MongoDB or add a search
+  index.
 - Story fields and limits: `title` 160, `description` 2000, `author` 120, `aboutAuthor`
   5000, `bibliography` 20000, `category` 60, `coverImage`, `status`, `intro`, `scenes` (at
   most 60). Nested limits: [data-model.md](data-model.md).
