@@ -42,7 +42,7 @@ function CardMenu({ story, isAdmin, onAction }) {
       }}
       className={cx(
         'flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm disabled:cursor-not-allowed disabled:opacity-40',
-        opts.danger ? 'text-rose-300 hover:bg-rose-500/10' : 'text-ink-100 hover:bg-ink-700',
+        opts.danger ? 'text-rose-300 enabled:hover:bg-rose-500/10' : 'text-ink-100 enabled:hover:bg-ink-700',
       )}
     >
       <Icon className="size-4" />

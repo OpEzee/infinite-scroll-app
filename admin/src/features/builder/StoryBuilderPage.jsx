@@ -169,7 +169,7 @@ export default function StoryBuilderPage() {
                 title={canOpenStep(s.n) ? undefined : infoDone ? 'Complete story information first' : stillNeeded}
                 className={cx(
                   'flex h-9 items-center gap-2 rounded-full px-3 text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40',
-                  step === s.n ? 'bg-ink-750 text-white' : 'text-ink-300 hover:text-white',
+                  step === s.n ? 'bg-ink-750 text-white' : 'text-ink-300 enabled:hover:text-white',
                 )}
               >
                 <span className={cx('grid size-5 place-items-center rounded-full text-[11px] font-bold', step === s.n ? 'bg-accent-500 text-white' : step > s.n ? 'bg-emerald-500/20 text-emerald-300' : 'bg-ink-700 text-ink-300')}>

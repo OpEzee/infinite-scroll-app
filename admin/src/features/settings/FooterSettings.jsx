@@ -172,8 +172,8 @@ export default function FooterSettings({ canEdit }) {
                       className={cx(
                         'flex h-8 w-[5.5rem] shrink-0 items-center justify-center gap-1.5 rounded-lg border text-xs font-medium transition-colors disabled:cursor-not-allowed',
                         b.enabled
-                          ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'
-                          : 'border-ink-600 bg-ink-800 text-ink-400 hover:text-ink-200',
+                          ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300 enabled:hover:bg-emerald-500/20'
+                          : 'border-ink-600 bg-ink-800 text-ink-400 enabled:hover:text-ink-200',
                       )}
                     >
                       {b.enabled ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}

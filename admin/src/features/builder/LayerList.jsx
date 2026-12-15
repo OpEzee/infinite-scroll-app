@@ -21,8 +21,8 @@ export default function LayerList({ texts, selectedId, onSelect, onLayer, onDupl
               <span className="truncate text-sm text-ink-100">{stripItalics(t.content).trim() || <em className="text-rose-300">Empty text</em>}</span>
             </button>
             <div className="flex opacity-60 group-hover:opacity-100">
-              <button type="button" disabled={i === 0} onClick={() => onLayer(t.id, 'up')} className="rounded p-1 text-ink-300 hover:text-white disabled:opacity-30" aria-label="Bring forward"><ArrowUp className="size-3.5" /></button>
-              <button type="button" disabled={i === sorted.length - 1} onClick={() => onLayer(t.id, 'down')} className="rounded p-1 text-ink-300 hover:text-white disabled:opacity-30" aria-label="Send backward"><ArrowDown className="size-3.5" /></button>
+              <button type="button" disabled={i === 0} onClick={() => onLayer(t.id, 'up')} className="rounded p-1 text-ink-300 enabled:hover:text-white disabled:opacity-30" aria-label="Bring forward"><ArrowUp className="size-3.5" /></button>
+              <button type="button" disabled={i === sorted.length - 1} onClick={() => onLayer(t.id, 'down')} className="rounded p-1 text-ink-300 enabled:hover:text-white disabled:opacity-30" aria-label="Send backward"><ArrowDown className="size-3.5" /></button>
               <button type="button" onClick={() => onDuplicate(t.id)} className="rounded p-1 text-ink-300 hover:text-white" aria-label="Duplicate"><Copy className="size-3.5" /></button>
               <button type="button" onClick={() => onDelete(t.id)} className="rounded p-1 text-ink-300 hover:text-rose-300" aria-label="Delete"><Trash2 className="size-3.5" /></button>
             </div>

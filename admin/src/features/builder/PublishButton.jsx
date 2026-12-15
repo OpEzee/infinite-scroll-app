@@ -44,7 +44,6 @@ export default function PublishButton({ published, issues, loading, disabled, di
         aria-label={blocked ? `${label}, ${count} to fix` : label}
         aria-describedby={blocked ? 'publish-issues' : undefined}
         title={disabled ? disabledReason : undefined}
-        className={cx(blocked && 'cursor-default text-ink-300 hover:border-ink-600/80 hover:bg-ink-750 active:translate-y-0')}
       >
         {!loading && icon}
         <span className="hidden sm:inline">{label}</span>

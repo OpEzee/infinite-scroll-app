@@ -83,6 +83,10 @@ after a change. Read this before writing or reviewing code. Commit messages foll
   the red star; screen readers hear "required". Never type `*` into a label. A starred field
   must really block what it is needed for (CR2).
 - The admin is designed for laptops and PCs (plan decision D12); hover can be relied on.
+- A disabled control never reacts: write hover effects as `enabled:hover:…` (and press
+  effects as `enabled:active:…`), because CSS `:hover` also matches disabled buttons. `Button`
+  does this; `aria-disabled` on a `Button` gives the disabled look without hover or press but
+  keeps it hoverable and focusable (used by the Publish button's problem list).
 - API calls only through `admin/src/lib/api.js`; show errors with `errorMessage(err,
   fallback)`.
 - Every control gets an `aria-label` or a visible label; keyboard shortcuts are listed in
