@@ -61,11 +61,16 @@ Moving GridFS images to S3: `npm run images:to-s3` ([images-and-storage.md](imag
 
 ## S3 bucket
 
+Step-by-step set-up, including the bucket policy, the IAM policy and how to rotate keys, is in
+[AWS-S3-Setup-Guide.pdf](AWS-S3-Setup-Guide.pdf) (written by the previous developer).
+
 - The IAM user needs `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject` on the bucket and
   `s3:ListBucket` (`server/.env.example`).
 - Readers load images straight from the bucket (or `S3_PUBLIC_URL`), so the project folder
-  must be publicly readable: a bucket policy allowing public read, with "Block all public
-  access" off. `images:check` reports when the link does not open.
+  must be publicly readable. The guide's bucket policy allows public `s3:GetObject` on
+  `<S3_ROOT_FOLDER>/*` only, with "Block all public access" off; `<root>-originals/` stays
+  private. `images:check` reports when the link does not open.
+- Never rename, move or delete files in the S3 console: stories point at exact keys.
 - Objects are uploaded with a one-year immutable cache header.
 
 ## Security setup (`server/src/app.js`)
