@@ -7,7 +7,7 @@ Changes and corrections the owner asks for after review are change requests: eac
 [Change requests](#change-requests) below, with its own file in this folder when it needs one.
 
 **Last updated:** 2026-12-15
-**Now:** Phase 0 is complete. Waiting for the owner to review it before anything is pushed (D1), and to choose the next work.
+**Now:** Phase 0 is complete and pushed on `develop` (D8). Waiting for the owner to choose the next work.
 
 ## How to read this
 
@@ -56,17 +56,18 @@ Where work goes:
 | D1 | Approve each commit message first, or commit each finished task directly? | Commit each finished, checked task directly during Phase 0. The owner reviews the whole phase before anything is pushed. | `decided` |
 | D2 | Copy the commit and planning standards into the repo, or only link to the owner's folder? | Copy them into `docs/`, so the repo works on any machine. | `decided` |
 | D3 | Put other known work in the plan now? | Only Phase 0 for now. Other work (client feedback gaps, own S3 bucket, folder restructure, Mongoose upgrade) is proposed later as change requests. | `decided` |
-| D4 | What happens to the uncommitted lockfile changes and the QA test script? | Kept out of Phase 0 commits and dealt with separately. | `decided` |
+| D4 | What happens to the uncommitted lockfile changes and the QA test script? | Kept out of Phase 0 commits and dealt with separately. On 2026-12-15 the lockfile changes were discarded (npm 11 on Windows had dropped Linux and WebAssembly entries the Render build needs), and the QA script, its test story and its login lines in `server/.env` were removed. | `decided` |
 | D5 | Should `README.md` point to the new docs? | Yes, one short line. | `decided` |
 | D6 | Which planning standard? | Version 2 (`planning-v2-lean-session-start.md`): a session starts by reading the top of this plan and only open change requests. | `decided` |
 | D7 | Add small `CLAUDE.md` files in subfolders as a second reminder? | No. The routing table in the root `CLAUDE.md` is enough, and fewer files stay current more easily. | `decided` |
+| D8 | Which branch does the work go on? | `develop`, which the owner treats as the working main. `main` stays at `14d99b0` (Merge pull request #2) and gets nothing unless the owner asks. On 2026-12-15 the Phase 0 commits were moved from `main` to `develop`. | `decided` |
+| D9 | Now that Phase 0 is over, approve each commit message first, or commit each finished task directly? | Commit each finished, checked task directly, without asking. Still never push unless asked. | `decided` |
 
 ## Waiting on the owner or others
 
 | Item | Affects |
 |---|---|
-| Owner's review of Phase 0, then whether to push | Phase 0 |
-
+| Owner's choice of the next work, proposed as change requests (D3) | Next phase |
 ## 0. Project documentation and standards — `completed`
 
 Give every new session the knowledge it needs without searching the code: a small `CLAUDE.md`
