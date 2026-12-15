@@ -122,3 +122,5 @@ never prints the MongoDB URI. Ctrl+C closes the server and the database connecti
 |---|---|
 | `npm run create-admin -- …` | Adds an admin or editor (above). |
 | `npm run images:check`, `images:to-s3`, `images:sizes` | S3 check, move images to S3, add missing sizes ([images-and-storage.md](images-and-storage.md#scripts-server)). |
+| `node --env-file=.env scripts/demo/seed-demo.js http://localhost:4000` | With the API running: signs in as `ADMIN_EMAIL`, uploads and publishes the 8 demo stories in `scripts/demo/stories.js` through the real API. Skips titles that exist; `--replace` rebuilds them. |
+| `node scripts/demo/preview-framing.js <outDir>` | Contact sheets of what each demo step shows on a 1920×1080 screen, to check focal points. |
