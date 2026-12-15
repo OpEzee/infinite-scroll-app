@@ -45,7 +45,7 @@ If a required field can be skipped, the star means nothing.
 | No. | Task | Status | Notes |
 |---|---|---|---|
 | CR2.1 | Red required star: one shared mark, used on every required field | `completed` | `RequiredMark` and `Field required` in `Fields.jsx`. Also on the font name (Settings → Fonts), which the upload needs. Checked in the browser: step 1 (cover, title, images) and Settings (name, three passwords) show a red star. The login page uses the same `Field`; not opened, to avoid signing out. |
-| CR2.2 | Cover image required in the publish check (admin and server), with tests | `not-started` | |
+| CR2.2 | Cover image required in the publish check (admin and server), with tests | `completed` | One line in `shared/engine/validate.js` ("Add a cover image.", path `coverImage`), so the builder and the server agree. Engine test and API test (422 listing only `coverImage`) added; `npm test` 36 + 12 pass. All 11 stories had a cover when this was made, so no live story is blocked. |
 | CR2.3 | Step 1 lock: Continue and the step 2 and 3 buttons disabled until title, cover and images are there; "Still needed" line | `not-started` | |
 | CR2.4 | Update / Publish story button: muted with count badge, hover list, pop on change, rocket at zero | `not-started` | |
 | CR2.5 | Browser check on a test copy, docs, commit | `not-started` | |

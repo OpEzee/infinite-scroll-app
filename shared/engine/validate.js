@@ -11,6 +11,7 @@ export function validateForPublish(story) {
   const add = (path, message) => errors.push({ path, message });
 
   if (!story?.title?.trim()) add('title', 'Story title is required.');
+  if (!story?.coverImage?.imageId) add('coverImage', 'Add a cover image.');
   const scenes = story?.scenes || [];
   if (!scenes.length) add('scenes', 'Add at least one scene (story image).');
 

@@ -163,6 +163,10 @@ test('publish validates, snapshots, and the public site only sees published+acti
   const after = await api('PUT', `/api/stories/${storyId}`, { body: { aboutAuthor: 'Writes about *maps*.', bibliography: 'One. *Book*. 2010.\nTwo. 2011.' } });
   assert.equal(after.status, 200, JSON.stringify(after.body));
   assert.equal((await api('PUT', `/api/stories/${storyId}`, { body: { bibliography: 'x'.repeat(20001) } })).status, 400, 'bibliography length is capped');
+  // The cover is required to publish.
+  const noCover = await api('POST', `/api/stories/${storyId}/publish`);
+  assert.equal(noCover.status, 422, JSON.stringify(noCover.body));
+  assert.deepEqual(noCover.body.error.details.map((d) => d.path), ['coverImage'], 'only the cover is missing');
   // Thumbnail crop: kept on the cover, checked, shown in the admin list.
   const crop = { x: 0, y: 0.1, w: 1, h: 0.6 };
   const withCover = await api('PUT', `/api/stories/${storyId}`, { body: { coverImage: { ...imageRef(img), crop } } });

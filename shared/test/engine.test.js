@@ -136,11 +136,14 @@ test('slide-over intro takes exactly one screen of scroll', () => {
 });
 
 test('publish validation', () => {
-  assert.ok(validateForPublish({ title: '', scenes: [] }).length >= 2);
+  assert.ok(validateForPublish({ title: '', scenes: [] }).length >= 3);
   const scene = createScene({ id: 'img', url: 'x', width: 100, height: 50 });
-  assert.deepEqual(validateForPublish({ title: 'Ok', scenes: [scene], intro: { textElements: [] } }), []);
+  const coverImage = { imageId: 'cover', url: 'c', width: 100, height: 50 };
+  assert.deepEqual(validateForPublish({ title: 'Ok', coverImage, scenes: [scene], intro: { textElements: [] } }), []);
+  // The cover is required (CR2): scene 1 no longer stands in for it.
+  assert.deepEqual(validateForPublish({ title: 'Ok', scenes: [scene] }).map((e) => e.path), ['coverImage']);
   scene.animationSteps[1].progress = 0;
-  assert.ok(validateForPublish({ title: 'Ok', scenes: [scene] }).some((e) => e.message.includes('already uses')));
+  assert.ok(validateForPublish({ title: 'Ok', coverImage, scenes: [scene] }).some((e) => e.message.includes('already uses')));
 });
 
 test('scene opening: whole image first, then zooms into step 1', () => {

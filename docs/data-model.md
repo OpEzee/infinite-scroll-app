@@ -203,7 +203,9 @@ fractions of the scroll: duration 0.1, delay 0.
 
 Readers see a story only when its snapshot exists and its status is `active`.
 
-`validateForPublish` requires: a title; at least one scene; every intro text box not empty;
+`validateForPublish` requires: a title; a cover image (CR2; a draft may have none, so the
+admin `thumbnail` can still fall back to scene 1, but a published story always has its own
+cover); at least one scene; every intro text box not empty;
 every scene with an image and its size; every scene with at least one step; every step with
 progress 0 to 1 not shared with another step of the scene, zoom 1 to 3, focal values 0 to 1,
 and no empty text box. The builder shows the same list and blocks Publish while it is not

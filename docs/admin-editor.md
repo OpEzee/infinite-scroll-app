@@ -68,7 +68,8 @@ and at least one image, saves, and moves to step 2. Buttons are disabled while u
 
 ## Step 1: Information (`StepInfo.jsx`)
 
-- **Cover image:** upload one, or pick a scene's image. Without a cover, scene 1 is used
+- **Cover image (required to publish):** upload one, or pick a scene's image. A draft may
+  have none; its admin card then uses scene 1
   (centred; "Add a cover image to crop the thumbnail."). The cover has its own credit field.
   The step 1 cover picture is 4:3, like the public card, and shows the saved crop.
 - **Crop thumbnail** (`ThumbCrop.jsx`): a pop-up (the shared `Modal`) that opens with the

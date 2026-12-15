@@ -25,7 +25,7 @@ extra test packages). Each part can also run alone: `npm --prefix shared test`,
 
 The engine with no browser: camera position, zoom and clamping, scene opening, zoom speed,
 wheel response, copied and edge focal points, scene layout, text timing, stage unit, motion
-blur, publish validation, per-background intro text, overlay, footer and crop, image
+blur, publish validation (including the required cover), per-background intro text, overlay, footer and crop, image
 credits, italics and links, uploaded fonts (name guessing, format sniffing), image size
 choice, and the Cite text. The test names are listed in
 [animation-engine.md](animation-engine.md#tests).
@@ -48,7 +48,7 @@ Runs the real app (`createApp()`) on a random port and calls it over HTTP, with 
 | image upload: resized, re-encoded, stored with thumbnail | 5000×2500 PNG → 3840 full, sizes 960/1920/5120, original kept in `-originals`, 6 files, served as WebP; unknown file 404. |
 | image upload rejects spoofed and disallowed files | Text named `.png` and a GIF → 400. |
 | story create, list, search and status rules | Active without publishing → 409; empty title → 400; author defaults to the creator; default about-the-author and bibliography; image filed into the story folder and the old file removed; stale links fixed on save; upload with `storyId` goes straight to the folder; list search, summaries only, counts. |
-| publish validates, snapshots, and the public site only sees published+active | 422 with details for an empty story; editors cannot publish (403); bibliography limit; the cover's thumbnail crop is kept, checked (400 when out of range) and reaches the admin list and the public list; the public story has the published fields and no `imageIds`; edits do not reach readers until re-published; inactive stories are hidden (404). |
+| publish validates, snapshots, and the public site only sees published+active | 422 with details for an empty story; editors cannot publish (403); bibliography limit; publishing without a cover is 422 with only `coverImage` listed; the cover's thumbnail crop is kept, checked (400 when out of range) and reaches the admin list and the public list; the public story has the published fields and no `imageIds`; edits do not reach readers until re-published; inactive stories are hidden (404). |
 | dashboard stats | Totals and recent stories. |
 | image refcounting across duplicate and delete | Image in use → 409; duplicate gets its own copies (12 files); editors cannot delete (403); deleting removes only unused files, down to 0. |
 | unknown routes and bad ids | 404 unknown route, 400 bad id, 404 unknown story. |
