@@ -7,7 +7,7 @@ Changes and corrections the owner asks for after review are change requests: eac
 [Change requests](#change-requests) below, with its own file in this folder when it needs one.
 
 **Last updated:** 2026-12-15
-**Now:** 0.2.12, writing `docs/testing.md`.
+**Now:** 0.2.13, writing `docs/client-feedback-2026-11-23.md`.
 
 ## How to read this
 
@@ -90,8 +90,8 @@ Every doc is written from the code as it is, not from older notes.
 | 0.2.9 | `docs/development.md`: setup, environment variables, running, ports, local MongoDB | `completed` | Checked against `server/.env.example`, `config/env.js`, `config/db.js`, `index.js`, `web.js`, `middleware/error.js`, `adminService.js` (start-up admin), `scripts/create-admin.js`, `scripts/dev-web.mjs`, every `package.json`, both Vite configs, both front-end `.env.example` files and `.claude/launch.json`. Found that `web.js` serves the builds whenever `dist` exists, not only in production. |
 | 0.2.10 | `docs/deployment.md`: Render, build, Atlas, S3, security headers, embedding | `completed` | Checked against `render.yaml`, `app.js`, `web.js`, `auth.routes.js` (rate limit), `middleware/error.js`, `imageStore.js`, `images-to-s3.js`, `server/.env.example`, the README's deploy section and the Lenis set-up in `StoryPlayer.jsx`. Headers will be checked against a running server in 0.4.1. |
 | 0.2.11 | `docs/conventions.md`: coding style from the code, and which doc to update for which change | `completed` | Style checked across all tracked source files (no TypeScript, no tab indents, no double-quoted imports, file name patterns). Server rules checked against routes, `validate.js`, `errors.js`, `serialize.js`; shared purity by searching `shared/engine` for DOM use; storage keys by search. While checking, found and fixed the upload path in `images-and-storage.md` and added the demo scripts to `development.md`. |
-| 0.2.12 | `docs/testing.md`: automated tests and visual checks | `started` | |
-| 0.2.13 | `docs/client-feedback-2026-11-23.md`: the client's 12 points and their verified status | `not-started` | |
+| 0.2.12 | `docs/testing.md`: automated tests and visual checks | `completed` | Checked against both test files, every `package.json` test script, and a run on 15 Dec 2026: shared 31/31 passed; the server suite could not connect because no MongoDB was running at `127.0.0.1:27017` (no `MongoDB` service on this machine). It passed 12/12 in an earlier session. |
+| 0.2.13 | `docs/client-feedback-2026-11-23.md`: the client's 12 points and their verified status | `started` | |
 | 0.2.14 | `docs/known-issues.md`: technical debt and project history | `not-started` | |
 | 0.3 | Entry points | `not-started` | |
 | 0.3.1 | `CLAUDE.md`: overview, main rules, commands, docs index, routing and doc-update rules | `not-started` | |
