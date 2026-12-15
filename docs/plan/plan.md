@@ -7,7 +7,7 @@ Changes and corrections the owner asks for after review are change requests: eac
 [Change requests](#change-requests) below, with its own file in this folder when it needs one.
 
 **Last updated:** 2026-12-15
-**Now:** 0.2.3, writing `docs/data-model.md`.
+**Now:** 0.2.4, writing `docs/api.md`.
 
 ## How to read this
 
@@ -81,8 +81,8 @@ Every doc is written from the code as it is, not from older notes.
 | 0.2 | Reference docs | `ongoing` | |
 | 0.2.1 | `docs/architecture.md`: apps, request flow, dev vs production, storage, login and roles | `completed` | Old `ARCHITECTURE.md` renamed with `git mv` and its text replaced. Checked against `server/src/index.js`, `app.js`, `web.js`, `middleware/auth.js`, the route files' `requireRole` calls, `storyService.js` (status and publish), `imageStore.js`, `scripts/dev-web.mjs`, both Vite configs, root `package.json`, admin `lib/api.js` and client `api.js`. |
 | 0.2.2 | `docs/folder-structure.md`: every folder and key file | `completed` | Checked against `git ls-files`: every tracked file is listed, except the 20 demo pictures (listed as a folder). Export names checked by searching each file. Found `shared/package.json`, so `architecture.md` was corrected in its own commit. |
-| 0.2.3 | `docs/data-model.md`: collections and fields, draft vs published copy | `started` | |
-| 0.2.4 | `docs/api.md`: every endpoint, who may call it, inputs and outputs | `not-started` | |
+| 0.2.3 | `docs/data-model.md`: collections and fields, draft vs published copy | `completed` | Checked field by field against `models/index.js` and `validation/schemas.js`; defaults against `shared/engine/defaults.js`, `constants.js` and `footer.js`; status and publish rules against `storyService.js`; publish checks against `validate.js`. Found model comments that are out of date (image and font storage), to record in 0.2.14. |
+| 0.2.4 | `docs/api.md`: every endpoint, who may call it, inputs and outputs | `started` | |
 | 0.2.5 | `docs/animation-engine.md`: scroll layout, zoom math, text timing, image sizes, the player | `not-started` | |
 | 0.2.6 | `docs/admin-editor.md`: builder, editing tools, settings, saving and publishing | `not-started` | |
 | 0.2.7 | `docs/public-site.md`: stories list, story page, header, footer, sharing, credits, afterword | `not-started` | |
