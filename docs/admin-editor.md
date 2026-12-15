@@ -1,0 +1,174 @@
+# Admin dashboard and story builder
+
+The staff side of the app (`admin/`): pages, the three-step builder, how editing, saving
+and publishing work, and the Settings page. Read this before changing anything in
+`admin/src/`. Rendering maths is in [animation-engine.md](animation-engine.md); fields in
+[data-model.md](data-model.md).
+
+## Stack and shared pieces
+
+- React 19, React Router, Vite 8, Tailwind 4 (theme in `admin/src/index.css`), lucide icons,
+  immer for story state, dnd-kit for drag-to-reorder, Konva (`react-konva`) for the
+  focal-point canvas, GSAP for the intro playback, axios for the API.
+- Served at `/admin/` (Vite `base` and router `basename`). `@shared` imports `shared/`.
+- Fonts in `admin/src/fonts.js` are bundled so the editor and the public site draw the same
+  text.
+- UI kit: `components/ui/` (`Button`, `Fields`, `Misc`, `Modal`). Use these instead of new
+  one-off controls.
+- Toasts: `useToast()`. Signed-in account: `useAuth()` (`admin`, `isAdmin`, `login`,
+  `logout`, `status`).
+- `useFooterSettings()` and `useCustomFonts()` load the footer and the uploaded fonts once
+  and share them across the app; Settings updates them after each change.
+
+## Routes (`admin/src/App.jsx`)
+
+| Path (under `/admin`) | Page | Notes |
+|---|---|---|
+| `/login` | `LoginPage` | Email, password, "remember me" (ticked by default). Goes back to the page that asked for login. |
+| `/` | `DashboardPage` | Story counts by status, live count, image count, recent stories. |
+| `/stories` | `StoriesPage` | Cards, search, status tabs with counts, sort, 12 per page. Card menu: Edit, Preview, Duplicate, Activate or Deactivate (Activate only once published), Delete (admins only, with confirmation). Filters are kept in the URL. |
+| `/settings` | `SettingsPage` | Footer, fonts, profile, password, builder preferences, API address. |
+| `/stories/new` | `StoryBuilderPage` | New story, step 1 only until it is saved. |
+| `/stories/:id/edit?step=1..3` | `StoryBuilderPage` | The builder. |
+| `/stories/:id/preview` | `StoryPreviewPage` | Full-screen `StoryPlayer` of the working copy. "Back" (or Esc) returns to where it was opened from. Always shows the afterword section, even when empty. |
+
+The builder and preview are loaded on demand (they carry Konva, GSAP and Lenis). Layout
+pages sit in `AppLayout` (sidebar: Dashboard, Stories, Settings, sign out); every page except
+login is wrapped in `ProtectedRoute`.
+
+## Builder page (`features/builder/StoryBuilderPage.jsx`)
+
+Header: back (saves first if needed), title and status, "Live version differs" when
+`hasUnpublishedChanges`, the three step buttons, a save indicator, and:
+
+| Button | What it does |
+|---|---|
+| **Save draft** | Creates the story (first time) or saves it. Needs a title. Published stories keep their live version until Update. |
+| **Preview** | Saves, then opens the preview. Needs a title and at least one image. |
+| **Publish story** / **Update story** | Admins only, after the story exists. If `validateForPublish` finds problems (the count shows on the button), a dialog lists them instead. Otherwise saves, then publishes. |
+
+Steps 2 and 3 open only once the story has been saved. Step 1's **Continue** checks a title
+and at least one image, saves, and moves to step 2. Buttons are disabled while uploads run.
+
+### Editing state (`useStoryEditor.js`)
+
+- The story lives in React state and every change goes through `update(recipe)`: an immer
+  recipe that mutates a draft. Do not edit the story any other way.
+- A version counter marks it dirty; `contentOf(story)` (title, description, author,
+  aboutAuthor, bibliography, category, coverImage, status, intro, scenes) is what gets saved.
+- Saves go through one queue, so a manual save and an autosave never overlap.
+- **Autosave** after `autosaveDelay` seconds (default 3) of no changes, when the story has
+  an id and a title and autosave is on (Settings, per browser).
+- After every save the server's `imageChanges` are applied with `relinkImages`, without
+  marking the story dirty (see [images-and-storage.md](images-and-storage.md)).
+- Leaving the page with unsaved changes shows the browser's warning.
+
+## Step 1: Information (`StepInfo.jsx`)
+
+- **Cover image:** upload one, or pick a scene's image. Without a cover, scene 1 is used.
+  The cover has its own credit field.
+- **Story details:** title (required), description, author (a new story starts with the
+  creator's name; "Use my name"), category, status (Active is disabled until published).
+- **After the story:** "About the author" and "Bibliography" with italic and link buttons.
+  Empty means hidden. New stories start with the default texts from `constants.js`.
+- **Story images** (`ImageUploader.jsx`, `useUploadQueue.js`): drop or pick files; each
+  becomes a scene (`createScene`) in the order chosen, even if uploads finish out of order.
+  Up to 3 upload at a time, each with progress, retry and cancel. Checked first in the
+  browser (JPEG, PNG, WebP, at most 15 MB). Tiles can be dragged to reorder, replaced (the
+  steps are kept, since focal points are fractions) or removed (with confirmation).
+- Images that nothing in the story uses any more are deleted right away
+  (`releaseImage`); the server refuses if a saved story still uses one.
+
+## Step 2: Introduction (`StepIntro.jsx`)
+
+Left: the background choices: **Automatic** (cover, else scene 1), the cover, and every
+scene image. Each background keeps its own text, overlay, footer choice and crop
+(`switchIntroImage`), so switching does not lose work.
+
+Centre: the stage (`StageCanvas`) at the chosen screen shape, with the same Impart header
+and footer the reader sees. Buttons: **Add text** (first a title in Playfair Display 104,
+then subtitles in Inter 34), **Play intro** (runs the text animation like the player),
+**Crop image**.
+
+**Crop mode** shows the whole picture with a box: drag to move, edge handles change one
+side, corners both, wheel to zoom, arrow keys to nudge (Shift for bigger steps). The
+Backdrop tab has sliders for the same box, Desktop and Phone previews, "Fit to screen
+shape" and "Reset crop". Readers see exactly the box, centred; any spare room gets a
+blurred copy of the picture.
+
+Right tabs: **Text** (`TextInspector`, timing in seconds), **Layers** (`LayerList`: order,
+duplicate, delete), **Backdrop** (crop, "When the viewer scrolls": Scene 1 slides over or
+Intro fades away, logo and social icons on or off, overlay colour and opacity).
+
+The (i) credit icon on the stage edits the credit of the picture the intro shows
+(`CanvasCredit`).
+
+## Step 3: Scroll experience (`StepScenes.jsx`)
+
+Left: the scene list: drag to reorder, duplicate, delete (with confirmation). A warning
+icon marks scenes with publish problems.
+
+Centre has two views:
+
+- **Focal point** (`FocalCanvas`, Konva): the whole image; click or drag to set the step's
+  focal point. A dashed frame shows exactly what a 1920-wide screen of the chosen shape
+  will see at this zoom, with the other steps' points and a warning when the point cannot
+  reach its screen position. A small live preview of the step sits in the corner
+  (`MiniPreview`, using `SceneFrame`).
+- **Stage & text** (`StageCanvas` + `SceneFrame`): the scene drawn exactly as the reader
+  sees it at this step, with draggable text boxes.
+
+Below both: the **timeline** (`StepTimeline`): the zoom curve across the scene's scroll,
+step markers to drag to a new scroll position, a playhead to scrub, a play button (plays
+the opening and steps at 1.6 s per screen of scroll), step chips, and **+ Step** (up to
+30). Two steps cannot share a position: `freeProgress` moves a new one by 1% steps.
+
+Right tabs:
+
+- **Step N** (`StepInspector`): move earlier or later, duplicate, delete (not the last);
+  zoom speed for the scene; scroll position; zoom presets (1, 1.5, 2, 2.5, 3) and a custom
+  slider; focal point X and Y, and "Where it sits on screen" (a 3×3 grid of thirds or exact
+  values); camera move: easing, move duration (share of the gap), motion blur; this step's
+  text list.
+- **Text** (`TextInspector`, timing in shares of the scene's scroll): content with italic
+  and link, typography (built-in and uploaded fonts; a missing font is marked), colour and
+  background, shadow, position and size, opacity, animation (type, duration, delay,
+  easing, "Keep until scene ends").
+- **Scene** (`SceneSettings`): name, image credit, zoom speed (with presets and "Use this
+  speed for all scenes"), image fit (Fill screen or Show whole image), scene opening (Whole
+  image first or Start at step 1), overlay, and the transition to the next scene (type and
+  length; none on the last scene).
+
+**Add text** adds a box to the current step and switches to the stage view.
+
+### Stage controls (`StageCanvas.jsx`, `EditorToolbar.jsx`)
+
+- Screen shape: 16:9, 16:10, 21:9, 4:3 (default from Settings). Canvas zoom: Fit, 125%,
+  150%, 200%.
+- Drag a box to move it; it snaps to the centre lines (hold Alt to stop snapping). Drag its
+  handle to change the width.
+- Keyboard on the stage: arrows move the selected box (Shift for bigger steps), Delete or
+  Backspace removes it, Ctrl+D duplicates it, Esc deselects.
+- Text fields: Ctrl+I italic, Ctrl+K link (`ItalicWords.jsx`).
+- `textOps.js` holds the list helpers (patch, duplicate, remove, layer order, next z-index).
+
+## Settings page (`pages/SettingsPage.jsx`)
+
+| Section | Who can change | What it holds |
+|---|---|---|
+| Story intro footer (`FooterSettings.jsx`) | Admins (editors see it read-only) | Brand name and whether it shows, logo (upload with `scope=footer`, or the built-in MAP logo), up to 12 buttons: type, on or off, mode (built-in action, share this story, open my link), URL, order. Live preview. Save or reset to defaults. |
+| Fonts (`FontSettings.jsx`) | Admins | Upload font files (WOFF2, WOFF, TTF, OTF, at most 10 MB each); weight and style are guessed from file names and can be changed. Each family shows how many stories use it. Deleting warns that those stories fall back to Inter. |
+| Profile | Everyone | Name. Email and role are read-only. |
+| Password | Everyone | Current, new (at least 8), confirm. |
+| Story Builder | Everyone, per browser | Autosave on or off, autosave delay (1 to 15 s), default screen shape. Stored in `localStorage` `sf_prefs`. |
+| Connection | | The API address in use. |
+
+## Changing the admin
+
+- New story fields: add them to the zod schema, `contentOf` keys in `useStoryEditor.js`,
+  the factory in `shared/engine/defaults.js`, and the player if readers see them. Update
+  [data-model.md](data-model.md).
+- Anything the reader sees must render through `shared/react` so the preview and the
+  public site stay the same.
+- Check changes in the browser at `http://localhost:5173/admin/` with a real story,
+  including the preview.
