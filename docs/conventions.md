@@ -96,21 +96,5 @@ after a change. Read this before writing or reviewing code. Commit messages foll
 
 ## Which doc to update
 
-Update the doc in the same commit as the code change.
-
-| You changed | Update |
-|---|---|
-| A folder or file added, moved, removed or renamed | [folder-structure.md](folder-structure.md) |
-| A model, field, limit, default, or story content shape | [data-model.md](data-model.md) |
-| An endpoint, its input, output, role or error | [api.md](api.md) |
-| Camera, layout, text timing, easing, image size choice, or the player | [animation-engine.md](animation-engine.md) |
-| Admin pages, builder tools, saving, publishing, Settings | [admin-editor.md](admin-editor.md) |
-| Stories list, story page, cover header or footer, sharing, credits, afterword | [public-site.md](public-site.md) |
-| Uploads, sizes, storage, folders, clean-up, image scripts | [images-and-storage.md](images-and-storage.md) |
-| Setup, scripts, ports, environment variables | [development.md](development.md) |
-| Hosting, `render.yaml`, headers, CORS, embedding | [deployment.md](deployment.md) |
-| Tests | [testing.md](testing.md) |
-| How the parts fit together | [architecture.md](architecture.md) |
-| A known problem found or fixed | [known-issues.md](known-issues.md) |
-| A client feedback point done | [client-feedback-2026-11-23.md](client-feedback-2026-11-23.md) |
-| A new doc | The index in `CLAUDE.md` |
+Update the doc in the same commit as the code change. The table of which doc covers which
+folder is "Before and after changing code" in `CLAUDE.md`.
