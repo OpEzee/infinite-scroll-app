@@ -1,6 +1,6 @@
 // One development web server for both front-ends, on a single port:
-//   /admin/...   admin dashboard   (Vite, admin/)
-//   /client/...  public client site (Vite, client/)
+//   /admin/...   admin dashboard   (Vite, web/vite.admin.config.js)
+//   /client/...  public client site (Vite, web/vite.client.config.js)
 //   /api, /uploads → the API server (default http://localhost:4000)
 // Each app keeps its own Vite config; both run in middleware mode inside this server,
 // sharing the port for pages and for hot reload.
@@ -14,9 +14,11 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PORT = Number(process.env.WEB_PORT || 5173);
 const API = new URL(process.env.API_PROXY_TARGET || 'http://localhost:4000');
 
-/** Load the Vite that belongs to an app folder (admin/ and client/ each have their own). */
-async function viteFor(dir) {
-  const req = createRequire(path.join(ROOT, dir, 'package.json'));
+const WEB = path.join(ROOT, 'web');
+
+/** Load the Vite installed in web/ (one install for both apps). */
+async function loadVite() {
+  const req = createRequire(path.join(WEB, 'package.json'));
   return import(pathToFileURL(req.resolve('vite')).href);
 }
 
@@ -45,16 +47,15 @@ function proxyToApi(req, res) {
 
 const server = http.createServer();
 
-const start = async (dir) => {
-  const { createServer } = await viteFor(dir);
-  return createServer({
-    root: path.join(ROOT, dir),
-    configFile: path.join(ROOT, dir, 'vite.config.js'),
-    appType: 'spa',
-    // Hot reload shares this port too (each app on its own base path).
-    server: { middlewareMode: true, ws: { server } },
-  });
-};
+const { createServer } = await loadVite();
+
+/** Start one app in middleware mode; its root and base come from its config file. */
+const start = (app) => createServer({
+  configFile: path.join(WEB, `vite.${app}.config.js`),
+  appType: 'spa',
+  // Hot reload shares this port too (each app on its own base path).
+  server: { middlewareMode: true, ws: { server } },
+});
 
 const [admin, client] = await Promise.all([start('admin'), start('client')]);
 

@@ -1,11 +1,11 @@
 # Public site
 
-What readers see (`client/` and the reader-facing parts of `shared/react/`): the stories
+What readers see (`web/src/client/` and the reader-facing parts of `web/src/shared/ui/`): the stories
 list, the story page, the cover header and footer, sharing, image credits and the
 afterword. Read this before changing anything readers see. The scroll animation itself is
 in [animation-engine.md](animation-engine.md).
 
-## Pages (`client/src/`)
+## Pages (`web/src/client/`)
 
 Served at `/client/`; `/` on the production server redirects to `/client/stories`.
 
@@ -15,19 +15,19 @@ Served at `/client/`; `/` on the production server redirects to `/client/stories
 | `/client/stories/:id` | `pages/StoryPage.jsx` | One story in `StoryPlayer`. |
 | anything else | | Redirects to `/client/stories`. |
 
-`client/src/main.jsx` starts loading the uploaded fonts (`initCustomFonts`) before the first
-page draws. `client/src/api.js` is the only API client: the four public endpoints, a 15 s
+`web/src/client/main.jsx` starts loading the uploaded fonts (`initCustomFonts`) before the first
+page draws. `web/src/client/api.js` is the only API client: the four public endpoints, a 15 s
 timeout, and small in-memory caches for the list, each story and the footer.
 
 ### Stories list
 
-- Sticky header: the logo (uploaded in admin Settings, else `client/public/brand-logo.png`)
+- Sticky header: the logo (uploaded in admin Settings, else `web/src/client/public/brand-logo.png`)
   and Impart search and menu icons that open imp-art.org in a new tab.
 - Category buttons ("All stories" plus each category in use), filtered in the browser.
   There is no search box, although the API supports `search`.
 - Cards: cover thumbnail, category, title, description (two lines), "N scenes", "Explore".
   The card is always 4:3 and shows the cover's thumbnail crop (`coverImage.crop`, chosen in
-  builder step 1), else the centre of the image (`CoverImage` in `shared/react`). When the crop
+  builder step 1), else the centre of the image (`CoverImage` in `web/src/shared/ui`). When the crop
   is narrower than 80% of the image the full file is loaded instead of the 640 px thumbnail, so
   it stays sharp. The hover zoom grows from the card's centre.
   Hovering or focusing a card prefetches the story and its first images.
@@ -52,13 +52,13 @@ timeout, and small in-memory caches for the list, each story and the footer.
 
 Drawn by `StoryPlayer` with `IntroBackdrop`, the intro text, `IntroHeader` and `IntroFooter`.
 
-### Header (`shared/react/IntroHeader.jsx`)
+### Header (`web/src/shared/ui/IntroHeader.jsx`)
 
 Logo on the left (the uploaded Settings logo, else the Impart logo) linking to
 imp-art.org; search (`https://imp-art.org/?s=`) and menu icons on the right. The addresses
 are in `IMPART_HEADER`. The header fades out as soon as scrolling starts.
 
-### Footer (`shared/react/IntroFooter.jsx`)
+### Footer (`web/src/shared/ui/IntroFooter.jsx`)
 
 Shown when `introShowsFooter(story)` is true: by default only when the intro uses the cover
 (or Automatic); each background can turn it on or off in the builder.
@@ -80,7 +80,7 @@ without settings `DEFAULT_FOOTER` is used.
 `DEFAULT_SHARE_URL` (`https://map-india.org/`) is used when no share URL is given (the admin
 preview without `VITE_SHARE_URL`). `resolveShareUrl(template, id)` fills in `{id}`.
 
-## Image credits (`shared/react/ImageCredit.jsx`)
+## Image credits (`web/src/shared/ui/ImageCredit.jsx`)
 
 A small (i) icon at the bottom right of a picture. Hover or keyboard focus shows the credit;
 a tap toggles it on touch screens. No credit, no icon. Credits support `*italic*` and links.
@@ -96,7 +96,7 @@ Which credit shows (`shared/rules/defaults.js`):
 
 - The end card ("The end", the title, **Replay story**, **Back to stories**, and "About the
   author · Bibliography" when there is an afterword) fades in at the end of the scroll.
-- `StoryAfterword` (`shared/react/StoryAfterword.jsx`) is a normal page section below the
+- `StoryAfterword` (`web/src/shared/ui/StoryAfterword.jsx`) is a normal page section below the
   story. "About the author" (a blank line starts a paragraph) and "Bibliography" (one source
   per line) open and close with + and −, one at a time. Empty sections are hidden; if both
   are empty, the whole section is. Text supports italics and links.
@@ -105,13 +105,13 @@ Which credit shows (`shared/rules/defaults.js`):
 
 ## Look and feel
 
-- Dark theme. Player styles are in `shared/react/player.css` (classes start with `sp-`);
-  the site's Tailwind theme is `client/src/index.css`.
-- Fonts are bundled (`client/src/fonts.js`, the same list as the admin); uploaded fonts come
+- Dark theme. Player styles are in `web/src/shared/ui/player.css` (classes start with `sp-`);
+  the site's Tailwind theme is `web/src/client/index.css`.
+- Fonts are bundled (`web/src/client/fonts.js`, the same list as the admin); uploaded fonts come
   from `/api/public/fonts` and only download when a story uses them.
 - Brand texts in code: `BRAND_NAME` / `DEFAULT_BRAND_NAME` "Museum of Art & Photography"
-  (`shared/rules/footer.js`), `IMPART_HEADER` (`shared/react/IntroHeader.jsx`), and the
-  title and description in `client/index.html`.
+  (`shared/rules/footer.js`), `IMPART_HEADER` (`web/src/shared/ui/IntroHeader.jsx`), and the
+  title and description in `web/src/client/index.html`.
 
 ## Embedding
 

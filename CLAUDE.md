@@ -8,9 +8,8 @@ public site.
 | Part | What it is |
 |---|---|
 | `server/` | Express 5 API on MongoDB (Mongoose). Images in S3 or GridFS. In production it also serves both built front-ends. |
-| `admin/` | React dashboard and three-step story builder, at `/admin/`. |
-| `client/` | Public site: story list and story player, at `/client/`. |
-| `shared/` | `rules/`: limits, defaults, publish checks, footer and font rules, used by all three. `engine/`: animation maths, used by admin and client. `react/`: the story player used by admin preview and client. |
+| `web/` | All React code, one package, two builds. `src/admin/`: dashboard and three-step story builder, at `/admin/`. `src/client/`: public site (story list and story player), at `/client/`. `src/shared/ui/`: the story player and parts used by admin preview and client. `src/shared/engine/`: animation maths. |
+| `shared/rules/` | Limits, defaults, publish checks, footer and font rules, used by the server and `web/`. |
 
 This file is always loaded; the details live in `docs/`. Read a doc only when the task needs
 it, using the tables below. Do not search the whole codebase for something a doc answers.
@@ -58,9 +57,9 @@ Follow `docs/commit.md`. In short:
 
 | Command (repo root) | Does |
 |---|---|
-| `npm run install:all` | Installs server, admin and client (each has its own `node_modules`). |
+| `npm run install:all` | Installs server and web (each has its own `node_modules`). |
 | `npm run dev` | API on 4000 + admin and client on `http://localhost:5173/admin/` and `/client/stories`. |
-| `npm test` | Engine tests, then API tests (the API tests need a running MongoDB). |
+| `npm test` | Rules and engine tests, then API tests (the API tests need a running MongoDB). |
 | `npm run build` then `npm start` | Production build and one-port server. |
 | `npm --prefix server run create-admin -- --email … --password … [--role editor]` | Adds an account. |
 
@@ -101,15 +100,15 @@ describes it, so the docs stay true.
 | `server/src/app.js`, `web.js`, `render.yaml` | deployment.md | deployment.md |
 | `server/src/config/`, `.env.example`, `package.json` scripts, `scripts/dev-web.mjs`, Vite configs | development.md | development.md |
 | `shared/rules/` | data-model.md, conventions.md | data-model.md |
-| `shared/engine/` | animation-engine.md | animation-engine.md |
-| `shared/react/` | animation-engine.md, public-site.md | animation-engine.md or public-site.md |
-| `admin/src/` | admin-editor.md, conventions.md | admin-editor.md |
-| `client/src/` | public-site.md | public-site.md |
+| `web/src/shared/engine/` | animation-engine.md | animation-engine.md |
+| `web/src/shared/ui/` | animation-engine.md, public-site.md | animation-engine.md or public-site.md |
+| `web/src/admin/` | admin-editor.md, conventions.md | admin-editor.md |
+| `web/src/client/` | public-site.md | public-site.md |
 | Tests | testing.md | testing.md |
 | Files added, moved, removed or renamed | folder-structure.md | folder-structure.md |
 | A known problem found or fixed | known-issues.md | known-issues.md |
 | A client feedback point | client-feedback-2026-11-23.md | client-feedback-2026-11-23.md |
 | A new doc | | The docs index above |
 
-Anything a reader sees renders through `shared/react/`, so a change there changes both the
+Anything a reader sees renders through `web/src/shared/ui/`, so a change there changes both the
 admin preview and the public site: check both in the browser.

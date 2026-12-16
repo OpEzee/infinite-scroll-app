@@ -9,9 +9,9 @@ Read this before adding or changing tests, or when checking a change is safe.
 npm test
 ```
 
-Runs, from the root: `shared` tests, then `server` tests (Node's built-in `node:test`, no
-extra test packages). Each part can also run alone: `npm --prefix shared test`,
-`npm --prefix server test`.
+Runs, from the root: the rules tests in `shared/`, then the engine tests in `web/`, then the
+`server` tests (Node's built-in `node:test`, no extra test packages). Each part can also run
+alone: `npm --prefix shared test`, `npm --prefix web test`, `npm --prefix server test`.
 
 - **The server tests need a running MongoDB** at `127.0.0.1:27017`, or
   `MONGODB_TEST_URI` (without a database name). If none is running, the server suite fails
@@ -21,9 +21,9 @@ extra test packages). Each part can also run alone: `npm --prefix shared test`,
 - They force GridFS (`IMAGE_STORAGE=gridfs`) and use the folder `test-app`, so no S3
   bucket is ever touched. They set their own `JWT_SECRET`; `server/.env` is not read.
 
-## Shared tests (`shared/test/`, 36 tests)
+## Engine and rules tests (36 tests)
 
-`shared/test/engine.test.js` (18 tests), the animation engine with no browser: camera
+`web/test/engine.test.js` (18 tests), the animation engine with no browser: camera
 position, zoom and clamping, scene opening, zoom speed, wheel response, copied and edge focal
 points, scene layout, text timing, motion blur and image size choice. The test names are
 listed in [animation-engine.md](animation-engine.md#tests).
@@ -33,7 +33,7 @@ validation (including the required cover), per-background intro text, overlay, f
 crop, image credits, italics and links, uploaded fonts (name guessing, format sniffing), and
 the Cite text.
 
-`shared/test/coverCrop.test.js` (5 tests) covers the thumbnail crop: no crop = the centred
+`web/test/coverCrop.test.js` (5 tests) covers the thumbnail crop: no crop = the centred
 4:3 box; a saved box is snapped to 4:3 and kept inside the image; move, corner resize and zoom
 keep the shape; card placement and other card shapes centring on the box; full file for small
 boxes and rounding on save.
@@ -73,13 +73,14 @@ Check these by hand after a change in their area:
   bucket.
 - The image scripts (`images:to-s3`, `images:sizes`): run with `--dry-run` first.
 - The production build: `npm run build`, then `npm start`, then open `/admin/` and
-  `/client/stories`.
+  `/client/stories` (works again once CR3.3 points `server/src/web.js` at `web/dist`).
 
 ## Adding tests
 
-- Engine maths: add a `test(...)` in `shared/test/engine.test.js`; rules (limits,
-  defaults, publish checks, footer, fonts, rich text) in `shared/test/rules.test.js`; or a
-  new `shared/test/<area>.test.js` (every `*.test.js` there runs).
+- Engine maths: add a `test(...)` in `web/test/engine.test.js`, or a new
+  `web/test/<area>.test.js`; rules (limits, defaults, publish checks, footer, fonts, rich
+  text) in `shared/test/rules.test.js`, or a new `shared/test/<area>.test.js`. Every
+  `*.test.js` in those two folders runs.
 - API behaviour: add a `test(...)` to `server/test/api.test.js`, using the `api()` and
   `upload()` helpers there. Keep the order in mind: later tests rely on earlier ones.
 - There are no front-end component tests and no browser tests set up.

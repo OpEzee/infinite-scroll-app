@@ -5,9 +5,12 @@ Three apps that share one animation engine:
 | Folder | What it is | Dev URL |
 |---|---|---|
 | `server/` | Express REST API on MongoDB (Mongoose models, image files in GridFS), JWT + bcrypt auth | http://localhost:4000/api |
-| `admin/` | React dashboard and Story Builder (Vite, Tailwind, Konva, GSAP) | http://localhost:5173/admin/ |
-| `client/` | Public website: active stories as cards → scroll story experience | http://localhost:5173/client/stories |
-| `shared/` | Animation engine (pure math) + `StoryPlayer`, used by the admin preview **and** the client site | — |
+| `web/src/admin/` | React dashboard and Story Builder (Vite, Tailwind, Konva, GSAP) | http://localhost:5173/admin/ |
+| `web/src/client/` | Public website: active stories as cards → scroll story experience | http://localhost:5173/client/stories |
+| `web/src/shared/` | Animation engine (pure math) + `StoryPlayer`, used by the admin preview **and** the client site | — |
+| `shared/rules/` | Limits, defaults and publish checks, used by the server and both front-ends | — |
+
+The admin and the client are one package, `web/`, with one Vite config each.
 
 Full documentation is in [docs/](docs/), starting from the index in [CLAUDE.md](CLAUDE.md).
 
@@ -39,10 +42,10 @@ npm run dev
 ## 3. Admin dashboard
 
 ```bash
-cd admin
+cd web
 npm install
-cp .env.example .env        # VITE_API_URL, default http://localhost:4000/api
-npm run dev                 # production: npm run build → static files in admin/dist
+cp src/admin/.env.example src/admin/.env   # VITE_API_URL, default http://localhost:4000/api
+npm run dev:admin           # production: npm run build:admin → static files in web/dist/admin
 ```
 Add the dashboard's URL to `CORS_ORIGINS` in `server/.env` when you deploy it.
 
@@ -58,10 +61,10 @@ plus `/api/public/settings` (footer) and `/api/public/fonts`.
 ```bash
 npm run dev                 # from the repo root: API + one web server (admin + client on port 5173)
 npm run dev:web             # just the web server (needs the API running)
-npm run build:client        # production: static files in client/dist
+npm run build:client        # production: static files in web/dist/client
 ```
 In development `/api` and `/uploads` are forwarded to the API, so phones on your network can open
-`http://<this-PC-IP>:5173/client/stories`. In production, serve `admin/dist` at `/admin/` and `client/dist` at `/client/`, each with a fallback to its `index.html`, and either
+`http://<this-PC-IP>:5173/client/stories`. In production, serve `web/dist/admin` at `/admin/` and `web/dist/client` at `/client/`, each with a fallback to its `index.html`, and either
 proxy `/api` + `/uploads` to the server or set `VITE_API_URL` (and add the site to `CORS_ORIGINS`).
 `VITE_SHARE_URL` sets the share link (default: the story's own page on this site).
 

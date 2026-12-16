@@ -6,8 +6,8 @@ change requests linked from it, and every item's status is kept true as work hap
 Changes and corrections the owner asks for after review are change requests: each is listed in
 [Change requests](#change-requests) below, with its own file in this folder when it needs one.
 
-**Last updated:** 2026-12-15
-**Now:** CR3 (folder restructure) is ongoing: CR3.1 (shared rules) is done; CR3.2 (create `web/`) goes to the ui session (D16). CR1 and CR2 are done.
+**Last updated:** 2026-12-16
+**Now:** CR3 (folder restructure) is ongoing: CR3.1 (shared rules) and CR3.2 (create `web/`) are done; CR3.3 (server serving and deploy) goes to the server session (D16). CR1 and CR2 are done.
 
 ## How to read this
 

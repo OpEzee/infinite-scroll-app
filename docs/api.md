@@ -35,7 +35,7 @@ Every error is `{ "error": { "message": "…", "details": [ { "path": "…", "me
 | 429 | Too many login attempts. |
 | 500 | Anything else. In production the message is hidden unless it is an `ApiError`. |
 
-The admin app (`admin/src/lib/api.js`) shows `error.message`, maps `details` onto form fields,
+The admin app (`web/src/admin/lib/api.js`) shows `error.message`, maps `details` onto form fields,
 and on any 401 (except from login) clears the token and fires `auth:expired`.
 
 ## Health and files
@@ -132,7 +132,7 @@ absolute with `PUBLIC_URL`, or the protocol and host the request came in on.
 | GET | `/settings` | | `{ footer }` |
 | GET | `/fonts` | | `{ fonts }` (no `usedBy`) |
 
-The public site (`client/src/api.js`) calls these with a 15 s timeout. The admin login page
+The public site (`web/src/client/api.js`) calls these with a 15 s timeout. The admin login page
 also reads `/public/settings` for the logo.
 
 ## Adding an endpoint
@@ -141,5 +141,5 @@ also reads `/public/settings` for the logo.
 2. Add the logic to a service in `server/src/services/`.
 3. Add the route in the right file in `server/src/routes/` with `requireAuth`,
    `requireRole(...)` and `validate(...)`. A new router is mounted in `server/src/app.js`.
-4. Add the call to `admin/src/lib/api.js` or `client/src/api.js`.
+4. Add the call to `web/src/admin/lib/api.js` or `web/src/client/api.js`.
 5. Add a test in `server/test/api.test.js` and update this file.

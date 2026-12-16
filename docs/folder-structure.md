@@ -60,12 +60,12 @@ Express API. ES modules (`"type": "module"`). Entry `src/index.js`.
 
 ## shared/
 
-Code used by more than one part. No dependencies of its own; `package.json` only sets ES
-modules and the test script.
+The rules shared by the server and the web apps. No dependencies of its own; `package.json`
+only sets ES modules and the test script.
 
-### shared/rules/ (plain JavaScript, used by server, admin and client)
+### shared/rules/ (plain JavaScript, used by server and web)
 
-The only part of `shared/` the server imports. These files import only each other.
+The only shared code the server imports. These files import only each other.
 
 | File | What it holds |
 |---|---|
@@ -77,10 +77,35 @@ The only part of `shared/` the server imports. These files import only each othe
 | `footer.js` | Intro footer: defaults, button types, `normalizeFooter`, `footerIssues`, brand name, citation text. |
 | `fonts.js` | Font rules: built-in names, file types and size limit, weight names, `fontFamilyOptions`. |
 
-### shared/engine/ (plain JavaScript, the animation maths, used by admin and client)
+Also `shared/test/rules.test.js` (rules tests).
 
-Imports the rules by relative path (`'../rules/constants.js'`). The server's demo script
-`preview-framing.js` also uses `camera.js`.
+## web/
+
+Both front-ends in one package: the admin dashboard, the public site and the code they
+share. One `package.json`, one `node_modules`. Each app has its own Vite config, and its Vite
+root is its own folder, so its `index.html`, `public/` and optional `.env` sit there.
+
+React code imports with three aliases: `@ui` (`web/src/shared/ui`), `@engine`
+(`web/src/shared/engine`) and `@rules` (the root `shared/rules`). Files inside
+`src/shared/` use relative imports only.
+
+| Path | What it is |
+|---|---|
+| `package.json` | Scripts: `dev:admin`, `dev:client`, `build:admin`, `build:client`, `build` (both), `preview:admin`, `preview:client`, `test` (engine tests). |
+| `package-lock.json` | One lockfile for both apps. Its internal name still says `story-platform-admin` ([known-issues.md](known-issues.md)). |
+| `vite.admin.config.js` | Admin: root `src/admin`, base `/admin/`, builds to `dist/admin`, port 5173 (preview 4173), aliases, dev proxy (`/api`, `/uploads`, `/client` to 5175), old-link redirects. |
+| `vite.client.config.js` | Client: root `src/client`, base `/client/`, builds to `dist/client`, port 5175 (preview 4175), aliases, proxy for `/api` and `/uploads`. |
+
+Each config keeps its own pre-bundled packages in `node_modules/.vite/admin` or
+`node_modules/.vite/client`, because both apps run at once in `scripts/dev-web.mjs`.
+| `test/engine.test.js` | Animation engine tests. |
+| `test/coverCrop.test.js` | Thumbnail crop tests. |
+
+### web/src/shared/engine/ (plain JavaScript, the animation maths, used by admin and client)
+
+No React and no DOM: Node also runs it (the tests and the server's demo script
+`preview-framing.js`, which uses `camera.js`). Imports the rules by relative path
+(`'../../../../shared/rules/constants.js'`).
 
 | File | What it holds |
 |---|---|
@@ -92,7 +117,7 @@ Imports the rules by relative path (`'../rules/constants.js'`). The server's dem
 | `imageSizes.js` | Picks which image size to load for a screen (`introImageUrl`, `sceneImageUrl`). |
 | `coverCrop.js` | Thumbnail crop of the cover on story cards: the 4:3 box (`coverCropBox`), move / resize / zoom, card placement (`coverCropStyle`) and which file to load (`coverImageSrc`). |
 
-### shared/react/ (React, used by admin and client only)
+### web/src/shared/ui/ (React, used by admin and client)
 
 | File | What it is |
 |---|---|
@@ -109,37 +134,32 @@ Imports the rules by relative path (`'../rules/constants.js'`). The server's dem
 | `customFonts.js` | Registers uploaded fonts with the browser and waits for the ones a story uses. |
 | `lens.js` | Motion blur on the image layer and the blurred backdrop style. |
 | `player.css` | Styles for the player. |
-| `assets/` | `brand-logo.png` (MAP) and `impart-logo.png`. |
+| `assets/` | `brand-logo.png` (MAP), `impart-logo.png`, and `logo.svg` (not imported; same file as `src/admin/public/logo.svg`). |
 
-Also `shared/logo.svg`, `shared/test/engine.test.js` (animation engine tests),
-`shared/test/rules.test.js` (rules tests) and `shared/test/coverCrop.test.js` (thumbnail crop
-tests).
+### web/src/admin/
 
-## admin/
-
-React 19 dashboard, served at `/admin/`. Alias `@shared` points to `../shared`.
+React 19 dashboard, served at `/admin/`.
 
 | Path | What it is |
 |---|---|
-| `vite.config.js` | Base `/admin/`, `@shared` alias, `dedupe`, dev proxy, old-link redirects. |
 | `.env.example` | `VITE_API_URL`, `VITE_SHARE_URL` (both optional). |
 | `index.html`, `public/` | Page shell, icons and logos. |
-| `src/main.jsx` | Router with base `/admin`, `ToastProvider`, `AuthProvider`. |
-| `src/App.jsx` | Routes; the builder and preview load on demand. |
-| `src/index.css` | Tailwind 4 theme and shared classes. |
-| `src/fonts.js` | Bundled fonts (Inter, Playfair Display, Montserrat, Lora, Oswald, Space Grotesk, Cormorant Garamond, Bebas Neue, Lato). |
-| `src/lib/api.js` | axios client, token store, `authApi`, `storiesApi`, `uploadsApi`, `settingsApi`, `fontsApi`, error helpers. |
-| `src/lib/utils.js` | `cx`, date and size formatting, editor preferences (`sf_prefs`). |
-| `src/context/AuthContext.jsx` | Signed-in account, login, logout, session expiry. |
-| `src/context/ToastContext.jsx` | Toast messages. |
-| `src/hooks/` | `useElementSize`, `useCustomFonts` (uploaded font list, shared), `useFooterSettings` (footer settings, shared). |
-| `src/components/layout/` | `AppLayout` (sidebar, `ProtectedRoute`, `Brand`), `ErrorBoundary`. |
-| `src/components/ui/` | `Button`; `Fields` (`Field`, `RequiredMark`, `Input`, `Textarea`, `Select`, `NumberInput`, `RangeField`, `Toggle`, `Segmented`, `ColorField`); `Misc` (`StatusBadge`, `Spinner`, `EmptyState`, `ErrorState`, `PageHeader`, `Skeleton`); `Modal`, `ConfirmDialog`. |
-| `src/pages/` | `LoginPage`, `DashboardPage`, `StoriesPage`, `SettingsPage`, `StoryPreviewPage`. |
-| `src/features/builder/` | The story builder (below). |
-| `src/features/settings/` | `FooterSettings`, `FontSettings`. |
+| `main.jsx` | Router with base `/admin`, `ToastProvider`, `AuthProvider`. |
+| `App.jsx` | Routes; the builder and preview load on demand. |
+| `index.css` | Tailwind 4 theme and shared classes. |
+| `fonts.js` | Bundled fonts (Inter, Playfair Display, Montserrat, Lora, Oswald, Space Grotesk, Cormorant Garamond, Bebas Neue, Lato). |
+| `lib/api.js` | axios client, token store, `authApi`, `storiesApi`, `uploadsApi`, `settingsApi`, `fontsApi`, error helpers. |
+| `lib/utils.js` | `cx`, date and size formatting, editor preferences (`sf_prefs`). |
+| `context/AuthContext.jsx` | Signed-in account, login, logout, session expiry. |
+| `context/ToastContext.jsx` | Toast messages. |
+| `hooks/` | `useElementSize`, `useCustomFonts` (uploaded font list, shared), `useFooterSettings` (footer settings, shared). |
+| `components/layout/` | `AppLayout` (sidebar, `ProtectedRoute`, `Brand`), `ErrorBoundary`. |
+| `components/ui/` | `Button`; `Fields` (`Field`, `RequiredMark`, `Input`, `Textarea`, `Select`, `NumberInput`, `RangeField`, `Toggle`, `Segmented`, `ColorField`); `Misc` (`StatusBadge`, `Spinner`, `EmptyState`, `ErrorState`, `PageHeader`, `Skeleton`); `Modal`, `ConfirmDialog`. |
+| `pages/` | `LoginPage`, `DashboardPage`, `StoriesPage`, `SettingsPage`, `StoryPreviewPage`. |
+| `features/builder/` | The story builder (below). |
+| `features/settings/` | `FooterSettings`, `FontSettings`. |
 
-### admin/src/features/builder/
+### web/src/admin/features/builder/
 
 | File | What it is |
 |---|---|
@@ -163,18 +183,17 @@ React 19 dashboard, served at `/admin/`. Alias `@shared` points to `../shared`.
 | `ItalicWords.jsx` | Italic and link formatting for text fields (`FormatBar`, `ItalicTextarea`, Ctrl+I, Ctrl+K). |
 | `textOps.js` | Helpers to change a list of text boxes (patch, duplicate, remove, layer). |
 
-## client/
+### web/src/client/
 
-Public website, served at `/client/`. Alias `@shared` points to `../shared`.
+Public website, served at `/client/`.
 
 | Path | What it is |
 |---|---|
-| `vite.config.js` | Base `/client/`, port 5175, `@shared` alias, `dedupe`, proxy for `/api` and `/uploads`. |
 | `.env.example` | `VITE_API_URL`, `VITE_SHARE_URL` (both optional). |
 | `index.html`, `public/` | Page shell (MAP title), icons, `brand-logo.png`. |
-| `src/main.jsx` | Router: `/stories`, `/stories/:id`, others go to `/stories`. Starts loading uploaded fonts. |
-| `src/api.js` | `fetch` client for the four public endpoints, with a 15 s timeout and small caches; `prefetch` on card hover. |
-| `src/fonts.js` | Bundled fonts (same list as admin). |
-| `src/index.css` | Tailwind theme for the site. |
-| `src/pages/StoriesPage.jsx` | Stories list: header, category filter, cards. |
-| `src/pages/StoryPage.jsx` | One story in `StoryPlayer`, with back and full-screen buttons that fade when idle. |
+| `main.jsx` | Router: `/stories`, `/stories/:id`, others go to `/stories`. Starts loading uploaded fonts. |
+| `api.js` | `fetch` client for the four public endpoints, with a 15 s timeout and small caches; `prefetch` on card hover. |
+| `fonts.js` | Bundled fonts (same list as admin). |
+| `index.css` | Tailwind theme for the site. |
+| `pages/StoriesPage.jsx` | Stories list: header, category filter, cards. |
+| `pages/StoryPage.jsx` | One story in `StoryPlayer`, with back and full-screen buttons that fade when idle. |

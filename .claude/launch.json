@@ -42,9 +42,9 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": [
         "--prefix",
-        "admin",
+        "web",
         "run",
-        "dev"
+        "dev:admin"
       ],
       "port": 5173
     },
@@ -53,9 +53,9 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": [
         "--prefix",
-        "client",
+        "web",
         "run",
-        "dev"
+        "dev:client"
       ],
       "port": 5175
     }

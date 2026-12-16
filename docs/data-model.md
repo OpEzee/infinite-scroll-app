@@ -133,7 +133,7 @@ design units of a 1920 × 1080 reference stage, scaled by `stageUnit()`.
 `{ imageId, url, thumbUrl, width, height, credit, crop }`. `credit` is the cover's image credit
 (at most 1000). `crop` is the thumbnail crop for story cards: `{ x, y, w, h }`, fractions of
 the image (top-left corner and size), always the cards' 4:3 shape (`coverCropBox` in
-`shared/engine/coverCrop.js`). Missing = the centre of the image. A new cover has none. It is
+`web/src/shared/engine/coverCrop.js`). Missing = the centre of the image. A new cover has none. It is
 copied into `thumbnail` and the published `coverImage`, so every card gets it.
 
 ### Intro

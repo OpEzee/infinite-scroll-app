@@ -98,7 +98,7 @@ export const sceneSchema = z.object({
 });
 
 // Thumbnail crop of the cover: a 4:3 box in fractions of the image (x, y = top-left, w, h =
-// size) chosen for the story cards; see coverCropBox() in shared/engine/coverCrop.js.
+// size) chosen for the story cards; see coverCropBox() in web/src/shared/engine/coverCrop.js.
 const coverCropSchema = z.object({
   x: z.number().min(0).max(1),
   y: z.number().min(0).max(1),

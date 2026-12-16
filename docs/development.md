@@ -15,8 +15,8 @@ running, or changing scripts, ports, environment variables or the dev server. Ho
 ## First-time setup
 
 1. `npm install` in the root (installs `concurrently`), then `npm run install:all`
-   (server, admin and client each have their own `node_modules`). `shared/` has no
-   dependencies; the admin and client resolve its imports from their own `node_modules`.
+   (`server/` and `web/` each have their own `node_modules`; `web/` holds both front-ends).
+   The root `shared/` has no dependencies.
 2. Copy `server/.env.example` to `server/.env` and fill it in (table below). At least
    `JWT_SECRET` (32+ characters) and `MONGODB_URI`.
 3. Create the first admin. Either set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` (the
@@ -28,7 +28,7 @@ running, or changing scripts, ports, environment variables or the dev server. Ho
    ```
 
    `--role editor` makes an editor. There is no other way to add or remove accounts yet.
-4. `admin/.env` and `client/.env` are optional (see below).
+4. `web/src/admin/.env` and `web/src/client/.env` are optional (see below).
 
 Never commit any `.env` file.
 
@@ -39,10 +39,11 @@ Never commit any `.env` file.
 | `npm run dev` | API on 4000 (watch mode) + one web server on 5173 with both apps | `http://localhost:5173/admin/` and `http://localhost:5173/client/stories` |
 | `npm run dev:server` | API only | `http://localhost:4000/api/health` |
 | `npm run dev:web` | Web server only (`scripts/dev-web.mjs`) | 5173 |
-| `npm run dev:admin` | Admin's own Vite on 5173; forwards `/client` to 5175 | `/admin/` |
-| `npm run dev:client` | Client's own Vite on 5175 | `http://localhost:5175/client/stories` |
+| `npm run dev:admin` | Admin's own Vite on 5173 (`web/vite.admin.config.js`); forwards `/client` to 5175 | `/admin/` |
+| `npm run dev:client` | Client's own Vite on 5175 (`web/vite.client.config.js`) | `http://localhost:5175/client/stories` |
 
-`npm run dev` is the normal way. `scripts/dev-web.mjs` runs both Vite apps in middleware
+`npm run dev` is the normal way. `scripts/dev-web.mjs` loads Vite once from `web/` and runs
+both apps (from `web/vite.admin.config.js` and `web/vite.client.config.js`) in middleware
 mode on one port (`WEB_PORT`, default 5173) and forwards `/api` and `/uploads` to the API
 (`API_PROXY_TARGET`, default `http://localhost:4000`) keeping the Host header, so GridFS
 image links point back at 5173. It listens on all network addresses and prints the LAN
@@ -67,11 +68,13 @@ the shell does not move the API.
 npm run build
 ```
 
-Installs each part with `npm ci` and builds `admin/dist` and `client/dist`. Then
-`npm start` serves both apps and the API from one port (`server/src/web.js`): `/admin/`,
-`/client/`, and `/` redirects to `/client/stories`. `web.js` mounts each app whenever its
-`dist/index.html` exists, whatever `NODE_ENV` is (`ADMIN_DIST` and `CLIENT_DIST` can point
-elsewhere). Delete the `dist` folders, or ignore them, when you go back to `npm run dev`:
+Installs `server/` and `web/` with `npm ci` and builds `web/dist/admin` and
+`web/dist/client`. Then `npm start` serves both apps and the API from one port
+(`server/src/web.js`): `/admin/`, `/client/`, and `/` redirects to `/client/stories`.
+`web.js` mounts each app whenever its `dist/index.html` exists, whatever `NODE_ENV` is
+(`ADMIN_DIST` and `CLIENT_DIST` can point elsewhere). `web.js` still looks in `admin/dist`
+and `client/dist` until CR3.3 points it at `web/dist`; until then `npm start` does not find
+the new build. Delete the `dist` folders, or ignore them, when you go back to `npm run dev`:
 the API on 4000 would otherwise also serve the old build.
 
 ## Server environment variables (`server/.env`)
@@ -96,7 +99,7 @@ the API on 4000 would otherwise also serve the old build.
 | `FILE_READS_PARALLEL` | 4 | GridFS reads at once. Not in `.env.example`. |
 | `ADMIN_DIST`, `CLIENT_DIST` | `admin/dist`, `client/dist` | Built apps to serve. Not in `.env.example`. |
 
-Front-end variables (both optional, in `admin/.env` or `client/.env`):
+Front-end variables (both optional, in `web/src/admin/.env` or `web/src/client/.env`):
 
 | Variable | Default | Notes |
 |---|---|---|
@@ -112,7 +115,8 @@ never prints the MongoDB URI. Ctrl+C closes the server and the database connecti
 
 ## Checking your work
 
-- `npm test` in the root runs the shared tests, then the server tests. The server tests
+- `npm test` in the root runs the rules tests (`shared/`), the engine tests (`web/`), then
+  the server tests. The server tests
   need a local MongoDB, or one at `MONGODB_TEST_URI` ([testing.md](testing.md)).
 - There is no linter or formatter set up. Match the style of the file you edit
   ([conventions.md](conventions.md)).

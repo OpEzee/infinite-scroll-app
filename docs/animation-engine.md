@@ -1,9 +1,9 @@
 # Animation engine and story player
 
 How a story turns into motion: the scroll layout, the camera maths, text timing, image
-sizes and the player. Read this before changing anything in `shared/engine/` (camera,
-layout, text, easing, imageSizes) or `shared/react/` (StoryPlayer, SceneFrame, lens), or when
-a client asks about scroll speed or smoothness.
+sizes and the player. Read this before changing anything in `web/src/shared/engine/`
+(camera, layout, text, easing, imageSizes) or `web/src/shared/ui/` (StoryPlayer, SceneFrame,
+lens), or when a client asks about scroll speed or smoothness.
 
 The engine is plain functions of scroll position, so the same input always draws the same
 frame. Scrolling back up plays everything in reverse exactly. The admin preview, the editor
@@ -17,7 +17,7 @@ stage and the public site all use this code, so they match.
 | Fractions 0 to 1 | Positions of focal points and text boxes, and a step's `progress` through its scene. |
 | Design units | Text sizes, padding, borders, shadows, slide offsets, motion blur. Relative to a 1920 × 1080 stage. `stageUnit(W, H) = min(W / 1920, H / 1080)` px per unit, set as the CSS variable `--u`, so text keeps its layout on wide or short screens. |
 
-## Scroll layout (`shared/engine/layout.js`)
+## Scroll layout (`web/src/shared/engine/layout.js`)
 
 `buildLayout(scenes, introExit)` lays the story on one track, in screen heights:
 
@@ -38,10 +38,10 @@ intro exit → scene 1 [opening + steps] → transition → scene 2 … → end 
 scene on screen; a transition counts as the next scene from its halfway point.
 
 The builder shows `scrollLength` as **Zoom speed** (`ZoomSpeedControl` in
-`admin/src/features/builder/StepInspector.jsx`): a log slider from Slow to Fast, presets Fast
+`web/src/admin/features/builder/StepInspector.jsx`): a log slider from Slow to Fast, presets Fast
 2, Normal 3, Slow 5, Very slow 8, and "Use this speed for all scenes".
 
-## Camera (`shared/engine/camera.js`)
+## Camera (`web/src/shared/engine/camera.js`)
 
 ### From a step to a camera
 
@@ -80,7 +80,7 @@ log space; the scene opening uses it to start on the whole image.
    log space (constant felt speed); focal and target points linearly.
 4. **Motion blur.** `blur = transitionSettings.blur × sin(π·t)` (design-unit px, at most 30):
    zero at rest, peak mid-move. Applied to the image layer only by `applyLens`
-   (`shared/react/lens.js`), with a scale-up of at most 6% to hide soft edges.
+   (`web/src/shared/ui/lens.js`), with a scale-up of at most 6% to hide soft edges.
 5. **Opening.** Negative `p` (−1 to 0) is the opening: from the whole image (`contain` 1,
    zoom 1) straight into step 1, using step 1's easing and blur. `OPENING_HOLD` is 0, so
    the zoom starts with the first scroll.
@@ -96,7 +96,7 @@ Where the image does not cover the screen (during an opening, and always for `co
 scenes) a darkened, blurred copy of the thumbnail shows behind it, never plain black
 (`backdropOpacity`, `applyBackdrop`; style `.sp-backdrop` in `player.css`).
 
-## Text (`shared/engine/text.js`)
+## Text (`web/src/shared/engine/text.js`)
 
 ### Scene text (scroll-driven)
 
@@ -122,18 +122,18 @@ follow the scroll.
 ### Rich text
 
 `*words*` is italic (upright inside an italic box) and `[words](url)` is a link
-(`shared/rules/richText.js`, `shared/react/RichText.jsx`). `safeHref` allows only
+(`shared/rules/richText.js`, `web/src/shared/ui/RichText.jsx`). `safeHref` allows only
 `http(s)`, `mailto:` and `tel:`, and adds `https://` to bare addresses like `www.x.org`;
 other links are shown as plain words. Links are clickable only in the player
 (`liveLinks`), not in the editors.
 
-### Easing (`shared/engine/easing.js`)
+### Easing (`web/src/shared/engine/easing.js`)
 
 GSAP names implemented as plain functions (the server must not need GSAP): `none`,
 `power1` to `power4` in, out and in-out, `sine`, `expo`, `circ.out`, `back.out`. `EASINGS`
 is the list the editors show. An unknown name falls back to `power2.out`.
 
-## Image sizes (`shared/engine/imageSizes.js`)
+## Image sizes (`web/src/shared/engine/imageSizes.js`)
 
 The server sends `story.imageSizes` (`{ [imageId]: [{ w, h, url }] }`, smallest first).
 
@@ -144,7 +144,7 @@ The server sends `story.imageSizes` (`{ [imageId]: [{ w, h, url }] }`, smallest 
   as it leaves).
 - An image without sizes uses its `imageUrl`.
 
-## The player (`shared/react/StoryPlayer.jsx`)
+## The player (`web/src/shared/ui/StoryPlayer.jsx`)
 
 Props: `story`, `onExit`, `exitLabel`, `shareUrl`, `footer`, `showEmptyAfterword` (admin
 preview), and `children` (overlay buttons).
@@ -182,7 +182,7 @@ preview), and `children` (overlay buttons).
 The intro, its header and footer, credits and afterword are described in
 [public-site.md](public-site.md).
 
-## SceneFrame (`shared/react/SceneFrame.jsx`)
+## SceneFrame (`web/src/shared/ui/SceneFrame.jsx`)
 
 `SceneFrame` draws one scene at a given progress and stage size with the same maths as the
 player. `mode="play"` draws the text too; `mode="edit"` takes a `textLayer` from the editor
@@ -192,9 +192,10 @@ a blurred copy filling the rest) and overlay; the intro editor and the player sh
 
 ## Tests
 
-`shared/test/engine.test.js` (18 tests) covers the camera, scene opening, zoom speed, wheel
+`web/test/engine.test.js` (18 tests) covers the camera, scene opening, zoom speed, wheel
 response, merged stops, reachable points, layout, text timing, motion blur and image sizes.
-The rules it relies on (stage unit, intro crop and backgrounds, credits, rich text, fonts,
-publish validation, the Cite button) are tested in `shared/test/rules.test.js` (13 tests).
-Both run with `npm test` at the root. See [testing.md](testing.md). After changing the maths, also
+`web/test/coverCrop.test.js` (5 tests) covers the thumbnail crop. The rules they rely on
+(stage unit, intro crop and backgrounds, credits, rich text, fonts, publish validation, the
+Cite button) are tested in `shared/test/rules.test.js` (13 tests). All run with `npm test`
+at the root. See [testing.md](testing.md). After changing the maths, also
 check a real story in the admin preview: tests do not show whether motion feels smooth.

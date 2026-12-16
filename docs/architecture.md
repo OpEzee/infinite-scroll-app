@@ -17,43 +17,40 @@ pick a story, and scroll through it.
 The project's name in code and README is "Storyframe". The public site is branded for the
 Museum of Art & Photography (MAP) and its Impart website.
 
-## The four parts
+## The parts
 
 ```
-┌────────────────────────┐   JWT, /api/...      ┌──────────────────────────────┐
-│ admin/   React + Vite  │ ───────────────────▶ │ server/   Express + Mongoose │
-│ dashboard and builder  │                      │  MongoDB: data, GridFS files │
-└──────────┬─────────────┘                      │  S3: images (when set up)    │
-           │ imports                            └──────────────▲───────────────┘
-┌──────────▼─────────────┐                                     │ /api/public/...
-│ shared/                │                                     │ read only, no login
-│  rules/   plain JS     │◀── server imports rules ───┐        │
-│  engine/  plain JS     │                            │        │
-│  react/   StoryPlayer  │                            │ ┌──────┴────────────────┐
-└──────────┬─────────────┘                            │ │ client/  React + Vite │
-           └──────────── client imports all ──────────┴▶│ stories list, viewer  │
-                                                        └───────────────────────┘
+┌──────────────────────────────┐  admin: JWT, /api/  ┌──────────────────────────────┐
+│ web/   React + Vite          │ ──────────────────▶ │ server/   Express + Mongoose │
+│  src/admin/   dashboard and  │  client: no login,  │  MongoDB: data, GridFS files │
+│               builder        │  /api/public/  ───▶ │  S3: images (when set up)    │
+│  src/client/  stories list,  │                     └──────────────┬───────────────┘
+│               viewer         │                                    │ imports
+│  src/shared/ui/      player  │                     ┌──────────────▼───────────────┐
+│  src/shared/engine/  maths   │ ──── imports ─────▶ │ shared/rules/   plain JS     │
+└──────────────────────────────┘                     └──────────────────────────────┘
 ```
 
 | Part | What it is | Who uses it |
 |---|---|---|
 | `server/` | Express 5 API, Mongoose 8 on MongoDB. The only part that talks to the database, S3 or the JWT secret. In production it also serves the two built front-ends. | Admin and client over HTTP. |
-| `admin/` | React 19 + Vite dashboard at `/admin/`: login, dashboard, stories list, the three-step story builder, preview, settings. | Staff (roles `admin`, `editor`). |
-| `client/` | React + Vite public website at `/client/`: the stories list and the story viewer. | Readers. |
+| `web/src/admin/` | React 19 + Vite dashboard at `/admin/`: login, dashboard, stories list, the three-step story builder, preview, settings. | Staff (roles `admin`, `editor`). |
+| `web/src/client/` | React + Vite public website at `/client/`: the stories list and the story viewer. | Readers. |
+| `web/src/shared/engine/` | Plain JavaScript with no framework: camera and layout maths, text timing, easing, image sizes, cover crop. | Admin and client (and the server's demo script `preview-framing.js`, for the camera). |
+| `web/src/shared/ui/` | React components that render a story: `StoryPlayer`, `SceneFrame`, intro header and footer, afterword, credits, rich text. | Admin and client only. The server never imports it. |
 | `shared/rules/` | Plain JavaScript with no framework: constants and limits, defaults, publish validation, rich text, footer and font rules. | Server, admin and client. |
-| `shared/engine/` | Plain JavaScript with no framework: camera and layout maths, text timing, easing, image sizes, cover crop. | Admin and client (and the server's demo script `preview-framing.js`, for the camera). |
-| `shared/react/` | React components that render a story: `StoryPlayer`, `SceneFrame`, intro header and footer, afterword, credits, rich text. | Admin and client only. The server never imports it. |
 
-Why `shared/` exists: the admin preview and the public site must draw a story exactly the
+Why shared code exists: the admin preview and the public site must draw a story exactly the
 same way, and the server must check a story with the same rules the editor shows. One copy
-of that code keeps the three in step.
+of that code keeps the three in step. Code only the two front-ends use lives in
+`web/src/shared/`; the rules the server also needs live in the root `shared/rules/`.
 
-Each of `server/`, `admin/` and `client/` has its own `package.json` and `node_modules`.
-`shared/` has a `package.json` only to mark it as ES modules and run its tests; it has no
-dependencies and no `node_modules`. Admin and client resolve its imports (React, GSAP,
-Lenis) from their own `node_modules` through the `@shared` alias and Vite's `dedupe` list;
-the server imports `shared/rules` by relative path, and nothing else from `shared/`. The
-root `package.json` only holds scripts and `concurrently`.
+`server/` and `web/` each have their own `package.json` and `node_modules`; `web/` holds both
+front-ends, each with its own Vite config. The root `shared/` has a `package.json` only to
+mark it as ES modules and run its tests; it has no dependencies and no `node_modules`. React
+code in `web/src` imports shared code through the `@ui`, `@engine` and `@rules` aliases; the
+server imports `shared/rules` by relative path. The root `package.json` only holds scripts
+and `concurrently`.
 
 ## Request flow
 
@@ -117,7 +114,9 @@ also run on its own Vite server: `npm run dev:admin` on 5173 (in place of `dev-w
 
 ### Production: `npm run build`, then `npm start`
 
-- `npm run build` installs each part's packages and builds `admin/dist` and `client/dist`.
+- `npm run build` installs the server and web packages and builds `web/dist/admin` and
+  `web/dist/client`. (`server/src/web.js` still looks in `admin/dist` and `client/dist`
+  until CR3.3 points it at the new folders.)
 - `npm start` runs only the server. `server/src/web.js` serves the two builds:
   `/admin/...` and `/client/...`, with `index.html` for every other page under each path
   (single-page apps), and `/` redirects to `/client/stories`. Hashed files under `assets/`
@@ -184,8 +183,9 @@ a folder per story when the story is saved. Details: [images-and-storage.md](ima
 
 ## The story player
 
-`shared/react/StoryPlayer.jsx` is the one renderer for both the admin preview and the public
-story page. It lays the whole story out on one scroll track (intro, scenes, transitions,
-afterword), drives it with GSAP ScrollTrigger and Lenis smooth scrolling, and loads full
-images only near the current scene. The camera and text maths live in `shared/engine`.
+`web/src/shared/ui/StoryPlayer.jsx` is the one renderer for both the admin preview and the
+public story page. It lays the whole story out on one scroll track (intro, scenes,
+transitions, afterword), drives it with GSAP ScrollTrigger and Lenis smooth scrolling, and
+loads full images only near the current scene. The camera and text maths live in
+`web/src/shared/engine`.
 Details: [animation-engine.md](animation-engine.md).

@@ -8,9 +8,11 @@ after a change. Read this before writing or reviewing code. Commit messages foll
 
 - Plain JavaScript everywhere, ES modules (`"type": "module"`); no TypeScript.
 - React files end in `.jsx`; everything else `.js` (`.mjs` only for `scripts/dev-web.mjs`).
-- Relative imports always include the file extension (`'./camera.js'`). Front-ends import
-  `shared/` through the `@shared` alias; server code imports it by relative path
-  (`'../../../shared/rules/defaults.js'`).
+- Relative imports always include the file extension (`'./camera.js'`). React code in
+  `web/src` imports shared code through the aliases `@ui` (`web/src/shared/ui`), `@engine`
+  (`web/src/shared/engine`) and `@rules` (the root `shared/rules`). Files inside
+  `web/src/shared/` use relative imports only. Server code imports the rules by relative
+  path (`'../../../shared/rules/defaults.js'`).
 - No linter, formatter or `.editorconfig`. Match what the code does:
   - 2-space indent, single quotes, semicolons, trailing commas in multi-line lists.
   - Long lines are common (Tailwind classes, JSX props); no fixed width.
@@ -27,7 +29,7 @@ after a change. Read this before writing or reviewing code. Commit messages foll
 | Server service | `<area>Service.js`, named exports | `storyService.js` |
 | Constants | `UPPER_SNAKE_CASE` | `ZOOM_MAX`, `FOOTER_MAX_BUTTONS` |
 | Browser storage keys | `sf_` prefix | `sf_token`, `sf_prefs`, `sf_liked_stories` |
-| Player CSS classes | `sp-` prefix (`shared/react/player.css`) | `sp-footer`, `sp-credit` |
+| Player CSS classes | `sp-` prefix (`web/src/shared/ui/player.css`) | `sp-footer`, `sp-credit` |
 
 ## Comments
 
@@ -63,18 +65,20 @@ after a change. Read this before writing or reviewing code. Commit messages foll
 
 - `shared/rules/`: limits, defaults, publish checks, footer, fonts and rich text, used by
   the server, admin and client. Pure functions, no React, no DOM, no npm packages, and no
-  imports from outside the folder. The server imports it, so it must run in Node.
-- `shared/engine/`: the animation maths (camera, layout, text, easing, image sizes, cover
-  crop), used by the admin and client. Pure functions, no React, no DOM. The one exception
-  is `screenInfo()` in `imageSizes.js`, which reads the window and returns 1920×1080 when
-  there is none. Node runs it too (tests, the demo framing script), so it imports the rules
-  by relative path (`'../rules/constants.js'`).
-- `shared/react/`: everything a reader sees. The admin preview and the public site render
-  through the same components, so a change here changes both.
+  imports from outside the folder. It is the only shared code the server imports, so it
+  must run in Node.
+- `web/src/shared/engine/`: the animation maths (camera, layout, text, easing, image sizes,
+  cover crop), used by the admin and client. Pure functions, no React, no DOM. The one
+  exception is `screenInfo()` in `imageSizes.js`, which reads the window and returns
+  1920×1080 when there is none. It is browser code, but Node runs it too (tests, the demo
+  framing script), so it uses relative imports only and reaches the rules by relative path
+  (`'../../../../shared/rules/constants.js'`).
+- `web/src/shared/ui/`: everything a reader sees. The admin preview and the public site
+  render through the same components, so a change here changes both.
 - The factories in `shared/rules/defaults.js` (`createEmptyStory`, `createIntro`, `createScene`,
   `createStep`, `createTextElement`, `createIntroText`) are the one place that sets default
   values. Do not repeat defaults in components.
-- Add a test in `shared/test/engine.test.js` for new engine maths, and in
+- Add a test in `web/test/engine.test.js` for new engine maths, and in
   `shared/test/rules.test.js` for new rules.
 
 ## Admin
@@ -82,7 +86,7 @@ after a change. Read this before writing or reviewing code. Commit messages foll
 - Story changes only through `update(recipe)` from `useStoryEditor` (immer).
 - UI: `components/ui/` (`Button`, `Fields`, `Misc`, `Modal`), `cx()` for class names,
   Tailwind classes inline, theme colours `ink-*` and `accent-*` from
-  `admin/src/index.css`.
+  `web/src/admin/index.css`.
 - Feedback: `useToast()` for results; `ConfirmDialog` before deleting a story, scene,
   image or font.
 - Required fields: `<Field required>` (or `<RequiredMark />` after a section heading) adds
@@ -93,14 +97,14 @@ after a change. Read this before writing or reviewing code. Commit messages foll
   effects as `enabled:active:…`), because CSS `:hover` also matches disabled buttons. `Button`
   does this; `aria-disabled` on a `Button` gives the disabled look without hover or press but
   keeps it hoverable and focusable (used by the Publish button's problem list).
-- API calls only through `admin/src/lib/api.js`; show errors with `errorMessage(err,
+- API calls only through `web/src/admin/lib/api.js`; show errors with `errorMessage(err,
   fallback)`.
 - Every control gets an `aria-label` or a visible label; keyboard shortcuts are listed in
   the button's `title`.
 
 ## Client
 
-- API calls only through `client/src/api.js`. Keep the site read-only: it uses only
+- API calls only through `web/src/client/api.js`. Keep the site read-only: it uses only
   `/api/public/*`.
 
 ## Writing text in the UI

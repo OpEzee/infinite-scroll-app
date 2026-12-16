@@ -131,7 +131,7 @@ sizes, original) and then the record. Failures are logged, not thrown.
 - The format is checked by file name in multer and by the file's first bytes
   (`sniffFontFormat` in `shared/rules/fonts.js`).
 - Both sites get the list (`GET /api/public/fonts` on the public site) and add
-  `@font-face` rules with `initCustomFonts` (`shared/react/customFonts.js`).
+  `@font-face` rules with `initCustomFonts` (`web/src/shared/ui/customFonts.js`).
 
 ## Scripts (`server/`)
 
@@ -152,4 +152,4 @@ All of them need `server/.env`. The S3 ones stop with a message when S3 is not c
   `relinkImages` (`shared/rules/defaults.js`); anywhere outside stories must be added to
   `isImageReferenced`. Otherwise clean-up will delete the image.
 - New size widths: update `VARIANT_SIZES`, `VARIANT_QUALITY`, and the size choice in
-  `shared/engine/imageSizes.js`; old images need a script like `image-sizes.js`.
+  `web/src/shared/engine/imageSizes.js`; old images need a script like `image-sizes.js`.

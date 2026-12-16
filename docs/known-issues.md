@@ -11,10 +11,11 @@ an item in the same commit that fixes it. Open client requests are tracked in
 |---|---|---|
 | Every new story starts with one named author's biography (Rachel Parikh) and a six-line bibliography | `server/src/services/storyService.js` (`aboutAuthor ?? DEFAULT_ABOUT_AUTHOR`, `bibliography ?? DEFAULT_BIBLIOGRAPHY`), texts in `shared/rules/constants.js` | Editors must replace them, or the wrong author note is published. A server test expects this default. |
 | The built apps are served whenever `admin/dist` or `client/dist` exist, in any `NODE_ENV` | `server/src/web.js` | After a local `npm run build`, the API on port 4000 also serves the old build. |
-| Brand defaults are hard-coded to MAP and Impart | `DEFAULT_BRAND_NAME` (`shared/rules/footer.js`), `DEFAULT_SHARE_URL` `https://map-india.org/` and `IMPART_HEADER` (`shared/react/`), `client/index.html` | Another brand means changing code, not settings (only the footer is in Settings). |
+| Brand defaults are hard-coded to MAP and Impart | `DEFAULT_BRAND_NAME` (`shared/rules/footer.js`), `DEFAULT_SHARE_URL` `https://map-india.org/` and `IMPART_HEADER` (`web/src/shared/ui/`), `web/src/client/index.html` | Another brand means changing code, not settings (only the footer is in Settings). |
 | Sessions are not cut off when a password changes | `server/src/middleware/auth.js` | A token stays valid until it expires (12 h, or 30 days with "remember me"). Deleting the account does end it. |
 | New steps use `sine.inOut`; a step with no easing set is drawn with `power2.inOut` | `createStep` in `shared/rules/defaults.js`; `camera.js`, `StepInspector.jsx` | Not a bug (the editor and player agree), but the two defaults differ. |
-| The admin's 15 MB upload check is fixed in code | `MAX_MB` in `admin/src/features/builder/useUploadQueue.js` | Raising `MAX_UPLOAD_MB` on the server does not let bigger files through the builder; change both. |
+| The admin's 15 MB upload check is fixed in code | `MAX_MB` in `web/src/admin/features/builder/useUploadQueue.js` | Raising `MAX_UPLOAD_MB` on the server does not let bigger files through the builder; change both. |
+| `npm install` on Windows breaks the web lockfile | `web/package-lock.json` | npm on Windows drops the three `@emnapi` WebAssembly entries, and `npm ci` (Render's build) then refuses the lockfile. The committed lockfile is the old admin one, kept as is: it passes `npm ci`, and its internal name still says `story-platform-admin` (cosmetic). After changing web packages, check `npm ci` passes before committing (plan decision D4). |
 | Likes are kept only in the reader's browser | `IntroFooter.jsx` (`sf_liked_stories`) | No counts anywhere. |
 
 ## Missing pieces
@@ -36,10 +37,10 @@ an item in the same commit that fixes it. Open client requests are tracked in
 | Font model comment says font files are in the `images` bucket | `server/src/models/index.js` (Font) | They are in the `fonts` bucket (`fileStorage.js`). |
 | Image model comment says the files are in GridFS | `server/src/models/index.js` (Image) | GridFS or S3, per `storage`. |
 | `render.yaml` has no AWS variables and says images are kept in MongoDB | `render.yaml` | S3 is used when the AWS variables are set; add them on Render ([deployment.md](deployment.md)). |
-| README says the admin's `VITE_API_URL` defaults to `http://localhost:4000/api` | `README.md` | It defaults to `/api` on the same site (`admin/.env.example`, `admin/src/lib/api.js`). |
+| README says the admin's `VITE_API_URL` defaults to `http://localhost:4000/api` | `README.md` | It defaults to `/api` on the same site (`web/src/admin/.env.example`, `web/src/admin/lib/api.js`). |
 | README says images live in MongoDB / GridFS | `README.md` | GridFS or S3 ([images-and-storage.md](images-and-storage.md)). |
 | `server/uploads/` in `.gitignore` | `.gitignore` | Left from when images were kept on disk. |
-| Mixed names: "Storyframe", "Storyframe Studio", `interactive-story-platform`, `story-platform-*`, `@story/shared`, repository `infinite-scroll-app` | `package.json` files, `admin/index.html`, README | Harmless, but search for all of them when renaming. |
+| Mixed names: "Storyframe", "Storyframe Studio", `interactive-story-platform`, `story-platform-*`, `@story/shared`, repository `infinite-scroll-app` | `package.json` files, `web/src/admin/index.html`, README | Harmless, but search for all of them when renaming. |
 
 ## History (from git)
 

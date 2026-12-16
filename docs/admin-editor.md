@@ -1,17 +1,18 @@
 # Admin dashboard and story builder
 
-The staff side of the app (`admin/`): pages, the three-step builder, how editing, saving
-and publishing work, and the Settings page. Read this before changing anything in
-`admin/src/`. Rendering maths is in [animation-engine.md](animation-engine.md); fields in
+The staff side of the app (`web/src/admin/`): pages, the three-step builder, how editing,
+saving and publishing work, and the Settings page. Read this before changing anything in
+`web/src/admin/`. Rendering maths is in [animation-engine.md](animation-engine.md); fields in
 [data-model.md](data-model.md).
 
 ## Stack and shared pieces
 
-- React 19, React Router, Vite 8, Tailwind 4 (theme in `admin/src/index.css`), lucide icons,
+- React 19, React Router, Vite 8, Tailwind 4 (theme in `web/src/admin/index.css`), lucide icons,
   immer for story state, dnd-kit for drag-to-reorder, Konva (`react-konva`) for the
   focal-point canvas, GSAP for the intro playback, axios for the API.
-- Served at `/admin/` (Vite `base` and router `basename`). `@shared` imports `shared/`.
-- Fonts in `admin/src/fonts.js` are bundled so the editor and the public site draw the same
+- Served at `/admin/` (Vite `base` in `web/vite.admin.config.js` and router `basename`).
+  Shared code comes through the `@ui`, `@engine` and `@rules` aliases.
+- Fonts in `web/src/admin/fonts.js` are bundled so the editor and the public site draw the same
   text.
 - UI kit: `components/ui/` (`Button`, `Fields`, `Misc`, `Modal`). Use these instead of new
   one-off controls.
@@ -23,7 +24,7 @@ and publishing work, and the Settings page. Read this before changing anything i
 - `useFooterSettings()` and `useCustomFonts()` load the footer and the uploaded fonts once
   and share them across the app; Settings updates them after each change.
 
-## Routes (`admin/src/App.jsx`)
+## Routes (`web/src/admin/App.jsx`)
 
 | Path (under `/admin`) | Page | Notes |
 |---|---|---|
@@ -189,7 +190,7 @@ Right tabs:
 - New story fields: add them to the zod schema, `contentOf` keys in `useStoryEditor.js`,
   the factory in `shared/rules/defaults.js`, and the player if readers see them. Update
   [data-model.md](data-model.md).
-- Anything the reader sees must render through `shared/react` so the preview and the
+- Anything the reader sees must render through `web/src/shared/ui` so the preview and the
   public site stay the same.
 - Check changes in the browser at `http://localhost:5173/admin/` with a real story,
   including the preview.
