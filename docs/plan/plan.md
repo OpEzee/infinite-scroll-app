@@ -7,7 +7,7 @@ Changes and corrections the owner asks for after review are change requests: eac
 [Change requests](#change-requests) below, with its own file in this folder when it needs one.
 
 **Last updated:** 2026-12-16
-**Now:** CR3 (folder restructure) is ongoing: CR3.1 (shared rules), CR3.2 (create `web/`) and CR3.3 (server serving and deploy) are done; CR3.4 (the full check) is next. CR1 and CR2 are done.
+**Now:** CR1, CR2 and CR3 (folder restructure) are done and not yet pushed; a push lets Render check CR3. Waiting for the owner to choose the next work.
 
 ## How to read this
 
@@ -49,7 +49,7 @@ Where work goes:
 |---|---|---|---|---|
 | CR1 | Thumbnail crop: choose the part of the cover image shown on story cards (client feedback point 1) | [cr01-thumbnail-crop.md](cr01-thumbnail-crop.md) | 2026-12-15 | `completed` |
 | CR2 | Required fields: red stars, cover required, step 1 and Update story locked until done | [cr02-required-fields.md](cr02-required-fields.md) | 2026-12-15 | `completed` |
-| CR3 | Folder restructure: `server/`, one `web/` for all React, `shared/rules` for what both use | [cr03-folder-restructure.md](cr03-folder-restructure.md) | 2026-12-15 | `ongoing` |
+| CR3 | Folder restructure: `server/`, one `web/` for all React, `shared/rules` for what both use | [cr03-folder-restructure.md](cr03-folder-restructure.md) | 2026-12-15 | `completed` |
 
 ## Decisions
 

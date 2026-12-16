@@ -16,6 +16,7 @@ an item in the same commit that fixes it. Open client requests are tracked in
 | New steps use `sine.inOut`; a step with no easing set is drawn with `power2.inOut` | `createStep` in `shared/rules/defaults.js`; `camera.js`, `StepInspector.jsx` | Not a bug (the editor and player agree), but the two defaults differ. |
 | The admin's 15 MB upload check is fixed in code | `MAX_MB` in `web/src/admin/features/builder/useUploadQueue.js` | Raising `MAX_UPLOAD_MB` on the server does not let bigger files through the builder; change both. |
 | `npm install` on Windows breaks the web lockfile | `web/package-lock.json` | npm on Windows drops the three `@emnapi` WebAssembly entries, and `npm ci` (Render's build) then refuses the lockfile. The committed lockfile is the old admin one, kept as is: it passes `npm ci`, and its internal name still says `story-platform-admin` (cosmetic). After changing web packages, check `npm ci` passes before committing (plan decision D4). |
+| `npm audit` reports 2 critical advisories in the server's production packages | the `mongodb` driver under `mongoose` 8.24.10 (`server/package.json`) | Fixed by moving to Mongoose 9, a breaking upgrade (the Mongoose upgrade in D3). `npm audit fix --force` would do it without review; don't. |
 | Likes are kept only in the reader's browser | `IntroFooter.jsx` (`sf_liked_stories`) | No counts anywhere. |
 
 ## Missing pieces
@@ -39,6 +40,7 @@ an item in the same commit that fixes it. Open client requests are tracked in
 | `render.yaml` has no AWS variables and says images are kept in MongoDB | `render.yaml` | S3 is used when the AWS variables are set; add them on Render ([deployment.md](deployment.md)). |
 | README says the admin's `VITE_API_URL` defaults to `http://localhost:4000/api` | `README.md` | It defaults to `/api` on the same site (`web/src/admin/.env.example`, `web/src/admin/lib/api.js`). |
 | README says images live in MongoDB / GridFS | `README.md` | GridFS or S3 ([images-and-storage.md](images-and-storage.md)). |
+| Node 20.12 given as the minimum | `engines` in the root, server and web `package.json`, `CLAUDE.md`, `docs/development.md`, `docs/folder-structure.md` | Vite 8, its React plugin and rolldown need Node 20.19+ or 22.12+. Render sets Node 22, so deploys work. |
 | `server/uploads/` in `.gitignore` | `.gitignore` | Left from when images were kept on disk. |
 | Mixed names: "Storyframe", "Storyframe Studio", `interactive-story-platform`, `story-platform-*`, `@story/shared`, repository `infinite-scroll-app` | `package.json` files, `web/src/admin/index.html`, README | Harmless, but search for all of them when renaming. |
 
@@ -52,6 +54,7 @@ an item in the same commit that fixes it. Open client requests are tracked in
 | 25 Nov 2026 | Images moved to S3 with one folder per story; per-image intro text, scene overlays, cover-only footer. |
 | 26–30 Nov 2026 | Client feedback work: image sizes, immediate zoom response, story afterword. A desktop app was removed. S3 set-up guide added. Merged in pull requests 1 and 2. |
 | 15 Dec 2026 | Documentation phase: `CLAUDE.md`, `docs/`, plan and standards ([plan/plan.md](plan/plan.md)). |
+| 15–16 Dec 2026 | Thumbnail crop and required fields; folder restructure into `server/`, `web/` (all React, one package) and `shared/rules` ([plan/cr03-folder-restructure.md](plan/cr03-folder-restructure.md)). |
 
 Images uploaded while files were kept on disk may be gone for good; `npm run images:to-s3`
 lists them as missing ([images-and-storage.md](images-and-storage.md)).
