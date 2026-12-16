@@ -6,17 +6,18 @@ import express from 'express';
 /**
  * In production the API server also serves the two built front-ends, so the whole
  * platform runs at one address (e.g. on Render):
- *   /admin/...   admin dashboard   (admin/dist)
- *   /client/...  public client site (client/dist)
+ *   /admin/...   admin dashboard   (web/dist/admin, or ADMIN_DIST)
+ *   /client/...  public client site (web/dist/client, or CLIENT_DIST)
  *   /            → /client/stories
- * In development Vite serves them instead (scripts/dev-web.mjs), and these folders
- * usually don't exist, so nothing is mounted.
+ * Both are built by `npm run build` (web/ package, two Vite builds). In development Vite
+ * serves them instead (scripts/dev-web.mjs), and these folders usually don't exist, so
+ * nothing is mounted.
  */
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 
 const SITES = [
-  { base: '/admin', dir: process.env.ADMIN_DIST || resolve(ROOT, 'admin/dist') },
-  { base: '/client', dir: process.env.CLIENT_DIST || resolve(ROOT, 'client/dist') },
+  { base: '/admin', dir: process.env.ADMIN_DIST || resolve(ROOT, 'web/dist/admin') },
+  { base: '/client', dir: process.env.CLIENT_DIST || resolve(ROOT, 'web/dist/client') },
 ];
 
 export function mountWebApps(app) {

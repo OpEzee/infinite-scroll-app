@@ -73,7 +73,7 @@ Check these by hand after a change in their area:
   bucket.
 - The image scripts (`images:to-s3`, `images:sizes`): run with `--dry-run` first.
 - The production build: `npm run build`, then `npm start`, then open `/admin/` and
-  `/client/stories` (works again once CR3.3 points `server/src/web.js` at `web/dist`).
+  `/client/stories`.
 
 ## Adding tests
 

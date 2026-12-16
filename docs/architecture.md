@@ -115,8 +115,7 @@ also run on its own Vite server: `npm run dev:admin` on 5173 (in place of `dev-w
 ### Production: `npm run build`, then `npm start`
 
 - `npm run build` installs the server and web packages and builds `web/dist/admin` and
-  `web/dist/client`. (`server/src/web.js` still looks in `admin/dist` and `client/dist`
-  until CR3.3 points it at the new folders.)
+  `web/dist/client`.
 - `npm start` runs only the server. `server/src/web.js` serves the two builds:
   `/admin/...` and `/client/...`, with `index.html` for every other page under each path
   (single-page apps), and `/` redirects to `/client/stories`. Hashed files under `assets/`

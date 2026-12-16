@@ -28,7 +28,7 @@ Express API. ES modules (`"type": "module"`). Entry `src/index.js`.
 | `.env.example` | Every server variable with notes. Copy to `.env`. |
 | `src/index.js` | Start-up: check env, connect MongoDB, create the bootstrap admin, listen, schedule the pending-upload cleanup, shut down cleanly. |
 | `src/app.js` | Express app: security headers, CORS, health check, `/uploads`, all API routes, `/api/dashboard/stats`, static front-ends, 404 and errors. |
-| `src/web.js` | Serves `admin/dist` at `/admin` and `client/dist` at `/client` when they exist; `/` redirects. |
+| `src/web.js` | Serves `web/dist/admin` at `/admin` and `web/dist/client` at `/client` when they exist; `/` redirects. |
 | `src/config/env.js` | Reads the main variables into `env`; `assertEnv()` stops start-up if `JWT_SECRET` is missing or short. |
 | `src/config/db.js` | `connectDb`, `dbReady`, `disconnectDb`; syncs indexes on connect. |
 | `src/models/index.js` | All Mongoose models: `Admin`, `Story`, `PublishedStory`, `Image`, `Setting`, `Font`. |

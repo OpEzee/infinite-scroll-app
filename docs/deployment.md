@@ -9,8 +9,8 @@ hosting. Local setup is in [development.md](development.md).
 
 ```
 Browser ──► Render web service (one Node process, server/)
-              /admin/...    admin/dist   (built admin)
-              /client/...   client/dist  (built public site)
+              /admin/...    web/dist/admin   (built admin)
+              /client/...   web/dist/client  (built public site)
               /             → /client/stories
               /api/...      the API
               /uploads/...  GridFS files (fonts; images when S3 is off)
@@ -28,7 +28,7 @@ A Blueprint with one web service, `infinite-scroll-app`, on the free plan:
 
 | Setting | Value |
 |---|---|
-| Build | `npm run build` (`npm ci` for server without dev packages and for `web/` with them, then both Vite builds into `web/dist/admin` and `web/dist/client`; `server/src/web.js` still serves `admin/dist` and `client/dist` until CR3.3 points it at them) |
+| Build | `npm run build` (`npm ci` for server without dev packages and for `web/` with them, then both Vite builds into `web/dist/admin` and `web/dist/client`, which `server/src/web.js` serves) |
 | Start | `npm start` (`npm --prefix server start`) |
 | Health check | `/api/health`: 200 `{ ok: true, db: "connected" }`, 503 when MongoDB is not connected |
 | `NODE_VERSION` | 22 |

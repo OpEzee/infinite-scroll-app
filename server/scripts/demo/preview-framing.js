@@ -6,7 +6,7 @@ import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
 import { STORIES } from './stories.js';
-import { cameraTransform, visibleRegion } from '../../../shared/engine/camera.js';
+import { cameraTransform, visibleRegion } from '../../../web/src/shared/engine/camera.js';
 
 const IMG = (k) => resolve(import.meta.dirname, 'images', `${k}.jpg`);
 const out = resolve(process.argv[2] || 'framing');

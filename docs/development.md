@@ -72,10 +72,8 @@ Installs `server/` and `web/` with `npm ci` and builds `web/dist/admin` and
 `web/dist/client`. Then `npm start` serves both apps and the API from one port
 (`server/src/web.js`): `/admin/`, `/client/`, and `/` redirects to `/client/stories`.
 `web.js` mounts each app whenever its `dist/index.html` exists, whatever `NODE_ENV` is
-(`ADMIN_DIST` and `CLIENT_DIST` can point elsewhere). `web.js` still looks in `admin/dist`
-and `client/dist` until CR3.3 points it at `web/dist`; until then `npm start` does not find
-the new build. Delete the `dist` folders, or ignore them, when you go back to `npm run dev`:
-the API on 4000 would otherwise also serve the old build.
+(`ADMIN_DIST` and `CLIENT_DIST` can point elsewhere). Delete `web/dist`, or ignore it, when
+you go back to `npm run dev`: the API on 4000 would otherwise also serve the old build.
 
 ## Server environment variables (`server/.env`)
 
@@ -97,7 +95,7 @@ the API on 4000 would otherwise also serve the old build.
 | `IMAGE_STORAGE` | none | `gridfs` forces GridFS even with S3 keys set. |
 | `FILE_CACHE_MB` | 48 | GridFS read cache. Not in `.env.example`. |
 | `FILE_READS_PARALLEL` | 4 | GridFS reads at once. Not in `.env.example`. |
-| `ADMIN_DIST`, `CLIENT_DIST` | `admin/dist`, `client/dist` | Built apps to serve. Not in `.env.example`. |
+| `ADMIN_DIST`, `CLIENT_DIST` | `web/dist/admin`, `web/dist/client` | Built apps to serve. Not in `.env.example`. |
 
 Front-end variables (both optional, in `web/src/admin/.env` or `web/src/client/.env`):
 

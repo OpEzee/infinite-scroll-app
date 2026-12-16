@@ -10,7 +10,7 @@ an item in the same commit that fixes it. Open client requests are tracked in
 | Issue | Where | Effect |
 |---|---|---|
 | Every new story starts with one named author's biography (Rachel Parikh) and a six-line bibliography | `server/src/services/storyService.js` (`aboutAuthor ?? DEFAULT_ABOUT_AUTHOR`, `bibliography ?? DEFAULT_BIBLIOGRAPHY`), texts in `shared/rules/constants.js` | Editors must replace them, or the wrong author note is published. A server test expects this default. |
-| The built apps are served whenever `admin/dist` or `client/dist` exist, in any `NODE_ENV` | `server/src/web.js` | After a local `npm run build`, the API on port 4000 also serves the old build. |
+| The built apps are served whenever `web/dist/admin` or `web/dist/client` exist, in any `NODE_ENV` | `server/src/web.js` | After a local `npm run build`, the API on port 4000 also serves the old build. |
 | Brand defaults are hard-coded to MAP and Impart | `DEFAULT_BRAND_NAME` (`shared/rules/footer.js`), `DEFAULT_SHARE_URL` `https://map-india.org/` and `IMPART_HEADER` (`web/src/shared/ui/`), `web/src/client/index.html` | Another brand means changing code, not settings (only the footer is in Settings). |
 | Sessions are not cut off when a password changes | `server/src/middleware/auth.js` | A token stays valid until it expires (12 h, or 30 days with "remember me"). Deleting the account does end it. |
 | New steps use `sine.inOut`; a step with no easing set is drawn with `power2.inOut` | `createStep` in `shared/rules/defaults.js`; `camera.js`, `StepInspector.jsx` | Not a bug (the editor and player agree), but the two defaults differ. |
