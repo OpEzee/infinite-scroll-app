@@ -190,7 +190,7 @@ player. `mode="play"` draws the text too; `mode="edit"` takes a `textLayer` from
 `IntroBackdrop` draws the intro picture with its crop (the box centred and as large as fits,
 a blurred copy filling the rest) and overlay; the intro editor and the player share it.
 
-The builder passes a `picture` (from the admin's `usePicture`), which draws the preview until
+The builder passes both a `picture` (from the admin's `usePicture`), which draws the preview until
 the full file is ready (`PictureLayers.jsx`,
 [admin-editor.md](admin-editor.md#pictures-while-they-load-cr4)). The player never passes it:
 it preloads its pictures itself, and draws them with plain `<img>` elements.

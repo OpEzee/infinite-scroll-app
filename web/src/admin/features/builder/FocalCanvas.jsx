@@ -1,21 +1,9 @@
-import { useEffect, useState } from 'react';
-import { Circle, Group, Image as KImage, Label, Layer, Line, Rect, Stage, Tag, Text } from 'react-konva';
+import { useState } from 'react';
+import { Circle, Group, Label, Layer, Line, Rect, Stage, Tag, Text } from 'react-konva';
 import { cameraTransform, projectPoint, visibleRegion } from '@engine/camera.js';
 import { clamp01 } from '@engine/easing.js';
+import { PictureLayers } from '@ui/PictureLayers.jsx';
 import { useElementSize } from '../../hooks/useElementSize.js';
-
-function useHtmlImage(src) {
-  const [img, setImg] = useState(null);
-  useEffect(() => {
-    if (!src) return undefined;
-    let alive = true;
-    const el = new window.Image();
-    el.onload = () => alive && setImg(el);
-    el.src = src;
-    return () => { alive = false; };
-  }, [src]);
-  return img;
-}
 
 const ACCENT = '#818cf8';
 const r4 = (v) => Math.round(v * 10000) / 10000;
@@ -23,12 +11,10 @@ const r4 = (v) => Math.round(v * 10000) / 10000;
 /**
  * Focal point editor: the whole image (contain-fit), the focal marker (click or drag),
  * and the exact region the viewer will show for this step's zoom on the chosen screen shape.
+ * The picture itself (`picture`, from `usePicture`) is drawn by the page, under the canvas.
  */
-export default function FocalCanvas({ scene, steps, step, aspect, onChange, onSelectStep, onDragFocal, overlay }) {
+export default function FocalCanvas({ scene, picture, steps, step, aspect, onChange, onSelectStep, onDragFocal, overlay }) {
   const [wrapRef, size] = useElementSize();
-  const full = useHtmlImage(scene.imageUrl);
-  const thumb = useHtmlImage(scene.thumbUrl);
-  const image = full || thumb;
   const [drag, setDrag] = useState(null);
 
   const iw = scene.imageWidth;
@@ -71,10 +57,14 @@ export default function FocalCanvas({ scene, steps, step, aspect, onChange, onSe
   return (
     <div ref={wrapRef} className="relative min-h-0 flex-1 bg-ink-950">
       {ready && (
-        <Stage width={size.width} height={size.height}>
+        <div className="absolute overflow-hidden bg-ink-900" style={{ left: ox, top: oy, width: dw, height: dh, '--u': `${Math.max(dw, dh) / 1920}px` }}>
+          <PictureLayers picture={picture} className="absolute inset-0 size-full" />
+        </div>
+      )}
+      {ready && (
+        <Stage width={size.width} height={size.height} className="relative">
           <Layer>
-            <Rect x={ox} y={oy} width={dw} height={dh} fill="#0d0f14" />
-            {image && <KImage image={image} x={ox} y={oy} width={dw} height={dh} onClick={setFromPointer} onTap={setFromPointer} onMouseEnter={(e) => (e.target.getStage().container().style.cursor = 'crosshair')} onMouseLeave={(e) => (e.target.getStage().container().style.cursor = 'default')} />}
+            <Rect x={ox} y={oy} width={dw} height={dh} fill="transparent" onClick={setFromPointer} onTap={setFromPointer} onMouseEnter={(e) => (e.target.getStage().container().style.cursor = 'crosshair')} onMouseLeave={(e) => (e.target.getStage().container().style.cursor = 'default')} />
             {/* Dim everything outside the viewer frame */}
             <Group listening={false}>
               <Rect x={ox} y={oy} width={dw} height={Math.max(0, ry - oy)} fill="rgba(5,6,10,0.62)" />

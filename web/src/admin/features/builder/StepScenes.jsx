@@ -16,6 +16,7 @@ import { ConfirmDialog } from '../../components/ui/Modal.jsx';
 import { EmptyState } from '../../components/ui/Misc.jsx';
 import { uploadsApi } from '../../lib/api.js';
 import { cx } from '../../lib/utils.js';
+import { usePicture } from '../../hooks/usePicture.js';
 import StageCanvas from './StageCanvas.jsx';
 import CanvasCredit from './CanvasCredit.jsx';
 import FocalCanvas from './FocalCanvas.jsx';
@@ -23,11 +24,12 @@ import StepTimeline from './StepTimeline.jsx';
 import TextInspector from './TextInspector.jsx';
 import { SceneSettings, StepInspector } from './StepInspector.jsx';
 import { PanelTabs, StageControls } from './EditorToolbar.jsx';
+import { PictureRing, PictureStatus } from './PictureStatus.jsx';
 import { textOps } from './textOps.js';
 
 const round2 = (v) => Math.round(v * 100) / 100;
 
-function SceneItem({ scene, index, active, hasIssues, onSelect, onDuplicate, onDelete }) {
+function SceneItem({ scene, index, active, loading, hasIssues, onSelect, onDuplicate, onDelete }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: scene.sceneId });
   return (
     <li ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} className={cx('w-60 shrink-0 lg:w-auto', isDragging && 'relative z-10')}>
@@ -39,6 +41,7 @@ function SceneItem({ scene, index, active, hasIssues, onSelect, onDuplicate, onD
           <div className="relative h-11 w-16 shrink-0 overflow-hidden rounded-md bg-ink-800">
             <img src={scene.thumbUrl} alt="" className="size-full object-cover" draggable={false} />
             <span className="absolute bottom-0.5 left-0.5 rounded bg-black/70 px-1 text-[10px] font-semibold text-white">{index + 1}</span>
+            {loading && <span className="anim-fade absolute inset-0 grid place-items-center bg-black/50"><PictureRing /></span>}
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 truncate text-[13px] font-medium text-white">
@@ -58,7 +61,7 @@ function SceneItem({ scene, index, active, hasIssues, onSelect, onDuplicate, onD
 }
 
 /** Small exact render of the selected step (camera + settled text), shown in focal view. */
-function MiniPreview({ scene, step, aspect, focalOverride }) {
+function MiniPreview({ scene, picture, step, aspect, focalOverride }) {
   const width = 300;
   const height = Math.round(width / aspect);
   const s = focalOverride
@@ -69,6 +72,7 @@ function MiniPreview({ scene, step, aspect, focalOverride }) {
     <div className="pointer-events-none absolute right-2 bottom-2 hidden origin-bottom-right sm:block scale-[0.55] overflow-hidden rounded-lg shadow-pop ring-1 ring-white/15 sm:right-4 sm:bottom-4 sm:scale-75 2xl:scale-100">
       <SceneFrame
         scene={s}
+        picture={picture}
         progress={step.progress}
         width={width}
         height={height}
@@ -92,6 +96,9 @@ export default function StepScenes({ story, update, aspect, setAspect, issues })
   const stepIndex = steps.indexOf(step);
   const [textId, setTextId] = useState(null);
   const text = step?.textElements.find((t) => t.id === textId) || null;
+
+  // The scene's picture. The focal view, the stage, the small viewer, the ring and the line all follow it.
+  const picture = usePicture(scene ? { imageId: scene.imageId, url: scene.imageUrl, thumbUrl: scene.thumbUrl } : null);
 
   const [view, setView] = useState('focal');
   const [tab, setTab] = useState('step');
@@ -284,6 +291,7 @@ export default function StepScenes({ story, update, aspect, setAspect, issues })
                   scene={s}
                   index={i}
                   active={s.sceneId === scene.sceneId}
+                  loading={s.sceneId === scene.sceneId && picture.waiting}
                   hasIssues={sceneHasIssues(i)}
                   onSelect={() => { stopPreview(); setSceneId(s.sceneId); setTextId(null); setTab('step'); }}
                   onDuplicate={() => duplicateScene(s)}
@@ -323,7 +331,7 @@ export default function StepScenes({ story, update, aspect, setAspect, issues })
               onDuplicate={(id) => { const nid = uid('txt'); updTexts((list) => textOps.duplicate(list, id, nid)); setTextId(nid); }}
               onEditText={() => { setTab('text'); setFocusSignal((n) => n + 1); }}
               renderBackground={({ width, height }) => (
-                <SceneFrame scene={scene} progress={preview ?? step.progress} width={width} height={height} mode={preview != null ? 'play' : 'edit'} />
+                <SceneFrame scene={scene} picture={picture} progress={preview ?? step.progress} width={width} height={height} mode={preview != null ? 'play' : 'edit'} />
               )}
               overlay={preview != null ? (
                 <span className="pointer-events-none absolute top-2 right-2 rounded bg-amber-300 px-2 py-0.5 text-[11px] font-semibold text-black">Preview {Math.round(preview * 100)}%</span>
@@ -333,6 +341,7 @@ export default function StepScenes({ story, update, aspect, setAspect, issues })
             <>
               <FocalCanvas
                 scene={scene}
+                picture={picture}
                 steps={steps}
                 step={step}
                 aspect={aspect}
@@ -341,9 +350,10 @@ export default function StepScenes({ story, update, aspect, setAspect, issues })
                 onSelectStep={selectStep}
                 overlay={creditIcon}
               />
-              <MiniPreview scene={scene} step={step} aspect={aspect} focalOverride={dragFocal} />
+              <MiniPreview scene={scene} picture={picture} step={step} aspect={aspect} focalOverride={dragFocal} />
             </>
           )}
+          <PictureStatus picture={picture} />
         </div>
 
         <StepTimeline

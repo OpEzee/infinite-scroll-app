@@ -174,7 +174,7 @@ React 19 dashboard, served at `/admin/`.
 | `ImageUploader.jsx` | Story image list: upload, reorder, replace, remove. |
 | `StepIntro.jsx` | Step 2, Introduction: background, crop, intro text, overlay, footer toggle. |
 | `StepScenes.jsx` | Step 3, Scroll experience: scene list, focal view or stage, timeline, inspectors. |
-| `FocalCanvas.jsx` | Konva canvas to place a step's focal point and see the visible region. |
+| `FocalCanvas.jsx` | The whole picture with a Konva canvas over it, to place a step's focal point and see the visible region. |
 | `PictureStatus.jsx` | The ring, the line on top of a canvas and the note when a picture cannot be loaded. |
 | `StageCanvas.jsx` | Screen-shaped stage where text boxes are dragged and resized. |
 | `StepTimeline.jsx` | Zoom curve, step markers to drag, preview playhead, "+ Step". |

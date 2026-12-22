@@ -80,7 +80,7 @@ everything on the page follows it: the canvas, the ring, the line and the failur
 
 1. The new picture's preview (`thumbUrl`) shows at once.
 2. If the full file takes longer than 150 ms, the preview is blurred a little, a ring takes the
-   place of the tick on the clicked image, and a thin line moves along the top of the canvas
+   place of the tick on the clicked image (on the scene card's picture in step 3), and a thin line moves along the top of the canvas
    (`PictureStatus.jsx`). A faster load shows none of this.
 3. When the full file is downloaded and decoded it sharpens in over 0.3 s (at once with reduced
    motion).
@@ -92,7 +92,7 @@ everything on the page follows it: the canvas, the ring, the line and the failur
 - `lib/pictures.js` loads the files and remembers the ready ones. After a save that moves a
   picture or gives it a new id, `followPictures(imageChanges)` keeps it "the same picture", so
   the new file replaces the old one without the effect.
-- Draw a builder picture with `PictureLayers` (or pass `picture` to `IntroBackdrop`), never
+- Draw a builder picture with `PictureLayers` (or pass `picture` to `IntroBackdrop` or `SceneFrame`), never
   with a plain `<img>` whose `src` changes: browsers keep the old picture until the new file
   is there.
 
@@ -154,13 +154,17 @@ icon marks scenes with publish problems.
 
 Centre has two views:
 
-- **Focal point** (`FocalCanvas`, Konva): the whole image; click or drag to set the step's
+- **Focal point** (`FocalCanvas`): the whole image, drawn by the page with a transparent
+  Konva canvas over it for the marks; click or drag to set the step's
   focal point. A dashed frame shows exactly what a 1920-wide screen of the chosen shape
   will see at this zoom, with the other steps' points and a warning when the point cannot
   reach its screen position. A small live preview of the step sits in the corner
   (`MiniPreview`, using `SceneFrame`).
 - **Stage & text** (`StageCanvas` + `SceneFrame`): the scene drawn exactly as the reader
   sees it at this step, with draggable text boxes.
+
+Switching scenes shows the new scene's picture at once in both views and in the small preview
+([above](#pictures-while-they-load-cr4)).
 
 Below both: the **timeline** (`StepTimeline.jsx`): the zoom curve across the scene's scroll,
 step markers to drag to a new scroll position, a playhead to scrub, a play button (plays

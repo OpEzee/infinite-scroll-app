@@ -13,8 +13,9 @@ import { introCropView, isDefaultIntroCrop } from '../../../../shared/rules/defa
  *
  * mode 'play'  → camera + all text exactly as the viewer shows at `progress`.
  * mode 'edit'  → camera at `progress`, text supplied by `renderText` (editor handles drag).
+ * `picture` (from `usePicture`) shows the preview until the full file is ready.
  */
-export function SceneFrame({ scene, progress = 0, width, height, mode = 'play', textLayer = null, className = '' }) {
+export function SceneFrame({ scene, picture, progress = 0, width, height, mode = 'play', textLayer = null, className = '' }) {
   const unitPx = stageUnit(width, height);
   const steps = useMemo(() => sortSteps(scene?.animationSteps || []), [scene?.animationSteps]);
   const windows = useMemo(() => textWindows(steps), [steps]);
@@ -34,8 +35,12 @@ export function SceneFrame({ scene, progress = 0, width, height, mode = 'play', 
           className="sp-cam"
           style={{ width: scene.imageWidth, height: scene.imageHeight, transform: transformToCss(tr) }}
         >
-          {scene.thumbUrl && <img className="sp-img" src={scene.thumbUrl} alt="" draggable={false} />}
-          {scene.imageUrl && <img className="sp-img" src={scene.imageUrl} alt="" draggable={false} />}
+          {picture ? <PictureLayers picture={picture} className="sp-img" scale={tr.scale} /> : (
+            <>
+              {scene.thumbUrl && <img className="sp-img" src={scene.thumbUrl} alt="" draggable={false} />}
+              {scene.imageUrl && <img className="sp-img" src={scene.imageUrl} alt="" draggable={false} />}
+            </>
+          )}
         </div>
       </div>
       <SceneOverlay scene={scene} />
