@@ -7,7 +7,7 @@ Changes and corrections the owner asks for after review are change requests: eac
 [Change requests](#change-requests) below, with its own file in this folder when it needs one.
 
 **Last updated:** 2026-12-22
-**Now:** CR5 (safe when two people use the admin) is approved. CR5.1 goes to the ui session, then CR5.2 to the server session. CR1 to CR4 are done.
+**Now:** CR5 (safe when two people use the admin) is being built. CR4 waits for the owner's check. CR1 to CR3 are done. Next plans are being discussed; see [Queue](#queue).
 
 ## How to read this
 
@@ -53,6 +53,16 @@ Where work goes:
 | CR4 | Builder pictures: show at once that a picture is changing, and load it faster | [cr04-image-loading-feedback.md](cr04-image-loading-feedback.md) | 2026-12-22 | `completed` |
 | CR5 | Safe when two people use the admin: no accidental unpublishing or overwriting, separate sign-ins per tab, a password change signs out other devices | [cr05-safe-shared-editing.md](cr05-safe-shared-editing.md) | 2026-12-22 | `ongoing` |
 
+## Queue
+
+Approved plans go to the sessions one at a time (D20). When a plan is finished the owner checks it;
+feedback is reworked first, and the next plan starts only after the owner is satisfied.
+
+| Order | Plan | State |
+|---|---|---|
+| 1 | CR4 | Built and reviewed by the manager. Waits for the owner's check. |
+| 2 | CR5 | Being built (started before D20). The owner checks it when CR5.6 is done. |
+
 ## Decisions
 
 | No. | Question | Answer | Status |
@@ -76,6 +86,7 @@ Where work goes:
 | D17 | Editors cannot publish, but setting a story to draft deletes its published copy (and inactive hides it). Is that intended for editors? | | `open` |
 | D18 | CR5: what can someone do when their save is refused because the story was saved by someone else? | Save mine as a copy, or load the latest. No "overwrite anyway" button. | `decided` |
 | D19 | CR5: two sign-ins in one browser? | Each tab keeps its own sign-in. | `decided` |
+| D20 | How does work move from one plan to the next? | The owner and the manager discuss problems and write plans while the sessions build. Approved plans wait in the queue. The owner checks each finished plan: feedback is reworked; once satisfied, the manager sends the next approved plan. | `decided` |
 
 ## Waiting on the owner or others
 
