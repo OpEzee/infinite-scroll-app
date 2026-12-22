@@ -51,7 +51,7 @@ Where work goes:
 | CR2 | Required fields: red stars, cover required, step 1 and Update story locked until done | [cr02-required-fields.md](cr02-required-fields.md) | 2026-12-15 | `completed` |
 | CR3 | Folder restructure: `server/`, one `web/` for all React, `shared/rules` for what both use | [cr03-folder-restructure.md](cr03-folder-restructure.md) | 2026-12-15 | `completed` |
 | CR4 | Builder pictures: show at once that a picture is changing, and load it faster | [cr04-image-loading-feedback.md](cr04-image-loading-feedback.md) | 2026-12-22 | `completed` |
-| CR5 | Safe when two people use the admin: no accidental unpublishing or overwriting, separate sign-ins per tab, a password change signs out other devices | [cr05-safe-shared-editing.md](cr05-safe-shared-editing.md) | 2026-12-22 | `not-started` |
+| CR5 | Safe when two people use the admin: no accidental unpublishing or overwriting, separate sign-ins per tab, a password change signs out other devices | [cr05-safe-shared-editing.md](cr05-safe-shared-editing.md) | 2026-12-22 | `ongoing` |
 
 ## Decisions
 

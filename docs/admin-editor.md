@@ -64,8 +64,14 @@ a title.
 - The story lives in React state and every change goes through `update(recipe)`: an immer
   recipe that mutates a draft. Do not edit the story any other way.
 - A version counter marks it dirty; `contentOf(story)` (title, description, author,
-  aboutAuthor, bibliography, category, coverImage, status, intro, scenes) is what gets saved.
-- Saves go through one queue, so a manual save and an autosave never overlap.
+  aboutAuthor, bibliography, category, coverImage, intro, scenes) is what gets saved.
+- A save never sends the status (CR5): a page opened while the story was a draft would send
+  "draft" back after someone else published it and take the story off the website. After every
+  save the page takes the true status from the answer. Only the first save of a new story
+  sends the chosen one.
+- `changeStatus(status)` sends a status change on its own, at once. Edits that are not saved
+  yet stay unsaved and are saved as usual.
+- Saves and status changes go through one queue, so they never overlap.
 - **Autosave** after `autosaveDelay` seconds (default 3) of no changes, when the story has
   an id and a title and autosave is on (Settings, per browser).
 - After every save the server's `imageChanges` are applied with `relinkImages`, without
@@ -122,6 +128,11 @@ everything on the page follows it: the canvas, the ring, the line and the failur
   centre (saved as no crop). A new cover starts without a crop.
 - **Story details:** title (required), description, author (a new story starts with the
   creator's name; "Use my name"), category, status (Active is disabled until published).
+- **Status** changes at once, without saving the story. Taking a live story off the website
+  (Draft or Inactive) asks first: Draft removes the published copy, Inactive hides it until
+  it is Active again. The list and the top bar's buttons are locked while it runs; if it
+  fails, a message says why and the list goes back to the true status. A new story keeps its
+  choice for the first save.
 - **After the story:** "About the author" and "Bibliography" with italic and link buttons.
   Empty means hidden. New stories start with the default texts from `constants.js`.
 - **Story images** (`ImageUploader.jsx`, `useUploadQueue.js`): drop or pick files; each

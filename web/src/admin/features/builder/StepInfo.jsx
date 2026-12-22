@@ -136,7 +136,52 @@ function CoverPicker({ story, update }) {
   );
 }
 
-export default function StepInfo({ story, update, errors: rawErrors, onBusyChange }) {
+/** The Status list. A story that exists changes on the server at once; taking a live one off the website asks first. */
+function StatusSelect({ story, onChange, locked }) {
+  const [asking, setAsking] = useState(null); // the choice that waits for a yes
+  const [changing, setChanging] = useState(null); // the choice being sent
+  const live = story.isPublished && story.status === 'active';
+  const closeAsk = useCallback(() => setAsking(null), []); // stable, so the dialog keeps focus
+
+  const change = async (status) => {
+    setAsking(null);
+    setChanging(status);
+    await onChange(status);
+    setChanging(null);
+  };
+
+  return (
+    <Field
+      label="Status"
+      htmlFor="status"
+      hint={changing ? 'Changing the status…' : story.isPublished ? 'Active = visible to viewers.' : 'Publish to make it Active.'}
+    >
+      <Select
+        id="status"
+        value={changing || story.status}
+        disabled={locked}
+        onChange={(v) => (live && v !== 'active' ? setAsking(v) : change(v))}
+        options={[
+          { value: 'draft', label: 'Draft' },
+          { value: 'active', label: story.isPublished ? 'Active' : 'Active (publish first)', disabled: !story.isPublished },
+          { value: 'inactive', label: 'Inactive' },
+        ]}
+      />
+      <ConfirmDialog
+        open={!!asking}
+        title={asking === 'draft' ? 'Set this story to Draft?' : 'Set this story to Inactive?'}
+        description={`This takes the story off the website. ${asking === 'draft'
+          ? 'Draft removes the published copy, so the story must be published again.'
+          : 'Inactive hides it until you set it to Active again.'}`}
+        confirmLabel={asking === 'draft' ? 'Set to Draft' : 'Set to Inactive'}
+        onConfirm={() => change(asking)}
+        onClose={closeAsk}
+      />
+    </Field>
+  );
+}
+
+export default function StepInfo({ story, update, onStatus, statusLocked, errors: rawErrors, onBusyChange }) {
   const toast = useToast();
   const { admin } = useAuth();
   // A new story starts with the creator's name (the server uses it too if left untouched).
@@ -247,22 +292,7 @@ export default function StepInfo({ story, update, errors: rawErrors, onBusyChang
               <Field label="Category" htmlFor="cat" hint="Optional. Used for filters.">
                 <Input id="cat" value={story.category || ''} maxLength={60} placeholder="e.g. Travel" onChange={(e) => update((d) => { d.category = e.target.value; })} />
               </Field>
-              <Field
-                label="Status"
-                htmlFor="status"
-                hint={story.isPublished ? 'Active = visible to viewers.' : 'Publish to make it Active.'}
-              >
-                <Select
-                  id="status"
-                  value={story.status}
-                  onChange={(v) => update((d) => { d.status = v; })}
-                  options={[
-                    { value: 'draft', label: 'Draft' },
-                    { value: 'active', label: story.isPublished ? 'Active' : 'Active (publish first)', disabled: !story.isPublished },
-                    { value: 'inactive', label: 'Inactive' },
-                  ]}
-                />
-              </Field>
+              <StatusSelect story={story} onChange={onStatus} locked={statusLocked} />
             </div>
 
             <div className="mt-2 flex items-baseline justify-between gap-3 border-t border-ink-700/70 pt-5">

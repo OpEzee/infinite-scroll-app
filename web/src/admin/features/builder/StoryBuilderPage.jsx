@@ -34,13 +34,13 @@ export default function StoryBuilderPage() {
   const navigate = useNavigate();
   const toast = useToast();
   const { isAdmin } = useAuth();
-  const { story, update, save, create, dirty, saveState, loadError, reload, replaceFromServer } = useStoryEditor(id);
+  const { story, update, save, changeStatus, create, dirty, saveState, loadError, reload, replaceFromServer } = useStoryEditor(id);
 
   const step = id ? Math.min(3, Math.max(1, Number(params.get('step')) || 1)) : 1;
   const [aspect, setAspect] = useState(() => loadPrefs().stageAspect);
   const [infoErrors, setInfoErrors] = useState({});
   const [uploading, setUploading] = useState(false);
-  const [busy, setBusy] = useState(null); // 'draft' | 'publish' | 'preview' | 'continue'
+  const [busy, setBusy] = useState(null); // 'draft' | 'publish' | 'preview' | 'continue' | 'status' | 'back'
 
   const issues = useMemo(() => (story ? validateForPublish(story) : []), [story]);
   // Step 1's required fields (red stars), in page order. Steps 2 and 3 stay locked until all are there.
@@ -107,6 +107,8 @@ export default function StoryBuilderPage() {
     toast.success(story.isPublished ? 'Draft saved. The live version is unchanged until you update the story.' : 'Draft saved.');
     if (!id) navigate(`/stories/${saved.id}/edit?step=1`, { replace: true });
   });
+
+  const onStatus = (status) => run('status', () => changeStatus(status));
 
   const onPreview = () => run('preview', async () => {
     if (!story.title.trim() || !story.scenes.length) {
@@ -200,7 +202,7 @@ export default function StoryBuilderPage() {
         {step === 1 && (
           <div className="flex h-full flex-col">
             <div className="min-h-0 flex-1 overflow-y-auto">
-              <StepInfo story={story} update={update} errors={infoErrors} onBusyChange={setUploading} />
+              <StepInfo story={story} update={update} onStatus={onStatus} statusLocked={!!busy} errors={infoErrors} onBusyChange={setUploading} />
             </div>
             <div className="flex shrink-0 items-center justify-end gap-3 border-t border-ink-700/70 bg-ink-900 px-4 py-3 sm:px-6">
               {uploading ? (

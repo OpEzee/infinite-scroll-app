@@ -5,14 +5,16 @@ import { storiesApi, errorMessage } from '../../lib/api.js';
 import { followPictures } from '../../lib/pictures.js';
 import { loadPrefs } from '../../lib/utils.js';
 
-const CONTENT_KEYS = ['title', 'description', 'author', 'aboutAuthor', 'bibliography', 'category', 'coverImage', 'status', 'intro', 'scenes'];
+// What a save sends. Not the status: a page opened before someone else published would send the
+// old one back and take the story off the website. `changeStatus` changes it.
+const CONTENT_KEYS = ['title', 'description', 'author', 'aboutAuthor', 'bibliography', 'category', 'coverImage', 'intro', 'scenes'];
 const META_KEYS = ['id', 'isPublished', 'publishedAt', 'hasUnpublishedChanges', 'createdAt', 'updatedAt', 'sceneCount'];
 
 export const contentOf = (story) => Object.fromEntries(CONTENT_KEYS.map((k) => [k, story[k]]));
 
 /**
  * Owns the story being edited: immutable updates (immer), dirty tracking,
- * a serialized save queue (manual saves and autosaves never overlap) and autosave.
+ * a serialized queue (saves, autosaves and status changes never overlap) and autosave.
  */
 export function useStoryEditor(id) {
   const [story, setStory] = useState(() => (id ? null : createEmptyStory()));
@@ -63,6 +65,13 @@ export function useStoryEditor(id) {
     });
   };
 
+  /** Runs a request once the ones before it are done. */
+  const enqueue = (run) => {
+    const p = queue.current.then(run, run);
+    queue.current = p.catch(() => {});
+    return p;
+  };
+
   /** Saves the current content. Resolves to the saved story (or throws). */
   const save = useCallback(() => {
     const run = async () => {
@@ -81,16 +90,26 @@ export function useStoryEditor(id) {
         throw e;
       }
     };
-    const p = queue.current.then(run, run);
-    queue.current = p.catch(() => {});
-    return p;
+    return enqueue(run);
   }, []);
+
+  /**
+   * Changes the status on the server at once (or throws). Edits that are not saved yet stay
+   * unsaved. A new story keeps its choice for the first save.
+   */
+  const changeStatus = useCallback(async (status) => {
+    if (!storyRef.current.id) {
+      update((d) => { d.status = status; });
+      return;
+    }
+    await enqueue(async () => mergeMeta(await storiesApi.setStatus(storyRef.current.id, status)));
+  }, [update]);
 
   /** First save of a new story (POST). */
   const create = useCallback(async () => {
     setSaveState((s) => ({ ...s, saving: true, error: '' }));
     try {
-      const created = await storiesApi.create(contentOf(storyRef.current));
+      const created = await storiesApi.create({ ...contentOf(storyRef.current), status: storyRef.current.status });
       savedVersion.current = versionRef.current;
       const { imageChanges, ...meta } = created;
       followPictures(imageChanges);
@@ -125,5 +144,5 @@ export function useStoryEditor(id) {
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
   }, [dirty]);
 
-  return { story, update, save, create, dirty, saveState, loadError, reload: load, replaceFromServer };
+  return { story, update, save, changeStatus, create, dirty, saveState, loadError, reload: load, replaceFromServer };
 }

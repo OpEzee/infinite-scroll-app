@@ -3,7 +3,7 @@
 Back to the [plan](plan.md#change-requests).
 
 **Asked:** 2026-12-22, by the owner.
-**Status:** `not-started`
+**Status:** `ongoing`
 
 ## Why
 
@@ -75,7 +75,7 @@ running API.
 
 | No. | Task | Who | Status | Notes |
 |---|---|---|---|---|
-| CR5.1 | Builder: Status list uses the status endpoint, with the question for a live story; saves stop sending the status | ui | `not-started` | |
+| CR5.1 | Builder: Status list uses the status endpoint, with the question for a live story; saves stop sending the status | ui | `completed` | Gap 1 reproduced first: autosave in a tab opened before publishing took the story off the website (public page 200, then 404). Now it stays live and that tab shows Active. Checked on test stories, deleted afterwards: cancel and confirm for Draft and Inactive, back to Active, a change while an edit waits and while a save runs (both arrive, one after the other), a failed change, new stories saved as Draft and as Inactive. |
 | CR5.2 | Server: `PUT` ignores the status; `contentVersion` check on save, publish and image filing; 409 with name and time | server | `not-started` | Until CR5.3 a save without the number is still accepted. API tests: a stale save is refused and changes nothing, a stale page cannot unpublish, two saves at once let one through, stories without the number work. |
 | CR5.3 | Builder: send the number; the message with its two choices; autosave stops. Then the server requires the number | ui, server | `not-started` | Check that a copy keeps all its images, also one the other person removed from the story. If it cannot, say which picture is missing. |
 | CR5.4 | Server: `sessionVersion` in tokens; a password change returns a new token | server | `not-started` | API test: the old token is refused, the new one works, a token without the number works. |
