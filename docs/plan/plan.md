@@ -7,7 +7,7 @@ Changes and corrections the owner asks for after review are change requests: eac
 [Change requests](#change-requests) below, with its own file in this folder when it needs one.
 
 **Last updated:** 2026-12-22
-**Now:** CR4 (show at once that a picture is changing in the builder) is approved and goes to the ui session, starting with CR4.1. CR1, CR2 and CR3 are done.
+**Now:** CR1 to CR4 are done. CR5 is next.
 
 ## How to read this
 
@@ -50,7 +50,7 @@ Where work goes:
 | CR1 | Thumbnail crop: choose the part of the cover image shown on story cards (client feedback point 1) | [cr01-thumbnail-crop.md](cr01-thumbnail-crop.md) | 2026-12-15 | `completed` |
 | CR2 | Required fields: red stars, cover required, step 1 and Update story locked until done | [cr02-required-fields.md](cr02-required-fields.md) | 2026-12-15 | `completed` |
 | CR3 | Folder restructure: `server/`, one `web/` for all React, `shared/rules` for what both use | [cr03-folder-restructure.md](cr03-folder-restructure.md) | 2026-12-15 | `completed` |
-| CR4 | Builder pictures: show at once that a picture is changing, and load it faster | [cr04-image-loading-feedback.md](cr04-image-loading-feedback.md) | 2026-12-22 | `ongoing` |
+| CR4 | Builder pictures: show at once that a picture is changing, and load it faster | [cr04-image-loading-feedback.md](cr04-image-loading-feedback.md) | 2026-12-22 | `completed` |
 
 ## Decisions
 
