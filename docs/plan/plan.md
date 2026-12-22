@@ -7,7 +7,7 @@ Changes and corrections the owner asks for after review are change requests: eac
 [Change requests](#change-requests) below, with its own file in this folder when it needs one.
 
 **Last updated:** 2026-12-22
-**Now:** CR5 (safe when two people use the admin) is being built. CR4 waits for the owner's check. CR1 to CR3 are done. Next plans are being discussed; see [Queue](#queue).
+**Now:** Paused on 2026-12-22, to be continued on another computer. Start at [Continue here](#continue-here). CR5 (safe when two people use the admin) is half built. CR4 waits for the owner's check. CR1 to CR3 are done.
 
 ## How to read this
 
@@ -37,6 +37,42 @@ Where work goes:
 | A fault found while doing a planned item | That item's notes here. |
 | A change or correction the owner asks for | A row in [Change requests](#change-requests); its own file `crNN-<what-it-does>.md` if it has more than one task or needs a decision. |
 
+## Continue here
+
+Written on 2026-12-22, when work was paused to move to another computer. Remove this section
+once work is running again and its points are dealt with.
+
+**Where it stands:** CR5.1, CR5.2 and the builder half of CR5.3 are finished, checked and
+committed on `develop`. The server half of CR5.3 and everything after it is not begun; no
+half-finished code was left behind.
+
+**Next steps, in this order**
+
+1. Set up the new computer (below) and run `npm test`: 13 rules, 26 engine and 20 API tests pass.
+2. CR5.3, server half; then CR5.4, CR5.5, CR5.6. What to build and check is in
+   [cr05, Left to do](cr05-safe-shared-editing.md#left-to-do).
+3. The owner checks CR4 (can be done at any time), and CR5 when CR5.6 is done.
+4. The owner answers the open questions under [Waiting on](#waiting-on-the-owner-or-others).
+   Then the next plan is written.
+
+**What is not in the repository**
+
+| What | What to do on the new computer |
+|---|---|
+| `server/.env` (secrets, never committed) | The owner sets it up from `server/.env.example` ([development.md](../development.md#first-time-setup)). |
+| The stories, accounts and settings | They are in the MongoDB on the old computer. A new database starts empty: create the first admin and a test story, or the owner copies the database over. "testing", named in the CR notes, is such a story. |
+| The "ui" and "server" sessions and the manager's chat | Start new ones. D16 and D20 say how they work together. |
+
+**Working agreements that were only said in chat**
+
+- Commit finished, checked tasks directly on `develop` (D8, D9). The owner pushes or asks for
+  it; do not bring it up.
+- Ask before starting, stopping or restarting a service, each time. The API was started without
+  watch mode, so it needed a restart to run new server code.
+- The owner signs in themselves. Ask before creating any test account.
+- Never test on the owner's stories: use a duplicate and delete it afterwards.
+- Explain plans in simple words with a visual sketch, using the real wording of the screen.
+
 ## Overview
 
 | No. | Phase | Status |
@@ -51,7 +87,7 @@ Where work goes:
 | CR2 | Required fields: red stars, cover required, step 1 and Update story locked until done | [cr02-required-fields.md](cr02-required-fields.md) | 2026-12-15 | `completed` |
 | CR3 | Folder restructure: `server/`, one `web/` for all React, `shared/rules` for what both use | [cr03-folder-restructure.md](cr03-folder-restructure.md) | 2026-12-15 | `completed` |
 | CR4 | Builder pictures: show at once that a picture is changing, and load it faster | [cr04-image-loading-feedback.md](cr04-image-loading-feedback.md) | 2026-12-22 | `completed` |
-| CR5 | Safe when two people use the admin: no accidental unpublishing or overwriting, separate sign-ins per tab, a password change signs out other devices | [cr05-safe-shared-editing.md](cr05-safe-shared-editing.md) | 2026-12-22 | `ongoing` |
+| CR5 | Safe when two people use the admin: no accidental unpublishing or overwriting, separate sign-ins per tab, a password change signs out other devices | [cr05-safe-shared-editing.md](cr05-safe-shared-editing.md) | 2026-12-22 | `paused` |
 
 ## Queue
 
@@ -61,7 +97,24 @@ feedback is reworked first, and the next plan starts only after the owner is sat
 | Order | Plan | State |
 |---|---|---|
 | 1 | CR4 | Built and reviewed by the manager. Waits for the owner's check. |
-| 2 | CR5 | Being built (started before D20). The owner checks it when CR5.6 is done. |
+| 2 | CR5 | Paused after the builder half of CR5.3 (started before D20). The owner checks it when CR5.6 is done. |
+
+### Being discussed, not approved
+
+Nothing here may be built yet. Each needs the owner's yes, then a plan the owner approves.
+
+| Order | Problem | Where it stands |
+|---|---|---|
+| 1 | "+ Step" leaves the screen when a scene has many steps ([client point 11](../client-feedback-2026-11-23.md#11-step-navigation)) | Seen at 1440 × 900 from 11 steps on. Proposed with a sketch: the button stays fixed on the right, only the step chips scroll, a thin scroll bar shows when they do not fit, and a selected or new step moves into view. File: `StepTimeline.jsx`. Waits for the owner's answer; it would be CR6. |
+| 2 | Social icons only after Share is clicked (client point 7) | Not discussed yet. |
+| 3 | "LOOK A LITTLE CLOSER" title layout (client point 7) | Not discussed yet. |
+| 4 | Embedding in the Impart website (client point 8) | Needs a decision with the client. |
+| 5 | Mongoose 9 security upgrade, with the Node minimum corrected ([known-issues.md](../known-issues.md)) | Not discussed yet. |
+| 6 | A Users page in the admin, together with D17 | Not discussed yet. |
+
+Also open: an S3 bucket of the owner's own (D3), written answers to the client on points 2 and
+9, leftover story content (client point 7), and the out-of-date texts in
+[known-issues.md](../known-issues.md).
 
 ## Decisions
 
@@ -92,7 +145,11 @@ feedback is reworked first, and the next plan starts only after the owner is sat
 
 | Item | Affects |
 |---|---|
+| The owner's check of CR4: in a story, click different backgrounds in Introduction and switch scenes in Scroll experience. The new picture shows at once, blurred while it loads, then sharp | Closing CR4 in the queue |
+| Should "+ Step" stay fixed on the right, as in the sketch? | Writing CR6 |
+| Test accounts for two people | CR5.6; ask before creating them |
 | D17: the owner decides whether editors may take a story off the site (set it to draft) | The status rules for editors in `storyService.js`; nothing planned yet |
+
 ## 0. Project documentation and standards — `completed`
 
 Give every new session the knowledge it needs without searching the code: a small `CLAUDE.md`
