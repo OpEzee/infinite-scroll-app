@@ -57,6 +57,7 @@ export function useStoryEditor(id) {
       const next = produce(prev, (d) => {
         META_KEYS.forEach((k) => { d[k] = saved[k]; });
         d.status = saved.status;
+        d.imageSizes = saved.imageSizes; // the links to each size move with the images
       });
       return relinkImages(next, saved.imageChanges);
     });

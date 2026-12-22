@@ -80,8 +80,9 @@ everything on the page follows it: the canvas, the ring, the line and the failur
 
 1. The new picture's preview (`thumbUrl`) shows at once.
 2. If the full file takes longer than 150 ms, the preview is blurred a little, a ring takes the
-   place of the tick on the clicked image (on the scene card's picture in step 3), and a thin line moves along the top of the canvas
-   (`PictureStatus.jsx`). A faster load shows none of this.
+   place of the tick on the clicked image (on the scene card's picture in step 3), and a thin
+   line moves along the top of the canvas (`PictureStatus.jsx`). A faster load shows none of
+   this.
 3. When the full file is downloaded and decoded it sharpens in over 0.3 s (at once with reduced
    motion).
 4. If it fails, the preview stays and a note offers **Try again**.
@@ -89,6 +90,15 @@ everything on the page follows it: the canvas, the ring, the line and the failur
 - Only the picture asked for last can appear; the download of one that is no longer wanted is
   stopped. A picture that was loaded before appears directly.
 - Editing goes on as usual while a picture loads.
+- **File size:** `pictureFile` picks the smallest file in `story.imageSizes` that is sharp at
+  the width the picture is drawn at: the canvas (canvas zoom included), the intro crop or the
+  step's zoom (the deepest step while playing or scrubbing), and the screen's pixel density. A
+  larger file that is already loaded is used instead. When a zoom needs a larger file it
+  replaces the smaller one without the effect. A picture just uploaded has no sizes until the
+  next save, so its full file is used.
+- **Next pictures:** once the shown picture is ready, `useNextPictures` loads the step's other
+  pictures one at a time, starting with the next in the list. It stops while the shown picture
+  loads and when the step is left.
 - `lib/pictures.js` loads the files and remembers the ready ones. After a save that moves a
   picture or gives it a new id, `followPictures(imageChanges)` keeps it "the same picture", so
   the new file replaces the old one without the effect.

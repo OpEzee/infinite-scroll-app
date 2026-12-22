@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { Check, Crop, ImageOff, Monitor, Play, Plus, RotateCcw, Square } from 'lucide-react';
 import { stageUnit } from '@rules/constants.js';
 import { createIntroText, fitCropBoxToShape, introCropBox, editableImageCredit, introCropView, introImageId, introShowsFooter, setImageCredit, isDefaultIntroCrop, moveCropBox, resizeCropBox, switchIntroImage, uid, zoomCropBox } from '@rules/defaults.js';
+import { introDrawnWidth, screenInfo } from '@engine/imageSizes.js';
 import { enterOffset } from '@engine/text.js';
 import { PictureLayers } from '@ui/PictureLayers.jsx';
 import { IntroBackdrop } from '@ui/SceneFrame.jsx';
@@ -20,7 +21,8 @@ import { PictureRing, PictureStatus } from './PictureStatus.jsx';
 import { textOps } from './textOps.js';
 import { cx } from '../../lib/utils.js';
 import { useFooterSettings } from '../../hooks/useFooterSettings.js';
-import { usePicture } from '../../hooks/usePicture.js';
+import { useNextPictures, usePicture } from '../../hooks/usePicture.js';
+import { pictureFile } from '../../lib/pictures.js';
 
 /** Plays the intro text animation inside the editor stage (same tween as the viewer). */
 function IntroPlayback({ texts, width, height, onDone }) {
@@ -207,6 +209,7 @@ export default function StepIntro({ story, update, aspect, setAspect }) {
   const [focusSignal, setFocusSignal] = useState(0);
   const [cropping, setCropping] = useState(false);
   const [liveCrop, setLiveCrop] = useState(null); // while dragging / zooming, before it is saved
+  const [stage, setStage] = useState(null); // px size of the stage, to choose the image file
   const selected = texts.find((t) => t.id === selectedId) || null;
 
   const images = useMemo(() => {
@@ -223,15 +226,23 @@ export default function StepIntro({ story, update, aspect, setAspect }) {
   }, [story.coverImage, story.scenes]);
 
   const fallback = story.coverImage || (story.scenes[0] && { imageId: story.scenes[0].imageId, url: story.scenes[0].imageUrl, thumbUrl: story.scenes[0].thumbUrl, width: story.scenes[0].imageWidth, height: story.scenes[0].imageHeight });
-  // The picture on the stage. The stage, crop mode, the crop previews, the ring and the line all follow it.
-  const picture = usePicture(intro.imageUrl
-    ? { imageId: intro.imageId, url: intro.imageUrl, thumbUrl: intro.thumbUrl || images.find((i) => i.imageId === intro.imageId)?.thumbUrl }
-    : fallback);
   const cropW = intro.imageUrl ? intro.imageWidth : fallback?.width;
   const cropH = intro.imageUrl ? intro.imageHeight : fallback?.height;
   const hasImage = Boolean(intro.imageUrl || fallback?.url);
   // The crop box in fractions of the image (the whole image when nothing is cropped).
   const crop = introCropBox(liveCrop ?? intro.crop, cropW, cropH);
+
+  // The file that is sharp at the size the stage draws a picture with this crop.
+  const fileFor = (img, imgCrop) => stage && pictureFile(story.imageSizes?.[img.imageId], img.url, introDrawnWidth({ w: img.width, h: img.height }, imgCrop, { ...stage, dpr: screenInfo().dpr }));
+  const shown = intro.imageUrl
+    ? { imageId: intro.imageId, url: intro.imageUrl, thumbUrl: intro.thumbUrl || images.find((i) => i.imageId === intro.imageId)?.thumbUrl, width: cropW, height: cropH }
+    : fallback;
+  // The picture on the stage. The stage, crop mode, the crop previews, the ring and the line all follow it.
+  const picture = usePicture(shown && { ...shown, url: fileFor(shown, crop) });
+  // Then the other backgrounds, starting with the one below it in the list.
+  const at = images.findIndex((i) => i.imageId === shown?.imageId);
+  useNextPictures([...images.slice(at + 1), ...images.slice(0, Math.max(0, at))].map((i) => fileFor(i, intro.layouts?.[i.imageId]?.crop)), picture.settled);
+
   const r4 = (v) => +v.toFixed(4);
 
   // Saves the box with the screen shape it was framed at; the whole image needs no saved crop.
@@ -373,6 +384,7 @@ export default function StepIntro({ story, update, aspect, setAspect }) {
             onDelete={(id) => { editTexts((list) => textOps.remove(list, id)); setSelectedId(null); }}
             onDuplicate={(id) => { const nid = uid('txt'); editTexts((list) => textOps.duplicate(list, id, nid)); setSelectedId(nid); }}
             onEditText={() => { setTab('text'); setFocusSignal((n) => n + 1); }}
+            onSize={setStage}
             renderBackground={({ width, height }) => (
               <>
                 <IntroBackdrop intro={intro} fallbackImage={fallback} crop={crop} picture={picture} />

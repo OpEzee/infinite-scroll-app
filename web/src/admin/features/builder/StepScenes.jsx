@@ -6,6 +6,7 @@ import { AlertCircle, Copy, Crosshair, GripVertical, Monitor, Plus, Trash2 } fro
 import { stageUnit } from '@rules/constants.js';
 import { sceneLengths } from '@engine/layout.js';
 import { sortSteps } from '@engine/camera.js';
+import { sceneDrawnWidth, sceneMaxZoom, screenInfo } from '@engine/imageSizes.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { cloneScene, collectImageIds, createStep, createTextElement, sceneImageCredit, uid } from '@rules/defaults.js';
 import { SceneFrame } from '@ui/SceneFrame.jsx';
@@ -16,7 +17,8 @@ import { ConfirmDialog } from '../../components/ui/Modal.jsx';
 import { EmptyState } from '../../components/ui/Misc.jsx';
 import { uploadsApi } from '../../lib/api.js';
 import { cx } from '../../lib/utils.js';
-import { usePicture } from '../../hooks/usePicture.js';
+import { useNextPictures, usePicture } from '../../hooks/usePicture.js';
+import { pictureFile } from '../../lib/pictures.js';
 import StageCanvas from './StageCanvas.jsx';
 import CanvasCredit from './CanvasCredit.jsx';
 import FocalCanvas from './FocalCanvas.jsx';
@@ -60,9 +62,11 @@ function SceneItem({ scene, index, active, loading, hasIssues, onSelect, onDupli
   );
 }
 
+const MINI_WIDTH = 300;
+
 /** Small exact render of the selected step (camera + settled text), shown in focal view. */
 function MiniPreview({ scene, picture, step, aspect, focalOverride }) {
-  const width = 300;
+  const width = MINI_WIDTH;
   const height = Math.round(width / aspect);
   const s = focalOverride
     ? { ...scene, animationSteps: scene.animationSteps.map((x) => (x.stepId === step.stepId ? { ...x, focalPoint: { ...x.focalPoint, ...focalOverride } } : x)) }
@@ -97,9 +101,6 @@ export default function StepScenes({ story, update, aspect, setAspect, issues })
   const [textId, setTextId] = useState(null);
   const text = step?.textElements.find((t) => t.id === textId) || null;
 
-  // The scene's picture. The focal view, the stage, the small viewer, the ring and the line all follow it.
-  const picture = usePicture(scene ? { imageId: scene.imageId, url: scene.imageUrl, thumbUrl: scene.thumbUrl } : null);
-
   const [view, setView] = useState('focal');
   const [tab, setTab] = useState('step');
   const [zoom, setZoom] = useState(1);
@@ -109,6 +110,25 @@ export default function StepScenes({ story, update, aspect, setAspect, issues })
   const [focusSignal, setFocusSignal] = useState(0);
   const [toDelete, setToDelete] = useState(null);
   const raf = useRef(0);
+  const showStage = view === 'stage' || preview != null;
+  const [stageSize, setStageSize] = useState(null); // px size of each view's canvas, to choose the image file
+  const [focalSize, setFocalSize] = useState(null);
+
+  // The file that is sharp at the size this view draws a scene's picture, at a step's zoom.
+  const fileFor = (s, stepZoom) => {
+    const size = showStage ? stageSize : focalSize;
+    if (!size) return null;
+    const { dpr } = screenInfo();
+    const width = showStage
+      ? sceneDrawnWidth(s, stepZoom, { ...size, dpr })
+      : Math.max(sceneDrawnWidth({ ...s, fit: 'contain' }, 1, { ...size, dpr }), sceneDrawnWidth(s, stepZoom, { W: MINI_WIDTH, H: MINI_WIDTH / aspect, dpr }));
+    return pictureFile(story.imageSizes?.[s.imageId], s.imageUrl, width);
+  };
+  // The scene's picture. The focal view, the stage, the small viewer, the ring and the line all follow it.
+  // Playing or scrubbing passes through every step, so it needs the deepest zoom.
+  const picture = usePicture(scene ? { imageId: scene.imageId, thumbUrl: scene.thumbUrl, url: fileFor(scene, preview != null ? sceneMaxZoom(scene) : step?.zoomLevel || 1) } : null);
+  // Then the other scenes, starting with the next one; a scene opens on its first step.
+  useNextPictures([...scenes.slice(sceneIndex + 1), ...scenes.slice(0, Math.max(0, sceneIndex))].map((s) => fileFor(s, sortSteps(s.animationSteps || [])[0]?.zoomLevel || 1)), picture.settled);
 
   // Keep selection valid when scenes/steps change.
   useEffect(() => { if (!scene && scenes[0]) setSceneId(scenes[0].sceneId); }, [scene, scenes]);
@@ -265,7 +285,6 @@ export default function StepScenes({ story, update, aspect, setAspect, issues })
   };
 
   const sceneHasIssues = (i) => issues.some((e) => e.path.startsWith(`scenes.${i}.`));
-  const showStage = view === 'stage' || preview != null;
 
   if (!step) {
     return (
@@ -330,6 +349,7 @@ export default function StepScenes({ story, update, aspect, setAspect, issues })
               onDelete={(id) => { updTexts((list) => textOps.remove(list, id)); setTextId(null); }}
               onDuplicate={(id) => { const nid = uid('txt'); updTexts((list) => textOps.duplicate(list, id, nid)); setTextId(nid); }}
               onEditText={() => { setTab('text'); setFocusSignal((n) => n + 1); }}
+              onSize={setStageSize}
               renderBackground={({ width, height }) => (
                 <SceneFrame scene={scene} picture={picture} progress={preview ?? step.progress} width={width} height={height} mode={preview != null ? 'play' : 'edit'} />
               )}
@@ -349,6 +369,7 @@ export default function StepScenes({ story, update, aspect, setAspect, issues })
                 onDragFocal={setDragFocal}
                 onSelectStep={selectStep}
                 overlay={creditIcon}
+                onSize={setFocalSize}
               />
               <MiniPreview scene={scene} picture={picture} step={step} aspect={aspect} focalOverride={dragFocal} />
             </>

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { stageUnit } from '@rules/constants.js';
 import { clamp } from '@engine/easing.js';
 import { TextElementView } from '@ui/TextElementView.jsx';
@@ -11,6 +11,7 @@ const SNAP = 0.012;
 /**
  * A stage of the chosen aspect ratio that renders text exactly like the viewer
  * (same component, same --u scaling) and lets the admin drag/resize text boxes.
+ * `onSize({ W, H })` reports the stage size in px, canvas zoom included.
  */
 export default function StageCanvas({
   aspect,
@@ -24,6 +25,7 @@ export default function StageCanvas({
   onDuplicate,
   onEditText,
   overlay,
+  onSize,
 }) {
   const [wrapRef, box] = useElementSize();
   const stageRef = useRef(null);
@@ -35,6 +37,7 @@ export default function StageCanvas({
   const width = Math.round(fitW * zoom);
   const height = Math.round(width / aspect);
   const unit = stageUnit(width, height);
+  useLayoutEffect(() => { if (width > 0) onSize?.({ W: width, H: height }); }, [width, height, onSize]);
 
   const startDrag = (e, t, mode) => {
     if (e.button !== 0) return;

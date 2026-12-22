@@ -1,3 +1,5 @@
+import { pickImageUrl } from '@engine/imageSizes.js';
+
 /**
  * Loads the builder's full pictures and remembers which ones are ready, so a picture that was
  * shown once appears directly the next time. Used through `usePicture`.
@@ -11,6 +13,18 @@ const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
 /** True when the file is downloaded and can be shown at once. */
 export const isPictureReady = (url) => Boolean(url && files.get(url)?.ready);
+
+/**
+ * The file to show for a picture drawn `width` device px wide: the smallest that is still sharp
+ * (`sizes` from story.imageSizes; the full file when none are listed), or a larger one that is
+ * already here.
+ */
+export function pictureFile(sizes, fullUrl, width) {
+  const url = pickImageUrl(sizes, fullUrl, width);
+  if (isPictureReady(url)) return url;
+  const w = sizes?.find((s) => s.url === url)?.w;
+  return (w && sizes.find((s) => s.w > w && isPictureReady(s.url))?.url) || url;
+}
 
 function start(url) {
   const img = new window.Image();

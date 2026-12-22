@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { Circle, Group, Label, Layer, Line, Rect, Stage, Tag, Text } from 'react-konva';
 import { cameraTransform, projectPoint, visibleRegion } from '@engine/camera.js';
 import { clamp01 } from '@engine/easing.js';
@@ -12,15 +12,19 @@ const r4 = (v) => Math.round(v * 10000) / 10000;
  * Focal point editor: the whole image (contain-fit), the focal marker (click or drag),
  * and the exact region the viewer will show for this step's zoom on the chosen screen shape.
  * The picture itself (`picture`, from `usePicture`) is drawn by the page, under the canvas.
+ * `onSize({ W, H })` reports the room it has for the picture, in px.
  */
-export default function FocalCanvas({ scene, picture, steps, step, aspect, onChange, onSelectStep, onDragFocal, overlay }) {
+export default function FocalCanvas({ scene, picture, steps, step, aspect, onChange, onSelectStep, onDragFocal, overlay, onSize }) {
   const [wrapRef, size] = useElementSize();
   const [drag, setDrag] = useState(null);
 
   const iw = scene.imageWidth;
   const ih = scene.imageHeight;
   const pad = 36;
-  const k = Math.max(0.0001, Math.min((size.width - pad * 2) / iw, (size.height - pad * 2) / ih));
+  const W = size.width - pad * 2;
+  const H = size.height - pad * 2;
+  useLayoutEffect(() => { if (W > 0 && H > 0) onSize?.({ W, H }); }, [W, H, onSize]);
+  const k = Math.max(0.0001, Math.min(W / iw, H / ih));
   const dw = iw * k;
   const dh = ih * k;
   const ox = (size.width - dw) / 2;

@@ -151,10 +151,10 @@ React 19 dashboard, served at `/admin/`.
 | `fonts.js` | Bundled fonts (Inter, Playfair Display, Montserrat, Lora, Oswald, Space Grotesk, Cormorant Garamond, Bebas Neue, Lato). |
 | `lib/api.js` | axios client, token store, `authApi`, `storiesApi`, `uploadsApi`, `settingsApi`, `fontsApi`, error helpers. |
 | `lib/utils.js` | `cx`, date and size formatting, editor preferences (`sf_prefs`). |
-| `lib/pictures.js` | Loads the builder's full pictures and remembers the ready ones. |
+| `lib/pictures.js` | Loads the builder's full pictures, remembers the ready ones and picks the file size (`pictureFile`). |
 | `context/AuthContext.jsx` | Signed-in account, login, logout, session expiry. |
 | `context/ToastContext.jsx` | Toast messages. |
-| `hooks/` | `useElementSize`, `useCustomFonts` (uploaded font list, shared), `useFooterSettings` (footer settings, shared), `usePicture` (preview now, full picture when ready). |
+| `hooks/` | `useElementSize`, `useCustomFonts` (uploaded font list, shared), `useFooterSettings` (footer settings, shared), `usePicture` (preview now, full picture when ready) and `useNextPictures` (loads the others ahead). |
 | `components/layout/` | `AppLayout` (sidebar, `ProtectedRoute`, `Brand`), `ErrorBoundary`. |
 | `components/ui/` | `Button`; `Fields` (`Field`, `RequiredMark`, `Input`, `Textarea`, `Select`, `NumberInput`, `RangeField`, `Toggle`, `Segmented`, `ColorField`); `Misc` (`StatusBadge`, `Spinner`, `EmptyState`, `ErrorState`, `PageHeader`, `Skeleton`); `Modal`, `ConfirmDialog`. |
 | `pages/` | `LoginPage`, `DashboardPage`, `StoriesPage`, `SettingsPage`, `StoryPreviewPage`. |

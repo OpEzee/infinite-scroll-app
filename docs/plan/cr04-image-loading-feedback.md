@@ -57,5 +57,19 @@ Details:
 |---|---|---|---|---|
 | CR4.1 | Introduction step: preview at once, ring in place of the tick, line on top, sharpen when ready, note when loading fails; also in crop mode and the small crop previews | ui | `completed` | Done when a first click on each image shows its preview at once, and fast clicking always ends on the last one. Done: one `usePicture` hook drives the stage, crop mode, the crop previews, the ring, the line and the note. The preview shows in the first frame after a click; blur, ring and line come only after 150 ms, so a fast load does not flash them. Checked on a copy of "testing": first clicks (3 to 6 s from S3), seven clicks 120 ms apart, a second click, crop mode, a cropped cover, a failed picture and Try again, and a save that gave the loading picture a new id (simulated: this server does not copy images on save). |
 | CR4.2 | Scenes step: the same in the focal view, the Stage & text view and the small viewer, with the ring on the scene card | ui | `completed` | Done when switching scenes never shows the previous scene's picture. Done: the same `usePicture` drives both views, the small viewer and the ring (over the scene card's picture; there is no tick in this list). In the focal view the page now draws the picture under a transparent Konva canvas, so it uses the same layers as the rest. Checked: both views, five scene clicks 100 ms apart, and setting the focal point by click and drag while the picture was still loading, through an autosave. |
-| CR4.3 | Load the file that fits the canvas, and load the other pictures in the background | ui | `not-started` | Done when the network list shows the smaller file, the picture stays sharp at every canvas zoom, and the new download time is measured against the table above. |
+| CR4.3 | Load the file that fits the canvas, and load the other pictures in the background | ui | `completed` | Done when the network list shows the smaller file, the picture stays sharp at every canvas zoom, and the new download time is measured against the table above. Done; figures in [Measured after CR4.3](#measured-after-cr43). At every canvas zoom and at 1x and 3x step zoom the loaded file was at least 1.1 times as wide as the picture was drawn. Fault found and fixed: the builder kept the size links from when the story was opened, which go stale when a save moves the pictures; it now takes the new ones from each save. |
 | CR4.4 | Full check on a slowed connection: both steps, a new upload, preview and the public story unchanged; `npm test`, build, docs | ui, manager | `not-started` | Checked on a test copy, deleted afterwards. |
+
+## Measured after CR4.3
+
+Same four pictures of "testing", 2026-12-22, 1440 × 900 window, from S3, no cache. Times are
+from the browser, 2 or 3 downloads each.
+
+| File | Used for | Size | Download |
+|---|---|---|---|
+| Full (what the editor loaded before) | 200% canvas zoom, 3x step zoom | 1.1 to 2.4 MB | 1.9 to 12.0 s |
+| `w1920` (1144 to 1316 px wide) | Introduction and Stage & text at Fit to 150% | 337 to 602 KB | 0.8 to 2.1 s |
+| `w960` (572 to 658 px wide) | Focal view | 89 to 135 KB | 0.3 to 2.1 s |
+
+Median download: 5.0 s for the full file, 1.3 s for `w1920`, 0.6 s for `w960`. That wait is
+only for the first picture: the others were loaded in the background and showed at once.

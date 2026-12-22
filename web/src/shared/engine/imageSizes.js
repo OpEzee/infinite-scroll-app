@@ -38,13 +38,18 @@ export function sceneMaxZoom(scene) {
   return Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, ...zooms));
 }
 
-/** How wide (device px) a scene's picture is drawn at its deepest zoom on this screen. */
-export function sceneNeededWidth(scene, { W, H, dpr } = screenInfo()) {
+/** How wide (device px) a scene's picture is drawn at `zoom` on a stage of W × H px. */
+export function sceneDrawnWidth(scene, zoom, { W, H, dpr } = screenInfo()) {
   const iw = scene?.imageWidth;
   const ih = scene?.imageHeight;
   if (!iw || !ih) return 0;
   const base = scene.fit === 'contain' ? Math.min(W / iw, H / ih) : Math.max(W / iw, H / ih);
-  return iw * base * sceneMaxZoom(scene) * dpr;
+  return iw * base * zoom * dpr;
+}
+
+/** How wide (device px) a scene's picture is drawn at its deepest zoom on this screen. */
+export function sceneNeededWidth(scene, screen = screenInfo()) {
+  return sceneDrawnWidth(scene, sceneMaxZoom(scene), screen);
 }
 
 /** The file to load for a scene's full image. */
@@ -62,16 +67,17 @@ export function introPicture(story) {
   return s?.imageUrl ? { id: s.imageId, url: s.imageUrl, w: s.imageWidth, h: s.imageHeight } : null;
 }
 
+/** How wide (device px) an intro picture of w × h is drawn on a stage of W × H px, with its crop. */
+export function introDrawnWidth({ w, h } = {}, crop, { W, H, dpr } = screenInfo()) {
+  if (!w || !h) return W * dpr;
+  return dpr * (isDefaultIntroCrop(crop) ? w * Math.max(W / w, H / h) : introCropView(crop, w, h, W, H).image.width);
+}
+
 /** The file to load for the intro (cover) picture: sized to the screen and its crop. */
 export function introImageUrl(story, screen = screenInfo()) {
   const pic = introPicture(story);
   if (!pic) return null;
-  const { W, H, dpr } = screen;
-  let needed = W * dpr;
-  if (pic.w && pic.h) {
-    const crop = story?.intro?.crop;
-    const drawnWidth = isDefaultIntroCrop(crop) ? pic.w * Math.max(W / pic.w, H / pic.h) : introCropView(crop, pic.w, pic.h, W, H).image.width;
-    needed = drawnWidth * dpr * 1.05; // the cover grows ~4% as it leaves
-  }
+  const grows = pic.w && pic.h ? 1.05 : 1; // the cover grows ~4% as it leaves
+  const needed = introDrawnWidth(pic, story?.intro?.crop, screen) * grows;
   return pickImageUrl(story?.imageSizes?.[pic.id], pic.url, needed, screen);
 }

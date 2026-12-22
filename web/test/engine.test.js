@@ -177,6 +177,23 @@ test('image sizes: the smallest file that stays sharp on this screen at the deep
   assert.equal(introImageUrl({ ...cover, intro: { crop: { x: 0.25, y: 0.25, w: 0.25, h: 0.25 } } }, laptop), 'xl', 'a small crop is enlarged, so needs the biggest file');
 });
 
+test('image sizes: how wide a picture is drawn on an editor stage', async () => {
+  const { sceneDrawnWidth, introDrawnWidth } = await import('../src/shared/engine/imageSizes.js');
+  const stage = { W: 800, H: 450, dpr: 1 };
+  const scene = { imageWidth: 2000, imageHeight: 3000 }; // portrait: covers the stage by its width
+  assert.equal(sceneDrawnWidth(scene, 1, stage), 800);
+  assert.equal(sceneDrawnWidth(scene, 2.5, stage), 2000, 'grows with the step zoom');
+  assert.equal(sceneDrawnWidth(scene, 1, { W: 1600, H: 900, dpr: 1 }), 1600, 'and with the canvas zoom');
+  assert.equal(sceneDrawnWidth(scene, 1, { ...stage, dpr: 2 }), 1600, 'and with the screen density');
+  assert.equal(sceneDrawnWidth({ ...scene, fit: 'contain' }, 1, stage), 300, 'the whole picture: limited by its height');
+  assert.equal(sceneDrawnWidth({}, 1, stage), 0, 'unknown size');
+
+  const pic = { w: 2000, h: 3000 };
+  assert.equal(introDrawnWidth(pic, null, stage), 800);
+  assert.equal(Math.round(introDrawnWidth(pic, { x: 0, y: 0, w: 0.5, h: 0.1875 }, stage)), 1600, 'half the width fills the stage');
+  assert.equal(introDrawnWidth({}, null, { ...stage, dpr: 2 }), 1600, 'unknown size: the stage width');
+});
+
 test('every wheel notch moves the camera, in proportion to the admin zoom speed', async () => {
   const { sceneLengths } = await import('../src/shared/engine/layout.js');
   const { SCROLL_LENGTH_MAX } = await import('../../shared/rules/constants.js');

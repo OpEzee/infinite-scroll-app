@@ -142,6 +142,8 @@ The server sends `story.imageSizes` (`{ [imageId]: [{ w, h, url }] }`, smallest 
   largest. Screens under 768 px wide never get more than the 3840 px file.
 - **Intro:** the width the cover is drawn at, with its crop, × DPR × 1.05 (it grows about 4%
   as it leaves).
+- **Builder:** `sceneDrawnWidth` and `introDrawnWidth` give the width at a stage size and zoom;
+  see [admin-editor.md](admin-editor.md#pictures-while-they-load-cr4).
 - An image without sizes uses its `imageUrl`.
 
 ## The player (`web/src/shared/ui/StoryPlayer.jsx`)
@@ -197,7 +199,7 @@ it preloads its pictures itself, and draws them with plain `<img>` elements.
 
 ## Tests
 
-`web/test/engine.test.js` (18 tests) covers the camera, scene opening, zoom speed, wheel
+`web/test/engine.test.js` (19 tests) covers the camera, scene opening, zoom speed, wheel
 response, merged stops, reachable points, layout, text timing, motion blur and image sizes.
 `web/test/coverCrop.test.js` (5 tests) covers the thumbnail crop. The rules they rely on
 (stage unit, intro crop and backgrounds, credits, rich text, fonts, publish validation, the

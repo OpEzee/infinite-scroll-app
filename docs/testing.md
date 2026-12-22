@@ -21,9 +21,9 @@ alone: `npm --prefix shared test`, `npm --prefix web test`, `npm --prefix server
 - They force GridFS (`IMAGE_STORAGE=gridfs`) and use the folder `test-app`, so no S3
   bucket is ever touched. They set their own `JWT_SECRET`; `server/.env` is not read.
 
-## Engine and rules tests (36 tests)
+## Engine and rules tests (37 tests)
 
-`web/test/engine.test.js` (18 tests), the animation engine with no browser: camera
+`web/test/engine.test.js` (19 tests), the animation engine with no browser: camera
 position, zoom and clamping, scene opening, zoom speed, wheel response, copied and edge focal
 points, scene layout, text timing, motion blur and image size choice. The test names are
 listed in [animation-engine.md](animation-engine.md#tests).
