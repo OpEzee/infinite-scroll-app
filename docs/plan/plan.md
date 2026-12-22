@@ -7,7 +7,7 @@ Changes and corrections the owner asks for after review are change requests: eac
 [Change requests](#change-requests) below, with its own file in this folder when it needs one.
 
 **Last updated:** 2026-12-22
-**Now:** CR1 to CR4 are done. CR5 is next.
+**Now:** CR5 (safe when two people use the admin) is approved. CR5.1 goes to the ui session, then CR5.2 to the server session. CR1 to CR4 are done.
 
 ## How to read this
 
@@ -51,6 +51,7 @@ Where work goes:
 | CR2 | Required fields: red stars, cover required, step 1 and Update story locked until done | [cr02-required-fields.md](cr02-required-fields.md) | 2026-12-15 | `completed` |
 | CR3 | Folder restructure: `server/`, one `web/` for all React, `shared/rules` for what both use | [cr03-folder-restructure.md](cr03-folder-restructure.md) | 2026-12-15 | `completed` |
 | CR4 | Builder pictures: show at once that a picture is changing, and load it faster | [cr04-image-loading-feedback.md](cr04-image-loading-feedback.md) | 2026-12-22 | `completed` |
+| CR5 | Safe when two people use the admin: no accidental unpublishing or overwriting, separate sign-ins per tab, a password change signs out other devices | [cr05-safe-shared-editing.md](cr05-safe-shared-editing.md) | 2026-12-22 | `not-started` |
 
 ## Decisions
 
@@ -73,6 +74,8 @@ Where work goes:
 | D15 | CR3: what short import names do React files use? | `@ui`, `@engine`, `@rules`. Engine files use relative paths, because Node runs them too. | `decided` |
 | D16 | Who does the work from now on? | The main session is the manager: it plans with the owner and reviews. Work goes to two sessions, "ui" (front-end) and "server" (back-end, shared rules, deploy). They may use subagents when that saves at least about 10 minutes and stays accurate. | `decided` |
 | D17 | Editors cannot publish, but setting a story to draft deletes its published copy (and inactive hides it). Is that intended for editors? | | `open` |
+| D18 | CR5: what can someone do when their save is refused because the story was saved by someone else? | Save mine as a copy, or load the latest. No "overwrite anyway" button. | `decided` |
+| D19 | CR5: two sign-ins in one browser? | Each tab keeps its own sign-in. | `decided` |
 
 ## Waiting on the owner or others
 
