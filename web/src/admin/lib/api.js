@@ -43,6 +43,12 @@ export function errorMessage(err, fallback = 'Something went wrong.') {
 
 export const errorDetails = (err) => err?.response?.data?.error?.details || [];
 
+/** Who saved the story and when, if a save or publish was refused because it changed meanwhile; else null. */
+export function storyChanged(err) {
+  const error = err?.response?.data?.error;
+  return err?.response?.status === 409 && error?.code === 'story_changed' ? error.data || {} : null;
+}
+
 // ---- endpoints --------------------------------------------------------------------
 export const authApi = {
   login: (body) => http.post('/auth/login', body).then((r) => r.data),
@@ -55,10 +61,11 @@ export const storiesApi = {
   list: (params) => http.get('/stories', { params }).then((r) => r.data),
   get: (id) => http.get(`/stories/${id}`).then((r) => r.data.story),
   create: (body) => http.post('/stories', body).then((r) => r.data.story),
+  /** `body.contentVersion`: the version the content is based on (409 `story_changed` if it moved on). */
   update: (id, body) => http.put(`/stories/${id}`, body).then((r) => r.data.story),
   remove: (id) => http.delete(`/stories/${id}`),
   setStatus: (id, status) => http.patch(`/stories/${id}/status`, { status }).then((r) => r.data.story),
-  publish: (id) => http.post(`/stories/${id}/publish`).then((r) => r.data.story),
+  publish: (id, contentVersion) => http.post(`/stories/${id}/publish`, { contentVersion }).then((r) => r.data.story),
   duplicate: (id) => http.post(`/stories/${id}/duplicate`).then((r) => r.data.story),
   stats: () => http.get('/dashboard/stats').then((r) => r.data),
 };

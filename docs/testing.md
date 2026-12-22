@@ -21,7 +21,7 @@ alone: `npm --prefix shared test`, `npm --prefix web test`, `npm --prefix server
 - They force GridFS (`IMAGE_STORAGE=gridfs`) and use the folder `test-app`, so no S3
   bucket is ever touched. They set their own `JWT_SECRET`; `server/.env` is not read.
 
-## Engine and rules tests (37 tests)
+## Engine and rules tests (39 tests)
 
 `web/test/engine.test.js` (19 tests), the animation engine with no browser: camera
 position, zoom and clamping, scene opening, zoom speed, wheel response, copied and edge focal
@@ -37,6 +37,9 @@ the Cite text.
 4:3 box; a saved box is snapped to 4:3 and kept inside the image; move, corner resize and zoom
 keep the shape; card placement and other card shapes centring on the box; full file for small
 boxes and rounding on save.
+
+`web/test/missingPictures.test.js` (2 tests) covers the pictures missing from a copy (CR5):
+named by where they are used; one the server did not file counts only if its file does not load.
 
 ## Server tests (`server/test/api.test.js`, 20 tests)
 

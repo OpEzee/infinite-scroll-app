@@ -21,10 +21,12 @@ function releaseImage(imageId, storyAfter) {
   uploadsApi.remove(imageId).catch(() => {});
 }
 
-function CoverPicker({ story, update }) {
+function CoverPicker({ story, update, onBusyChange }) {
   const toast = useToast();
   const fileRef = useRef(null);
   const [progress, setProgress] = useState(null);
+  const uploading = progress !== null;
+  useEffect(() => { onBusyChange(uploading); }, [uploading, onBusyChange]);
   const [picking, setPicking] = useState(false);
   // Crop thumbnail pop-up: opens by itself after a new cover is chosen, starting at the centre.
   const [cropping, setCropping] = useState(false);
@@ -206,8 +208,12 @@ export default function StepInfo({ story, update, onStatus, statusLocked, errors
       d.scenes.forEach((s, i) => { s.order = i; });
     });
   }, { storyId: story.id });
-  const busy = queue.busy || Object.keys(replacing).length > 0;
-  useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
+  const [coverBusy, setCoverBusy] = useState(false);
+  const busy = queue.busy || coverBusy || Object.keys(replacing).length > 0;
+  useEffect(() => {
+    onBusyChange?.(busy);
+    return () => onBusyChange?.(false); // leaving the step unlocks the page's buttons
+  }, [busy, onBusyChange]);
 
   const addFiles = (files) => {
     const rejected = queue.add(files);
@@ -265,7 +271,7 @@ export default function StepInfo({ story, update, onStatus, statusLocked, errors
                 <h2 className="text-[15px] font-semibold text-white">Cover image<RequiredMark /></h2>
                 <p className="text-xs text-ink-400">The large image on the story card</p>
               </div>
-              <CoverPicker story={story} update={update} />
+              <CoverPicker story={story} update={update} onBusyChange={setCoverBusy} />
             </div>
 
             <div className="flex items-baseline justify-between gap-3">

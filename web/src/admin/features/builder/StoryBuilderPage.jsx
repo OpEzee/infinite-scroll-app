@@ -4,10 +4,11 @@ import { ArrowLeft, ArrowRight, Check, CloudOff, Eye, Loader2, Save } from 'luci
 import { validateForPublish } from '@rules/validate.js';
 import { Button } from '../../components/ui/Button.jsx';
 import PublishButton from './PublishButton.jsx';
+import StoryChangedDialog from './StoryChangedDialog.jsx';
 import { ErrorState, Spinner, StatusBadge } from '../../components/ui/Misc.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { storiesApi, errorDetails, errorMessage } from '../../lib/api.js';
+import { errorDetails, errorMessage, storyChanged } from '../../lib/api.js';
 import { cx, loadPrefs } from '../../lib/utils.js';
 import { useStoryEditor } from './useStoryEditor.js';
 import StepInfo from './StepInfo.jsx';
@@ -34,7 +35,10 @@ export default function StoryBuilderPage() {
   const navigate = useNavigate();
   const toast = useToast();
   const { isAdmin } = useAuth();
-  const { story, update, save, changeStatus, create, dirty, saveState, loadError, reload, replaceFromServer } = useStoryEditor(id);
+  const {
+    story, update, save, changeStatus, publish, create, dirty, saveState,
+    conflict, saveCopy, leave, loadLatest, loadError, reload,
+  } = useStoryEditor(id);
 
   const step = id ? Math.min(3, Math.max(1, Number(params.get('step')) || 1)) : 1;
   const [aspect, setAspect] = useState(() => loadPrefs().stageAspect);
@@ -81,7 +85,7 @@ export default function StoryBuilderPage() {
     try {
       await fn();
     } catch (e) {
-      toast.error(errorMessage(e));
+      if (!storyChanged(e)) toast.error(errorMessage(e)); // StoryChangedDialog tells that one
     } finally {
       setBusy(null);
     }
@@ -123,10 +127,9 @@ export default function StoryBuilderPage() {
   // The button is locked while `issues` is not empty (PublishButton shows them on hover).
   const onPublish = () => run('publish', async () => {
     if (issues.length) return;
-    const saved = await persist();
+    await persist();
     try {
-      const published = await storiesApi.publish(saved.id);
-      replaceFromServer({ status: published.status, isPublished: true, publishedAt: published.publishedAt, hasUnpublishedChanges: false });
+      await publish();
       toast.success(story.isPublished ? 'Story updated on the website.' : 'Published! The story is now live on the website.');
     } catch (e) {
       // The server runs the same check; if it still finds something, say what.
@@ -140,6 +143,19 @@ export default function StoryBuilderPage() {
     if (story?.id && dirty) await save();
     navigate('/stories');
   });
+
+  const openCopy = (copy, copyStep) => {
+    leave();
+    navigate(`/stories/${copy.id}/edit?step=${copyStep}`, { replace: true });
+  };
+
+  const onSaveCopy = async () => {
+    const copy = await saveCopy();
+    if (copy.missing.length) return copy; // the dialog names them first
+    toast.success(`Your version is saved as “${copy.title}”.`);
+    openCopy(copy, step);
+    return null;
+  };
 
   if (loadError) return <div className="p-10"><ErrorState message={loadError} onRetry={reload} /></div>;
   if (!story) return <Spinner className="h-full" label="Loading story…" />;
@@ -220,6 +236,16 @@ export default function StoryBuilderPage() {
         {step === 3 && <StepScenes story={story} update={update} aspect={aspect} setAspect={setAspect} issues={issues} />}
       </main>
 
+      {conflict && (
+        <StoryChangedDialog
+          conflict={conflict}
+          dirty={dirty}
+          uploading={uploading}
+          onSaveCopy={onSaveCopy}
+          onOpenCopy={(copy) => openCopy(copy, 1)}
+          onLoadLatest={loadLatest}
+        />
+      )}
     </div>
   );
 }

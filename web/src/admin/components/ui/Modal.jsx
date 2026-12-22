@@ -4,7 +4,8 @@ import { X } from 'lucide-react';
 import { Button } from './Button.jsx';
 import { cx } from '../../lib/utils.js';
 
-export function Modal({ open, onClose, title, description, children, footer, size = 'md' }) {
+/** `closable={false}`: only the buttons in `footer` close it (no ✕; pass no `onClose` either). */
+export function Modal({ open, onClose, closable = true, title, description, children, footer, size = 'md' }) {
   const ref = useRef(null);
   useEffect(() => {
     if (!open) return undefined;
@@ -33,9 +34,11 @@ export function Modal({ open, onClose, title, description, children, footer, siz
             <h2 id="modal-title" className="text-lg font-semibold text-white">{title}</h2>
             {description && <p className="mt-1 text-sm text-ink-300">{description}</p>}
           </div>
-          <button type="button" onClick={onClose} className="-mr-2 rounded-lg p-1.5 text-ink-400 hover:bg-ink-750 hover:text-white" aria-label="Close">
-            <X className="size-5" />
-          </button>
+          {closable && (
+            <button type="button" onClick={onClose} className="-mr-2 rounded-lg p-1.5 text-ink-400 hover:bg-ink-750 hover:text-white" aria-label="Close">
+              <X className="size-5" />
+            </button>
+          )}
         </div>
         {children && <div className="px-6 pt-4">{children}</div>}
         <div className="flex justify-end gap-2 px-6 pb-5 pt-6">{footer}</div>

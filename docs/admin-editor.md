@@ -56,7 +56,7 @@ stars) are done: a cover image, a title and at least one story image (CR2). Unti
 step 1's **Continue** and the step 2 and 3 buttons in the top bar are disabled, and beside
 Continue a line names what is missing, e.g. "Still needed: cover image" (the same text is the
 step buttons' tooltip). A link to step 2 or 3 of an incomplete story opens step 1. Continue
-saves and moves to step 2. Buttons are disabled while uploads run. **Save draft** needs only
+saves and moves to step 2. Buttons are disabled while uploads run, the cover's included. **Save draft** needs only
 a title.
 
 ### Editing state (`useStoryEditor.js`)
@@ -71,12 +71,33 @@ a title.
   sends the chosen one.
 - `changeStatus(status)` sends a status change on its own, at once. Edits that are not saved
   yet stay unsaved and are saved as usual.
-- Saves and status changes go through one queue, so they never overlap.
+- Saves, publishing and status changes go through one queue, so they never overlap.
 - **Autosave** after `autosaveDelay` seconds (default 3) of no changes, when the story has
   an id and a title and autosave is on (Settings, per browser).
 - After every save the server's `imageChanges` are applied with `relinkImages`, without
   marking the story dirty (see [images-and-storage.md](images-and-storage.md)).
 - Leaving the page with unsaved changes shows the browser's warning.
+
+### When someone else saved meanwhile (CR5)
+
+- Every save and publish sends `contentVersion`, the version the page's content is based on
+  (`baseVersion` in `useStoryEditor.js`). It is taken only from a load, the first save of a new
+  story and the page's own saves. Never take it from a status change, a publish or a refusal:
+  it can belong to a version the page has not shown, and the next save would overwrite that
+  version ([api.md](api.md#a-story-that-changed-meanwhile)).
+- When the server refuses with `story_changed`, nothing was saved or published. Autosave stops,
+  saves that wait in the queue are not sent, and the edits stay on the page.
+  `StoryChangedDialog.jsx` says who saved the story and when, and closes only through a choice:
+  - **Save mine as a copy** (`saveCopy`): a new draft, "<title> (Copy)", with the page's
+    version, which then opens in the builder. The other version stays as it is.
+  - **Load the latest** (`loadLatest`): drops the unsaved edits and shows the saved version.
+- There is no "overwrite anyway". If a choice fails, the dialog says why and stays. Both buttons
+  wait for running uploads.
+- **Pictures in the copy:** a picture the other person removed is deleted on the server when
+  they save, unless the published copy or another story still uses it. The copy cannot get it
+  back, and the browser may still show it from its cache. So `missingPictures`
+  (`lib/missingPictures.js`) looks for them after the copy is made, and the dialog names each
+  one (e.g. "Scene 4") before it opens the copy.
 
 ### Pictures while they load (CR4)
 
