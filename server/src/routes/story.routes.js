@@ -5,6 +5,7 @@ import {
   createStorySchema,
   idParamSchema,
   listQuerySchema,
+  publishSchema,
   statusSchema,
   updateStorySchema,
 } from '../validation/schemas.js';
@@ -40,8 +41,8 @@ router.patch('/:id/status', byId, validate(statusSchema), async (req, res) => {
   res.json({ story: await stories.setStatus(req.valid.params.id, req.valid.body.status, req.admin) });
 });
 
-router.post('/:id/publish', byId, requireRole('admin'), async (req, res) => {
-  res.json({ story: await stories.publishStory(req.valid.params.id, req.admin) });
+router.post('/:id/publish', byId, requireRole('admin'), validate(publishSchema), async (req, res) => {
+  res.json({ story: await stories.publishStory(req.valid.params.id, req.valid.body, req.admin) });
 });
 
 router.post('/:id/duplicate', byId, async (req, res) => {

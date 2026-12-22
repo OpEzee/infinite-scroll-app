@@ -174,8 +174,16 @@ const storyFields = {
 
 export const createStorySchema = z.object(storyFields);
 
+// The number of the version the page started from; see `contentVersion` in docs/data-model.md.
+const contentVersion = z.number().int().min(0);
+
+/**
+ * A content save. A `status` in the body is dropped, not refused: a page opened before CR5
+ * still sends one, and it must not take a published story off the website.
+ */
 export const updateStorySchema = z
   .object({
+    contentVersion,
     title: storyFields.title,
     description: z.string().max(2000),
     author: z.string().trim().max(120),
@@ -183,11 +191,13 @@ export const updateStorySchema = z
     bibliography: z.string().max(BIBLIOGRAPHY_MAX),
     category: z.string().trim().max(60),
     coverImage: imageRefSchema,
-    status: z.enum(STORY_STATUSES),
     intro: introSchema,
     scenes: z.array(sceneSchema).max(60),
   })
   .partial();
+
+/** Publish may come without a body. */
+export const publishSchema = z.object({ contentVersion }).partial().default({});
 
 export const statusSchema = z.object({ status: z.enum(STORY_STATUSES) });
 

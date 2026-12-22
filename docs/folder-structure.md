@@ -51,6 +51,7 @@ Express API. ES modules (`"type": "module"`). Entry `src/index.js`.
 | `src/services/adminService.js` | Accounts: bcrypt, login check, bootstrap admin, create admin. |
 | `src/validation/schemas.js` | All zod schemas: login, profile, story and its parts, list query, ids, footer. |
 | `src/utils/errors.js` | `ApiError` with helpers such as `notFound`, `conflict`, `unprocessable`. |
+| `src/utils/inOrder.js` | Runs jobs with the same key one after another; used per story for publish, status, image filing, clean-up and delete. |
 | `src/utils/serialize.js` | `newId()` (20 letters and digits), `now()`, `plain()` (`_id` to `id`, dates to ISO). |
 | `scripts/create-admin.js` | `npm run create-admin -- --email … --password … [--name …] [--role admin\|editor]`. |
 | `scripts/images-to-s3.js` | Checks S3, and copies GridFS images to S3 (`images:check`, `images:to-s3`). |

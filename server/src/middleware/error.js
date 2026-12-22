@@ -30,5 +30,9 @@ export function errorHandler(err, req, res, _next) {
       details = undefined;
     }
   }
-  res.status(status).json({ error: { message, ...(details ? { details } : {}) } });
+  // Only our own errors: `code` on a database or system error is not for the page.
+  const { code, data } = err instanceof ApiError ? err : {};
+  res.status(status).json({
+    error: { message, ...(details ? { details } : {}), ...(code ? { code } : {}), ...(data ? { data } : {}) },
+  });
 }

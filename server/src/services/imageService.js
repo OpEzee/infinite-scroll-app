@@ -2,8 +2,9 @@ import sharp from 'sharp';
 import { Image, PublishedStory, Setting, Story } from '../models/index.js';
 import { currentStore, rootFolder, storeOf } from './imageStore.js';
 import { ApiError } from '../utils/errors.js';
+import { inOrder } from '../utils/inOrder.js';
 import { newId, now, plain } from '../utils/serialize.js';
-import { relinkImages } from '../../../shared/rules/defaults.js';
+import { collectImageIds, relinkImages } from '../../../shared/rules/defaults.js';
 
 const FULL_MAX = 3840; // the default file (imageUrl): sharp on most screens up to ~2× zoom
 const THUMB_MAX = 640;
@@ -253,89 +254,115 @@ async function copyFiles(image, keys) {
   };
 }
 
+/** Filter for a write that may only land while the story still has the content it was read with. */
+export const atVersion = (story) => ({ _id: story._id, contentVersion: story.contentVersion || { $in: [0, null] } });
+
 /**
  * Files the images a story uses into the story's own folder:
  *  - an image not filed yet (new upload, or an old one from before S3) and used by no
  *    other story is MOVED there (same image id);
  *  - an image that belongs to another story (e.g. after Duplicate) is COPIED, so each
  *    story keeps its own files; the copy gets a new id.
- * Both the working copy and the published snapshot are updated.
+ * Both the working copy and the published snapshot are updated. Copying files can take
+ * seconds: if the story is saved again meanwhile, the links are put into the newer content.
  * Returns { changes: { oldId: { imageId, url, thumbUrl } }, missing: [ids] }.
  */
-export async function fileStoryImages(storyId, { dryRun = false, log = null, keepOld = false } = {}) {
-  const story = await Story.findById(String(storyId)).lean();
-  if (!story) return { changes: {}, missing: [] };
-  const pub = await PublishedStory.findById(story._id).lean();
-  const ids = [...new Set([...(story.imageIds || []), ...(pub?.imageIds || [])])];
-  if (!ids.length) return { changes: {}, missing: [] };
+export function fileStoryImages(storyId, options) {
+  return inOrder(String(storyId), () => fileImagesNow(String(storyId), options));
+}
 
-  const folder = dryRun ? story.folder || storyFolderName(story) : await ensureStoryFolder(story);
+async function fileImagesNow(storyId, { dryRun = false, log = null, keepOld = false } = {}) {
   const target = currentStore();
-  const changes = {};
+  const changes = {}; // moved or copied by this run
   const canonical = {}; // already filed: just make sure the links point at the right files
   const moved = [];
-  const missing = [];
+  let missing;
+  let story;
+  let done = false;
+  let rounds = 0;
 
-  const byId = new Map((await Image.find({ _id: { $in: ids } }).lean()).map((i) => [i._id, i]));
-  for (const id of ids) {
-    const image = byId.get(id);
-    if (!image) {
-      missing.push(id);
-      continue;
-    }
-    if (image.owner === story._id && (image.storage || 'gridfs') === target.name) {
-      canonical[id] = { imageId: id, url: image.url, thumbUrl: image.thumbUrl };
-      continue;
-    }
+  while (!done) {
+    rounds += 1;
+    missing = [];
+    story = await Story.findById(storyId).lean();
+    if (!story) break;
+    const pub = await PublishedStory.findById(story._id).lean();
+    const ids = [...new Set([...(story.imageIds || []), ...(pub?.imageIds || [])])].filter((id) => !changes[id]);
+    const folder = !ids.length || dryRun ? story.folder || storyFolderName(story) : await ensureStoryFolder(story);
 
-    const shared = image.owner ? image.owner !== story._id : await isImageReferenced(id, { exceptStory: story._id });
-    const newId_ = shared ? newId() : id;
-    const keys = fileKeys(`${rootFolder()}/stories/${folder}`, newId_, image.originalName);
-    log?.(`${shared ? 'copy' : 'move'} ${id} → ${keys.full}`);
-    if (dryRun) {
-      changes[id] = { imageId: newId_, url: '(dry run)', thumbUrl: '(dry run)' };
-      continue;
-    }
-    try {
-      const files = await copyFiles(image, keys);
-      const { url, thumbUrl } = files;
-      if (shared) {
-        const { _id, ...rest } = image;
-        await Image.create({ ...rest, ...files, _id: newId_, storage: target.name, owner: story._id, createdAt: now() });
-      } else {
-        await Image.updateOne({ _id: id }, { $set: { ...files, storage: target.name, owner: story._id } });
-        moved.push(image);
+    const byId = new Map((await Image.find({ _id: { $in: ids } }).lean()).map((i) => [i._id, i]));
+    for (const id of ids) {
+      const image = byId.get(id);
+      if (!image) {
+        missing.push(id);
+        continue;
       }
-      changes[id] = { imageId: newId_, url, thumbUrl };
-    } catch (err) {
-      if (!/file missing/.test(err.message)) throw err;
-      missing.push(id);
-      log?.(`  ! ${err.message} — skipped`);
+      if (image.owner === story._id && (image.storage || 'gridfs') === target.name) {
+        canonical[id] = { imageId: id, url: image.url, thumbUrl: image.thumbUrl };
+        continue;
+      }
+
+      const shared = image.owner ? image.owner !== story._id : await isImageReferenced(id, { exceptStory: story._id });
+      const newId_ = shared ? newId() : id;
+      const keys = fileKeys(`${rootFolder()}/stories/${folder}`, newId_, image.originalName);
+      log?.(`${shared ? 'copy' : 'move'} ${id} → ${keys.full}`);
+      if (dryRun) {
+        changes[id] = { imageId: newId_, url: '(dry run)', thumbUrl: '(dry run)' };
+        continue;
+      }
+      try {
+        const files = await copyFiles(image, keys);
+        const { url, thumbUrl } = files;
+        if (shared) {
+          const { _id, ...rest } = image;
+          await Image.create({ ...rest, ...files, _id: newId_, storage: target.name, owner: story._id, createdAt: now() });
+        } else {
+          await Image.updateOne({ _id: id }, { $set: { ...files, storage: target.name, owner: story._id } });
+          moved.push(image);
+        }
+        changes[id] = { imageId: newId_, url, thumbUrl };
+      } catch (err) {
+        if (!/file missing/.test(err.message)) throw err;
+        missing.push(id);
+        log?.(`  ! ${err.message} — skipped`);
+      }
     }
+    done = dryRun || await writeLinks(story, pub, { ...canonical, ...changes });
   }
 
-  const all = { ...canonical, ...changes };
-  const pick = (d) => JSON.stringify([d.coverImage, d.thumbnail, d.intro, d.scenes]);
-  const stale = (doc) => doc && pick(relinkImages(doc, all)) !== pick(doc);
-  if (!dryRun && (Object.keys(changes).length || stale(story) || stale(pub))) {
-    const fix = (doc) => {
-      const next = relinkImages(doc, all);
-      const ids2 = new Set();
-      if (next.coverImage?.imageId) ids2.add(next.coverImage.imageId);
-      if (next.intro?.imageId) ids2.add(next.intro.imageId);
-      (next.scenes || []).forEach((s) => s.imageId && ids2.add(s.imageId));
-      return { coverImage: next.coverImage ?? null, thumbnail: next.thumbnail ?? null, intro: next.intro ?? null, scenes: next.scenes || [], imageIds: [...ids2] };
-    };
-    const { thumbnail, ...storyFix } = fix(story);
-    await Story.updateOne({ _id: story._id }, { $set: { ...storyFix, ...(story.thumbnail ? { thumbnail } : {}) } });
-    if (pub) {
-      const { thumbnail: _t, ...pubFix } = fix(pub);
-      await PublishedStory.updateOne({ _id: pub._id }, { $set: pubFix });
-    }
+  if (!dryRun) {
     // Moved images: the old files are no longer used anywhere.
     if (!keepOld) await Promise.all(moved.map((img) => removeFiles(img)));
+    // The newer content may not use an image that was filed for the older one.
+    if (rounds > 1) await cleanupImages(Object.values(changes).map((c) => c.imageId));
   }
-  return { changes: dryRun ? changes : all, missing };
+  if (!story) return { changes: {}, missing: [] };
+  return { changes: dryRun ? changes : { ...canonical, ...changes }, missing };
+}
+
+/**
+ * Points the working copy and the snapshot at the filed images, where they do not already.
+ * False, with nothing written, when the story was saved again since `story` was read.
+ */
+async function writeLinks(story, pub, links) {
+  const pick = (d) => JSON.stringify([d.coverImage, d.thumbnail, d.intro, d.scenes]);
+  const fix = (doc) => {
+    const next = relinkImages(doc, links);
+    if (pick(next) === pick(doc)) return null;
+    return { coverImage: next.coverImage ?? null, thumbnail: next.thumbnail ?? null, intro: next.intro ?? null, scenes: next.scenes || [], imageIds: collectImageIds(next) };
+  };
+  const storyFix = fix(story);
+  if (storyFix) {
+    if (!story.thumbnail) delete storyFix.thumbnail;
+    const written = await Story.updateOne(atVersion(story), { $set: storyFix });
+    if (!written.matchedCount) return false;
+  }
+  const pubFix = pub && fix(pub);
+  if (pubFix) {
+    delete pubFix.thumbnail; // a snapshot has none
+    await PublishedStory.updateOne({ _id: pub._id }, { $set: pubFix });
+  }
+  return true;
 }
 
 /** The footer logo goes in settings/footer-logo (moved there if it was uploaded elsewhere). */

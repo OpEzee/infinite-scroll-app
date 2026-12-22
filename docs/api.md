@@ -21,7 +21,8 @@ this before adding or changing a route, or calling the API from a front-end. Fie
 ### Errors
 
 Every error is `{ "error": { "message": "…", "details": [ { "path": "…", "message": "…" } ] } }`
-(`details` only when there are any). Built with `ApiError` (`server/src/utils/errors.js`).
+(`details` only when there are any). Errors a page acts on also have a `code` and `data`; the
+only one so far is `story_changed` (below). Built with `ApiError` (`server/src/utils/errors.js`).
 
 | Status | When |
 |---|---|
@@ -29,7 +30,7 @@ Every error is `{ "error": { "message": "…", "details": [ { "path": "…", "me
 | 401 | No token, invalid or expired token, account gone, wrong email or password. |
 | 403 | Signed in but the role may not do this. |
 | 404 | Unknown id or route. |
-| 409 | Conflict: active without publishing, image still in use, email taken, font name is built in. |
+| 409 | Conflict: the story was saved by someone else meanwhile (`code: "story_changed"`), active without publishing, image still in use, email taken, font name is built in. |
 | 413 | JSON body over 2 MB. |
 | 422 | Story not ready to publish (`details` from `validateForPublish`), or footer buttons missing links. |
 | 429 | Too many login attempts. |
@@ -64,10 +65,10 @@ updatedAt, lastLoginAt }`. There are no endpoints to list, add or remove account
 | GET | `/` | A+E | Query `page` (1), `limit` (12, at most 50), `search`, `status` (`all`, `draft`, `active`, `inactive`), `sort` (`newest`, `oldest`, `updated`, `title`) | `{ items, pagination: { page, limit, total, totalPages }, counts: { all, active, inactive, draft } }` |
 | POST | `/` | A+E | Story fields; `title` required. `status: active` gives 409. | 201 `{ story }` with `imageChanges` |
 | GET | `/:id` | A+E | | `{ story }` with `imageSizes` |
-| PUT | `/:id` | A+E | Any story fields (partial); `title` cannot be empty | `{ story }` with `imageSizes` and `imageChanges` |
+| PUT | `/:id` | A+E | Any story fields (partial) except `status`, which is ignored; `title` cannot be empty. Optional `contentVersion`. | `{ story }` with `imageSizes` and `imageChanges`. 409 `story_changed`. |
 | DELETE | `/:id` | **A** | | 204. Deletes the working copy and the snapshot, then unused images. |
 | PATCH | `/:id/status` | A+E | `{ status }` | `{ story }`. `active` before publishing gives 409; `draft` unpublishes. |
-| POST | `/:id/publish` | **A** | | `{ story }`. 422 with `details` when `validateForPublish` finds problems. |
+| POST | `/:id/publish` | **A** | Optional `{ contentVersion }`; the body may be left out | `{ story }`. 409 `story_changed`; 422 with `details` when `validateForPublish` finds problems. |
 | POST | `/:id/duplicate` | A+E | | 201 `{ story }`: a draft named "<title> (Copy)". |
 
 - List items are summaries (no scenes): `title`, `description`, `category`, `coverImage`,
@@ -83,6 +84,39 @@ updatedAt, lastLoginAt }`. There are no endpoints to list, add or remove account
   the story's images into its folder. The editor applies it with `relinkImages`
   ([images-and-storage.md](images-and-storage.md)).
 - `imageSizes` is `{ [imageId]: [{ w, h, url }] }`, smallest first.
+- Every `{ story }` has `contentVersion` ([data-model.md](data-model.md)), 0 for older stories.
+
+### A story that changed meanwhile
+
+A page sends the `contentVersion` it started from with PUT and publish. When the story has been
+saved since, the answer is 409 and nothing has changed on the server:
+
+```json
+{ "error": {
+  "message": "Ed saved a newer version of this story. Your changes were not saved.",
+  "code": "story_changed",
+  "data": {
+    "contentVersion": 4,
+    "savedAt": "2026-12-22T05:12:30.120Z",
+    "savedByName": "Ed",
+    "savedByYou": false
+  }
+} }
+```
+
+- `contentVersion` is the number the story has now. `savedAt` and `savedByName` are those of
+  the last **content** save, not of a later publish or status change. `savedByName` is `null`
+  when that account no longer exists ("Someone" in the message).
+- `savedByYou`: the last save came from the same account, so from another tab or device. The
+  message then starts "You saved a newer version of this story in another tab or device."
+- For publish the message ends "It was not published." There are no `details`.
+- A page may take over the number only together with the content it belongs to: from GET, POST
+  (create, duplicate) and its own PUT. **Not** from the answer to a status change or publish,
+  nor from the 409: those can hold the number of a version the page has never shown, and its
+  next save would then overwrite that version.
+- The answer to a PUT is always that save's own content and number, also when someone saved
+  again while its images were being filed.
+- Without `contentVersion` both calls work as before (until CR5.3).
 
 ## Dashboard
 

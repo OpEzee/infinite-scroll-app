@@ -84,7 +84,7 @@ out and the player uses `imageUrl`.
 
 ## Filing images into the story folder (`fileStoryImages`)
 
-Runs after every create, save and duplicate (`withFiledImages` in `storyService.js`), for
+Runs after every create, content save and duplicate (`fileImages` in `storyService.js`), for
 every image in the working copy and the published snapshot:
 
 - Already in this story's folder and in the current store → nothing to do.
@@ -97,7 +97,12 @@ every image in the working copy and the published snapshot:
   or originals are just left out.
 
 Both the working copy and the snapshot are then rewritten with `relinkImages`, and their
-`imageIds` updated. If filing fails, the save still succeeds and filing runs again next
+`imageIds` updated. The working copy is written only if its `contentVersion` is still the one
+that was read. If someone saved meanwhile (copying can take seconds with S3), filing starts
+again from the newer content, reuses the files it already copied and removes those the newer
+content does not use. Old files of moved images are deleted only after the links are written.
+Filing, clean-up, publish, status changes and delete of one story never overlap (`inOrder`).
+If filing fails, the save still succeeds and filing runs again next
 save.
 
 The save response includes `imageChanges` (`{ oldId: { imageId, url, thumbUrl } }`). The
@@ -112,7 +117,7 @@ the cover, thumbnail, intro image and each scene's `imageId`, `imageUrl` and `th
 
 | When | What happens |
 |---|---|
-| Story saved and an image no longer used | `cleanupImages(removed)` runs in the background. |
+| Story saved and an image no longer used | `cleanupImages(removed)` runs in the background, after the save is accepted and its images are filed. |
 | Story deleted | `cleanupImages` for every image of the working copy and snapshot. |
 | Footer logo replaced | The old logo is cleaned up. |
 | `DELETE /api/uploads/:id` (the builder removes an image) | Refused with 409 if any story, snapshot or the footer uses it. |

@@ -48,6 +48,12 @@ const storySchema = new Schema({
   publishedAt: { type: Date, default: null },
   publishedVersion: { type: Number, default: 0 },
   hasUnpublishedChanges: { type: Boolean, default: false },
+  // Up by 1 with every content save, so a save based on an older version can be refused.
+  // Missing on older stories, which counts as 0. Who and when belong to that content save;
+  // updatedAt / updatedBy also change on publish and status changes.
+  contentVersion: { type: Number, default: 0 },
+  contentUpdatedAt: { type: Date, default: null },
+  contentUpdatedBy: { type: String, default: null },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now, index: true },
   createdBy: { type: String, default: null },

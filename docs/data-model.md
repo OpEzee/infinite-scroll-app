@@ -71,10 +71,12 @@ Sources of truth, which must stay in step:
 | `folder` | Image folder name, `<slug of title>-<first 6 characters of id, lower case>`. Set when the story is created and kept when it is renamed. |
 | `isPublished`, `publishedAt`, `publishedVersion` | Set by Publish. |
 | `hasUnpublishedChanges` | True when a published story's content was saved after the last Publish. |
-| `createdAt`, `updatedAt`, `createdBy`, `updatedBy` | `updatedAt` is indexed. |
+| `contentVersion` | Number, 0 on a new story or a copy, up by 1 with every content save. Publish, status changes and image filing do not raise it. Missing on stories from before CR5, which counts as 0. |
+| `contentUpdatedAt`, `contentUpdatedBy` | When and by whom the content was last saved. Missing or `null` on stories last saved before CR5: use `updatedAt`, `updatedBy`. |
+| `createdAt`, `updatedAt`, `createdBy`, `updatedBy` | `updatedAt` is indexed. `updatedAt` and `updatedBy` also change on publish and status changes. |
 
-Derived fields are recomputed on every write (`derived()` in `storyService.js`), and scene
-`order` is renumbered 0, 1, 2… in sorted order.
+Derived fields are recomputed on every content save (`derived()` in `storyService.js`), and
+scene `order` is renumbered 0, 1, 2… in sorted order.
 
 ### publishedStories (snapshot)
 
@@ -193,8 +195,8 @@ fractions of the scroll: duration 0.1, delay 0.
 | Action | Endpoint | Effect |
 |---|---|---|
 | Create | `POST /api/stories` | New working copy, status `draft`. Asking for `active` gives 409. |
-| Save | `PUT /api/stories/:id` | Updates the working copy and files its images. Sets `hasUnpublishedChanges` if the story is published and content changed. Images no longer used are cleaned up. A `status` in the body follows the status rules below (`PATCH /status` runs the same code). |
-| Publish | `POST /api/stories/:id/publish` (admin) | Runs `validateForPublish`; 422 with the list if it fails. Writes the snapshot, sets status `active`, `isPublished`, `publishedVersion + 1`, clears `hasUnpublishedChanges`. |
+| Save | `PUT /api/stories/:id` | Updates the working copy, raises `contentVersion` and files its images. Sets `hasUnpublishedChanges` if the story is published. Images no longer used are cleaned up. A `status` in the body is ignored; with no content field nothing changes. |
+| Publish | `POST /api/stories/:id/publish` (admin) | Runs `validateForPublish`; 422 with the list if it fails. Sets status `active`, `isPublished`, `publishedVersion + 1`, writes the snapshot, then clears `hasUnpublishedChanges`. |
 | Status `active` | `PATCH /api/stories/:id/status` | Only if published (409 otherwise). Also updates the snapshot's status. |
 | Status `inactive` | same | Snapshot kept, hidden from readers. |
 | Status `draft` | same | Deletes the snapshot: the story is unpublished. |
@@ -202,6 +204,25 @@ fractions of the scroll: duration 0.1, delay 0.
 | Delete | `DELETE /api/stories/:id` (admin) | Deletes both copies and cleans up their images. |
 
 Readers see a story only when its snapshot exists and its status is `active`.
+
+### Two people on one story (CR5)
+
+- Save and Publish take the `contentVersion` the page started from. If the story has moved on
+  they are refused with 409 `story_changed` ([api.md](api.md#a-story-that-changed-meanwhile))
+  and nothing is touched: not the story, the snapshot or any image. Until CR5.3 the number is
+  optional; without it a save goes on top of whatever is there.
+- The check and the write are one database step: the number is in the update's filter
+  (`atVersion`). A save also has `isPublished` in its filter, so `hasUnpublishedChanges` is
+  right when someone publishes or unpublishes at the same moment.
+- Publish marks the story first, with `hasUnpublishedChanges` on, then writes the snapshot,
+  then clears the flag only if `contentVersion` is still the published one. A save that lands
+  in between leaves it on.
+- A status change writes only the status and publish fields.
+- Filing images writes the links only into the content it read; after a newer save it starts
+  again from that one, reusing the files it already copied.
+- Publish, status changes, filing, clean-up and delete of one story run one after another
+  (`inOrder`). This queue is in the server's memory, so it assumes one server process; the
+  `contentVersion` checks do not.
 
 `validateForPublish` requires: a title; a cover image (CR2; a draft may have none, so the
 admin `thumbnail` can still fall back to scene 1, but a published story always has its own
