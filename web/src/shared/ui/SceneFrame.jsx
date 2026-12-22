@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { stageUnit } from '../../../../shared/rules/constants.js';
 import { cameraAt, cameraTransform, sortSteps, transformToCss } from '../engine/camera.js';
 import { textStateAt, textWindows } from '../engine/text.js';
+import { PictureLayers } from './PictureLayers.jsx';
 import { TextElementView } from './TextElementView.jsx';
 import { applyBackdrop, applyLens, backdropStyle } from './lens.js';
 import { introCropView, isDefaultIntroCrop } from '../../../../shared/rules/defaults.js';
@@ -80,8 +81,9 @@ function useElementSize(ref) {
  * as large as fits; if its shape differs from the screen, a blurred copy of the picture fills
  * the rest. Without a crop the image simply covers the screen, as before.
  * `children` sit on the picture itself (their corners follow the crop), above the overlay.
+ * `picture` (the editor only, from `usePicture`) shows the preview until the full file is ready.
  */
-export function IntroBackdrop({ intro, fallbackImage, crop, src: srcOverride, children }) {
+export function IntroBackdrop({ intro, fallbackImage, crop, src: srcOverride, picture, children }) {
   const own = Boolean(intro?.imageUrl);
   // `src`: the same picture in a size picked for the screen (the player); else the full file.
   const src = srcOverride || (own ? intro.imageUrl : fallbackImage?.url || null);
@@ -93,29 +95,25 @@ export function IntroBackdrop({ intro, fallbackImage, crop, src: srcOverride, ch
   const ih = (own ? intro.imageHeight : fallbackImage?.height) || natural?.h;
   const view = !isDefaultIntroCrop(box) && iw && ih && frame?.w && frame?.h ? introCropView(box, iw, ih, frame.w, frame.h) : null;
 
+  const onLoad = (e) => setNatural({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight });
+  const cropStyle = view ? { left: view.image.left, top: view.image.top, width: view.image.width, height: view.image.height } : undefined;
+  // The blurred copy around a crop looks the same from the small preview.
+  const fillSrc = picture ? picture.preview || picture.src : src;
+
   return (
     <>
       <div ref={frameRef} className="sp-intro-media">
-        {src && !view && (
-          <img
-            className="sp-intro-img"
-            src={src}
-            alt=""
-            draggable={false}
-            onLoad={(e) => setNatural({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
-          />
+        {src && !view && (picture
+          ? <PictureLayers picture={picture} className="sp-intro-img" onLoad={onLoad} />
+          : <img className="sp-intro-img" src={src} alt="" draggable={false} onLoad={onLoad} />
         )}
         {src && view && (
           <>
-            {!view.fillsScreen && <img className="sp-intro-img sp-intro-fill" src={src} alt="" draggable={false} aria-hidden="true" />}
+            {!view.fillsScreen && fillSrc && <img key={picture?.key} className="sp-intro-img sp-intro-fill" src={fillSrc} alt="" draggable={false} aria-hidden="true" />}
             <div className="sp-intro-crop" style={view.frame}>
-              <img
-                className="sp-intro-crop-img"
-                src={src}
-                alt=""
-                draggable={false}
-                style={{ left: view.image.left, top: view.image.top, width: view.image.width, height: view.image.height }}
-              />
+              {picture
+                ? <PictureLayers picture={picture} className="sp-intro-crop-img" style={cropStyle} />
+                : <img className="sp-intro-crop-img" src={src} alt="" draggable={false} style={cropStyle} />}
             </div>
           </>
         )}

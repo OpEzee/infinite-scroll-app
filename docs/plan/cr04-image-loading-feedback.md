@@ -3,7 +3,7 @@
 Back to the [plan](plan.md#change-requests).
 
 **Asked:** 2026-12-22, by the owner.
-**Status:** `not-started`
+**Status:** `ongoing`
 
 ## Why
 
@@ -55,7 +55,7 @@ Details:
 
 | No. | Task | Who | Status | Notes |
 |---|---|---|---|---|
-| CR4.1 | Introduction step: preview at once, ring in place of the tick, line on top, sharpen when ready, note when loading fails; also in crop mode and the small crop previews | ui | `not-started` | Done when a first click on each image shows its preview at once, and fast clicking always ends on the last one. |
+| CR4.1 | Introduction step: preview at once, ring in place of the tick, line on top, sharpen when ready, note when loading fails; also in crop mode and the small crop previews | ui | `completed` | Done when a first click on each image shows its preview at once, and fast clicking always ends on the last one. Done: one `usePicture` hook drives the stage, crop mode, the crop previews, the ring, the line and the note. The preview shows in the first frame after a click; blur, ring and line come only after 150 ms, so a fast load does not flash them. Checked on a copy of "testing": first clicks (3 to 6 s from S3), seven clicks 120 ms apart, a second click, crop mode, a cropped cover, a failed picture and Try again, and a save that gave the loading picture a new id (simulated: this server does not copy images on save). |
 | CR4.2 | Scenes step: the same in the focal view, the Stage & text view and the small viewer, with the ring on the scene card | ui | `not-started` | Done when switching scenes never shows the previous scene's picture. |
 | CR4.3 | Load the file that fits the canvas, and load the other pictures in the background | ui | `not-started` | Done when the network list shows the smaller file, the picture stays sharp at every canvas zoom, and the new download time is measured against the table above. |
 | CR4.4 | Full check on a slowed connection: both steps, a new upload, preview and the public story unchanged; `npm test`, build, docs | ui, manager | `not-started` | Checked on a test copy, deleted afterwards. |

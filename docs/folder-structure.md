@@ -124,6 +124,7 @@ No React and no DOM: Node also runs it (the tests and the server's demo script
 | `index.js` | Re-exports the components and helpers below. |
 | `StoryPlayer.jsx` | The story viewer: loading, scroll track, GSAP and Lenis, intro, scenes, afterword. |
 | `SceneFrame.jsx` | One scene image with camera, overlay and backdrop (`SceneFrame`, `SceneOverlay`, `IntroBackdrop`). Also used by the builder. |
+| `PictureLayers.jsx` | Builder only: a picture's preview, then the full file sharpening in over it. |
 | `TextElementView.jsx` | Draws one text box. |
 | `IntroHeader.jsx` | Impart header on the cover (logo, search, menu links; `IMPART_HEADER`). |
 | `CoverImage.jsx` | The cover picture of a story card with its thumbnail crop. Used by the public list, the admin list, the dashboard and builder step 1. |
@@ -150,9 +151,10 @@ React 19 dashboard, served at `/admin/`.
 | `fonts.js` | Bundled fonts (Inter, Playfair Display, Montserrat, Lora, Oswald, Space Grotesk, Cormorant Garamond, Bebas Neue, Lato). |
 | `lib/api.js` | axios client, token store, `authApi`, `storiesApi`, `uploadsApi`, `settingsApi`, `fontsApi`, error helpers. |
 | `lib/utils.js` | `cx`, date and size formatting, editor preferences (`sf_prefs`). |
+| `lib/pictures.js` | Loads the builder's full pictures and remembers the ready ones. |
 | `context/AuthContext.jsx` | Signed-in account, login, logout, session expiry. |
 | `context/ToastContext.jsx` | Toast messages. |
-| `hooks/` | `useElementSize`, `useCustomFonts` (uploaded font list, shared), `useFooterSettings` (footer settings, shared). |
+| `hooks/` | `useElementSize`, `useCustomFonts` (uploaded font list, shared), `useFooterSettings` (footer settings, shared), `usePicture` (preview now, full picture when ready). |
 | `components/layout/` | `AppLayout` (sidebar, `ProtectedRoute`, `Brand`), `ErrorBoundary`. |
 | `components/ui/` | `Button`; `Fields` (`Field`, `RequiredMark`, `Input`, `Textarea`, `Select`, `NumberInput`, `RangeField`, `Toggle`, `Segmented`, `ColorField`); `Misc` (`StatusBadge`, `Spinner`, `EmptyState`, `ErrorState`, `PageHeader`, `Skeleton`); `Modal`, `ConfirmDialog`. |
 | `pages/` | `LoginPage`, `DashboardPage`, `StoriesPage`, `SettingsPage`, `StoryPreviewPage`. |
@@ -173,6 +175,7 @@ React 19 dashboard, served at `/admin/`.
 | `StepIntro.jsx` | Step 2, Introduction: background, crop, intro text, overlay, footer toggle. |
 | `StepScenes.jsx` | Step 3, Scroll experience: scene list, focal view or stage, timeline, inspectors. |
 | `FocalCanvas.jsx` | Konva canvas to place a step's focal point and see the visible region. |
+| `PictureStatus.jsx` | The ring, the line on top of a canvas and the note when a picture cannot be loaded. |
 | `StageCanvas.jsx` | Screen-shaped stage where text boxes are dragged and resized. |
 | `StepTimeline.jsx` | Zoom curve, step markers to drag, preview playhead, "+ Step". |
 | `StepInspector.jsx` | `StepInspector` (step settings), `SceneSettings`, `ZoomSpeedControl`. |

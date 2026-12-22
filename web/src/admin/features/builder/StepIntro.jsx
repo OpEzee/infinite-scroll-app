@@ -4,6 +4,7 @@ import { Check, Crop, ImageOff, Monitor, Play, Plus, RotateCcw, Square } from 'l
 import { stageUnit } from '@rules/constants.js';
 import { createIntroText, fitCropBoxToShape, introCropBox, editableImageCredit, introCropView, introImageId, introShowsFooter, setImageCredit, isDefaultIntroCrop, moveCropBox, resizeCropBox, switchIntroImage, uid, zoomCropBox } from '@rules/defaults.js';
 import { enterOffset } from '@engine/text.js';
+import { PictureLayers } from '@ui/PictureLayers.jsx';
 import { IntroBackdrop } from '@ui/SceneFrame.jsx';
 import { IntroFooter } from '@ui/IntroFooter.jsx';
 import { IntroHeader } from '@ui/IntroHeader.jsx';
@@ -15,9 +16,11 @@ import CanvasCredit from './CanvasCredit.jsx';
 import TextInspector from './TextInspector.jsx';
 import LayerList from './LayerList.jsx';
 import { PanelTabs, StageControls } from './EditorToolbar.jsx';
+import { PictureRing, PictureStatus } from './PictureStatus.jsx';
 import { textOps } from './textOps.js';
 import { cx } from '../../lib/utils.js';
 import { useFooterSettings } from '../../hooks/useFooterSettings.js';
+import { usePicture } from '../../hooks/usePicture.js';
 
 /** Plays the intro text animation inside the editor stage (same tween as the viewer). */
 function IntroPlayback({ texts, width, height, onDone }) {
@@ -67,7 +70,7 @@ const HANDLES = [
  * Scroll to zoom, arrow keys to nudge. Changes show live and are saved when the drag ends.
  * `crop` is the box in fractions of the image ({ x, y, w, h }).
  */
-function CropLayer({ src, crop, iw: knownW, ih: knownH, aspect, onLive, onCommit }) {
+function CropLayer({ picture, crop, iw: knownW, ih: knownH, aspect, onLive, onCommit }) {
   const ref = useRef(null);
   const [natural, setNatural] = useState(null);
   const iw = knownW || natural?.w || 0;
@@ -146,10 +149,8 @@ function CropLayer({ src, crop, iw: knownW, ih: knownH, aspect, onLive, onCommit
       onPointerDown={(e) => e.stopPropagation()}
       onKeyDown={onKeyDown}
     >
-      <img
-        src={src}
-        alt=""
-        draggable={false}
+      <PictureLayers
+        picture={picture}
         className="pointer-events-none absolute inset-0 h-full w-full object-contain select-none"
         onLoad={(e) => setNatural({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
       />
@@ -178,14 +179,14 @@ function CropLayer({ src, crop, iw: knownW, ih: knownH, aspect, onLive, onCommit
 }
 
 /** Small frames showing the crop on other screen shapes (viewers' screens vary). */
-function CropPreviews({ intro, fallback, crop }) {
+function CropPreviews({ intro, fallback, crop, picture }) {
   const frames = [{ label: 'Desktop', ratio: '16 / 9', w: 'w-[62%]' }, { label: 'Phone', ratio: '9 / 16', w: 'w-[26%]' }];
   return (
     <div className="flex items-end gap-3">
       {frames.map((f) => (
         <figure key={f.label} className={f.w}>
-          <div className="relative overflow-hidden rounded-md bg-black ring-1 ring-ink-700" style={{ aspectRatio: f.ratio }}>
-            <IntroBackdrop intro={intro} fallbackImage={fallback} crop={crop} />
+          <div className="relative overflow-hidden rounded-md bg-black ring-1 ring-ink-700" style={{ aspectRatio: f.ratio, '--u': '0.15px' }}>
+            <IntroBackdrop intro={intro} fallbackImage={fallback} crop={crop} picture={picture} />
           </div>
           <figcaption className="mt-1 text-center text-[11px] text-ink-400">{f.label}</figcaption>
         </figure>
@@ -221,8 +222,11 @@ export default function StepIntro({ story, update, aspect, setAspect }) {
     return list;
   }, [story.coverImage, story.scenes]);
 
-  const fallback = story.coverImage || (story.scenes[0] && { url: story.scenes[0].imageUrl, width: story.scenes[0].imageWidth, height: story.scenes[0].imageHeight });
-  const cropSrc = intro.imageUrl || fallback?.url || null;
+  const fallback = story.coverImage || (story.scenes[0] && { imageId: story.scenes[0].imageId, url: story.scenes[0].imageUrl, thumbUrl: story.scenes[0].thumbUrl, width: story.scenes[0].imageWidth, height: story.scenes[0].imageHeight });
+  // The picture on the stage. The stage, crop mode, the crop previews, the ring and the line all follow it.
+  const picture = usePicture(intro.imageUrl
+    ? { imageId: intro.imageId, url: intro.imageUrl, thumbUrl: intro.thumbUrl || images.find((i) => i.imageId === intro.imageId)?.thumbUrl }
+    : fallback);
   const cropW = intro.imageUrl ? intro.imageWidth : fallback?.width;
   const cropH = intro.imageUrl ? intro.imageHeight : fallback?.height;
   const hasImage = Boolean(intro.imageUrl || fallback?.url);
@@ -302,13 +306,14 @@ export default function StepIntro({ story, update, aspect, setAspect }) {
           <button
             type="button"
             onClick={() => setImage(null)}
-            className={cx('flex w-44 shrink-0 items-center gap-3 rounded-xl border p-2 text-left lg:w-full', !intro.imageId ? 'border-accent-500 bg-accent-500/10' : 'border-ink-700 hover:border-ink-500')}
+            className={cx('relative flex w-44 shrink-0 items-center gap-3 rounded-xl border p-2 text-left lg:w-full', !intro.imageId ? 'border-accent-500 bg-accent-500/10' : 'border-ink-700 hover:border-ink-500')}
           >
             <div className="grid h-12 w-16 shrink-0 place-items-center rounded-lg bg-ink-800 text-ink-400"><ImageOff className="size-4" /></div>
             <div className="text-xs">
               <div className="font-medium text-white">Automatic</div>
               <div className="text-ink-400">Cover or first scene</div>
             </div>
+            {!intro.imageId && picture.waiting && <PictureRing className="absolute top-2 right-2" />}
           </button>
           {images.map((img) => (
             <button
@@ -322,7 +327,9 @@ export default function StepIntro({ story, update, aspect, setAspect }) {
                 <div className="font-medium text-white">{img.label}</div>
                 <div className="text-ink-400 tabular-nums">{img.width}×{img.height}</div>
               </div>
-              {intro.imageId === img.imageId && <Check className="absolute top-2 right-2 size-4 text-accent-300" />}
+              {intro.imageId === img.imageId && (picture.waiting
+                ? <PictureRing className="absolute top-2 right-2" />
+                : <Check className="absolute top-2 right-2 size-4 text-accent-300" />)}
             </button>
           ))}
         </div>
@@ -352,41 +359,44 @@ export default function StepIntro({ story, update, aspect, setAspect }) {
           </div>
           <StageControls aspect={aspect} onAspect={setAspect} zoom={zoom} onZoom={setZoom} />
         </div>
-        <StageCanvas
-          aspect={aspect}
-          zoom={zoom}
-          texts={playing || cropping ? [] : texts}
-          selectedId={selectedId}
-          onSelect={(id) => {
-            setSelectedId(id);
-            if (id) setTab('text');
-          }}
-          onChange={(id, patch) => editTexts((list) => textOps.patch(list, id, patch))}
-          onDelete={(id) => { editTexts((list) => textOps.remove(list, id)); setSelectedId(null); }}
-          onDuplicate={(id) => { const nid = uid('txt'); editTexts((list) => textOps.duplicate(list, id, nid)); setSelectedId(nid); }}
-          onEditText={() => { setTab('text'); setFocusSignal((n) => n + 1); }}
-          renderBackground={({ width, height }) => (
-            <>
-              <IntroBackdrop intro={intro} fallbackImage={fallback} crop={crop} />
-              {/* Same share icons + museum logo the viewer shows; keep text clear of it. */}
-              {showFooter && !cropping && <IntroFooter interactive={false} title={story.title} author={story.author} footer={footer} />}
-              {/* Impart header (logo, search, menu) that viewers see on the cover. */}
-              {!cropping && <IntroHeader interactive={false} logoUrl={footer?.logo?.url} />}
-              {playing && <IntroPlayback texts={texts} width={width} height={height} onDone={() => setPlaying(false)} />}
-              {cropping && <CropLayer src={cropSrc} crop={crop} iw={cropW} ih={cropH} aspect={width / height} onLive={setLiveCrop} onCommit={saveCrop} />}
-            </>
-          )}
-          // The viewer's (i) credit icon on this picture's corner; click it to write the credit.
-          overlay={creditId && !cropping && !playing ? ({ width, height }) => (
-            <CanvasCredit
-              key={creditId}
-              value={editableImageCredit(story, creditId)}
-              onChange={(t) => update((d) => setImageCredit(d, creditId, t))}
-              imageLabel={creditLabel}
-              frame={!isDefaultIntroCrop(crop) && cropW && cropH ? introCropView(crop, cropW, cropH, width, height).frame : undefined}
-            />
-          ) : null}
-        />
+        <div className="relative flex min-h-0 flex-1 flex-col">
+          <StageCanvas
+            aspect={aspect}
+            zoom={zoom}
+            texts={playing || cropping ? [] : texts}
+            selectedId={selectedId}
+            onSelect={(id) => {
+              setSelectedId(id);
+              if (id) setTab('text');
+            }}
+            onChange={(id, patch) => editTexts((list) => textOps.patch(list, id, patch))}
+            onDelete={(id) => { editTexts((list) => textOps.remove(list, id)); setSelectedId(null); }}
+            onDuplicate={(id) => { const nid = uid('txt'); editTexts((list) => textOps.duplicate(list, id, nid)); setSelectedId(nid); }}
+            onEditText={() => { setTab('text'); setFocusSignal((n) => n + 1); }}
+            renderBackground={({ width, height }) => (
+              <>
+                <IntroBackdrop intro={intro} fallbackImage={fallback} crop={crop} picture={picture} />
+                {/* Same share icons + museum logo the viewer shows; keep text clear of it. */}
+                {showFooter && !cropping && <IntroFooter interactive={false} title={story.title} author={story.author} footer={footer} />}
+                {/* Impart header (logo, search, menu) that viewers see on the cover. */}
+                {!cropping && <IntroHeader interactive={false} logoUrl={footer?.logo?.url} />}
+                {playing && <IntroPlayback texts={texts} width={width} height={height} onDone={() => setPlaying(false)} />}
+                {cropping && <CropLayer picture={picture} crop={crop} iw={cropW} ih={cropH} aspect={width / height} onLive={setLiveCrop} onCommit={saveCrop} />}
+              </>
+            )}
+            // The viewer's (i) credit icon on this picture's corner; click it to write the credit.
+            overlay={creditId && !cropping && !playing ? ({ width, height }) => (
+              <CanvasCredit
+                key={creditId}
+                value={editableImageCredit(story, creditId)}
+                onChange={(t) => update((d) => setImageCredit(d, creditId, t))}
+                imageLabel={creditLabel}
+                frame={!isDefaultIntroCrop(crop) && cropW && cropH ? introCropView(crop, cropW, cropH, width, height).frame : undefined}
+              />
+            ) : null}
+          />
+          <PictureStatus picture={picture} />
+        </div>
         <div className="hidden min-h-9 shrink-0 items-center border-t border-ink-700/70 bg-ink-900 px-4 py-2 text-xs text-ink-400 md:flex">
           {cropping
             ? 'The whole image is shown. Drag the box to move it. Top/bottom handles change the height, left/right handles the width, corners both. The previews on the right show the result.'
@@ -436,7 +446,7 @@ export default function StepIntro({ story, update, aspect, setAspect }) {
                 </div>
                 {hasImage ? (
                   <>
-                    <CropPreviews intro={intro} fallback={fallback} crop={crop} />
+                    <CropPreviews intro={intro} fallback={fallback} crop={crop} picture={picture} />
                     <RangeField label="Width" value={crop.w} min={0.05} max={1} step={0.005} scale={100} suffix="%" hint="Share of the image width inside the box." onChange={(v) => setSize('w', 'x', v)} />
                     <RangeField label="Height" value={crop.h} min={0.05} max={1} step={0.005} scale={100} suffix="%" hint="Share of the image height inside the box." onChange={(v) => setSize('h', 'y', v)} />
                     <RangeField label="Horizontal position" value={posOf('w', 'x')} min={0} max={1} step={0.005} scale={100} suffix="%" hint="0% = against the left edge, 100% = the right edge." onChange={(v) => setPos('w', 'x', v)} />

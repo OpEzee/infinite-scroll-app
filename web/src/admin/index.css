@@ -76,4 +76,10 @@
 /* Publish button: the count badge or rocket pops once when the count changes. */
 @keyframes badge-pop { 0% { opacity: 0; transform: scale(0.4); } 70% { opacity: 1; transform: scale(1.2); } 100% { transform: none; } }
 .anim-badge { animation: badge-pop 0.35s ease-out; }
-@media (prefers-reduced-motion: reduce) { .anim-badge { animation: none; } }
+/* Builder canvases: the thin line along the top while a picture loads. */
+@keyframes picture-line { from { transform: translateX(-100%); } to { transform: translateX(350%); } }
+.picture-line { display: block; height: 100%; width: 30%; border-radius: 9999px; background: var(--color-accent-400); animation: picture-line 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .anim-badge { animation: none; }
+  .picture-line { width: 100%; animation: none; }
+}

@@ -72,6 +72,30 @@ a title.
   marking the story dirty (see [images-and-storage.md](images-and-storage.md)).
 - Leaving the page with unsaved changes shows the browser's warning.
 
+### Pictures while they load (CR4)
+
+Full pictures take seconds on a slow line, so a canvas never waits with the old one.
+`usePicture({ imageId, url, thumbUrl })` (`hooks/usePicture.js`) returns one `picture`, and
+everything on the page follows it: the canvas, the ring, the line and the failure note.
+
+1. The new picture's preview (`thumbUrl`) shows at once.
+2. If the full file takes longer than 150 ms, the preview is blurred a little, a ring takes the
+   place of the tick on the clicked image, and a thin line moves along the top of the canvas
+   (`PictureStatus.jsx`). A faster load shows none of this.
+3. When the full file is downloaded and decoded it sharpens in over 0.3 s (at once with reduced
+   motion).
+4. If it fails, the preview stays and a note offers **Try again**.
+
+- Only the picture asked for last can appear; the download of one that is no longer wanted is
+  stopped. A picture that was loaded before appears directly.
+- Editing goes on as usual while a picture loads.
+- `lib/pictures.js` loads the files and remembers the ready ones. After a save that moves a
+  picture or gives it a new id, `followPictures(imageChanges)` keeps it "the same picture", so
+  the new file replaces the old one without the effect.
+- Draw a builder picture with `PictureLayers` (or pass `picture` to `IntroBackdrop`), never
+  with a plain `<img>` whose `src` changes: browsers keep the old picture until the new file
+  is there.
+
 ## Step 1: Information (`StepInfo.jsx`)
 
 - **Cover image (required to publish):** upload one, or pick a scene's image. A draft may
@@ -102,7 +126,8 @@ a title.
 
 Left: the background choices: **Automatic** (cover, else scene 1), the cover, and every
 scene image. Each background keeps its own text, overlay, footer choice and crop
-(`switchIntroImage`), so switching does not lose work.
+(`switchIntroImage`), so switching does not lose work. The stage, crop mode and the crop
+previews show a clicked image at once ([above](#pictures-while-they-load-cr4)).
 
 Centre: the stage (`StageCanvas`) at the chosen screen shape, with the same Impart header
 and footer the reader sees. Buttons: **Add text** (first a title in Playfair Display 104,

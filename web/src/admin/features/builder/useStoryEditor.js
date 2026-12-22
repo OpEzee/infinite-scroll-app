@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { produce } from 'immer';
 import { createEmptyStory, createIntro, relinkImages } from '@rules/defaults.js';
 import { storiesApi, errorMessage } from '../../lib/api.js';
+import { followPictures } from '../../lib/pictures.js';
 import { loadPrefs } from '../../lib/utils.js';
 
 const CONTENT_KEYS = ['title', 'description', 'author', 'aboutAuthor', 'bibliography', 'category', 'coverImage', 'status', 'intro', 'scenes'];
@@ -51,6 +52,7 @@ export function useStoryEditor(id) {
   // The server files images into the story's folder on save; follow the new links
   // (without marking the story as changed).
   const mergeMeta = (saved) => {
+    followPictures(saved.imageChanges);
     setStory((prev) => {
       const next = produce(prev, (d) => {
         META_KEYS.forEach((k) => { d[k] = saved[k]; });
@@ -90,6 +92,7 @@ export function useStoryEditor(id) {
       const created = await storiesApi.create(contentOf(storyRef.current));
       savedVersion.current = versionRef.current;
       const { imageChanges, ...meta } = created;
+      followPictures(imageChanges);
       setStory((prev) => relinkImages({ ...prev, ...meta, scenes: prev.scenes, intro: prev.intro, coverImage: prev.coverImage }, imageChanges));
       setSaveState({ saving: false, error: '', lastSavedAt: new Date() });
       return created;

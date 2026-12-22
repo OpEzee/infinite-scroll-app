@@ -97,6 +97,11 @@ a.sp-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; 
 .sp-intro-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .sp-intro-overlay { position: absolute; inset: 0; }
 .sp-scene-overlay { position: absolute; inset: 0; pointer-events: none; }
+/* Builder only (PictureLayers): the blurred preview while a picture loads, then the full file. */
+.sp-pic-blur { filter: blur(var(--sp-pic-blur, 6px)); animation: sp-pic-in 0.15s ease-out; }
+.sp-pic-sharpen { animation: sp-pic-in 0.3s ease-out; }
+@keyframes sp-pic-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sp-pic-blur, .sp-pic-sharpen { animation: none; } }
 
 .sp-empty {
   position: absolute; inset: auto 0 12% 0; text-align: center;
